@@ -167,13 +167,13 @@ Answer the user's questions contextually, precisely, and conversationally. Do no
                 });
                 responseText = response.text?.trim();
             } catch (error) {
-                console.warn("AI Chat with gemini-2.5-flash failed, attempting fallback to gemini-1.5-flash. Error:", error.message || error);
+                console.warn("AI Chat with gemini-2.5-flash failed, attempting fallback to gemini-2.5-flash-lite. Error:", error.message || error);
                 apiError = error;
 
-                // Fallback to gemini-1.5-flash
+                // Fallback to gemini-2.5-flash-lite (gemini-1.5-flash was retired and returns 404)
                 try {
                     const response = await ai.models.generateContent({
-                        model: "gemini-1.5-flash",
+                        model: "gemini-2.5-flash-lite",
                         contents: formattedContents,
                         config: {
                             systemInstruction: systemInstruction
@@ -181,7 +181,7 @@ Answer the user's questions contextually, precisely, and conversationally. Do no
                     });
                     responseText = response.text?.trim();
                 } catch (fallbackError) {
-                    console.error("AI Chat with fallback gemini-1.5-flash also failed. Error:", fallbackError.message || fallbackError);
+                    console.error("AI Chat with fallback gemini-2.5-flash-lite also failed. Error:", fallbackError.message || fallbackError);
                     apiError = fallbackError;
                 }
             }

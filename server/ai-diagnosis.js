@@ -131,7 +131,7 @@ function cleanHeartbeatMsg(msg) {
     }
     // Our diagnosis is appended as " | 🔍 Root Cause: ... | 💡 ... | 🚀 ..." or " | AI Diagnosis: ...".
     // Drop any pipe-separated segment that is one of those annotations.
-    const annotationMarkers = ["🔍", "💡", "🚀", "AI Diagnosis:", "AI Insights:", "Root Cause:", "Suggested Action:"];
+    const annotationMarkers = ["🔍", "💡", "🚀", "📋", "AI Diagnosis:", "AI Insights:", "Root Cause:", "Suggested Action:", "Runbook:"];
     return msg
         .split(" | ")
         .filter((segment) => !annotationMarkers.some((marker) => segment.includes(marker)))
