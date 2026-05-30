@@ -34,6 +34,29 @@ It is a temporary live demo, all data will be deleted after 10 minutes. Sponsore
 - Certificate info
 - Proxy support
 - 2FA support
+- 🤖 **Sentinel AI** — conversational root-cause chat, AI failure diagnosis, auto-generated runbooks, and failure-pattern recognition (see below)
+
+## 🤖 Sentinel AI
+
+This fork adds an AI layer (powered by Google Gemini) on top of Uptime Kuma:
+
+- **AI failure diagnosis** — when a monitor goes DOWN, an AI root-cause / insight / suggested-action summary is appended to the heartbeat message automatically.
+- **Ask Sentinel AI (root-cause chat)** — open any monitor's **Details** page to find a chat panel (under the heartbeat bar). Ask questions like *"Why did this fail?"* or *"Has this happened before?"* and get answers grounded in that monitor's real heartbeat history.
+- **Runbook auto-generation** — click **Generate Runbook** in the chat panel to produce a step-by-step, monitor-specific resolution guide for the most recent failure.
+- **Incident memory / pattern recognition** — the chat is fed an all-time aggregate of DOWN events by weekday/hour, so it can spot recurring failure patterns ("3rd Friday-evening outage").
+
+### Setup
+
+Create a `.env` file in the project root with your [Google Gemini API key](https://aistudio.google.com/app/apikey):
+
+```bash
+GEMINI_API_KEY=your_key_here
+```
+
+The key is loaded automatically on server start (via `dotenv`). Without it, the AI features degrade gracefully — the chat reports that AI is unavailable instead of failing. The models used are `gemini-2.5-flash` with a fallback to `gemini-1.5-flash`.
+
+> [!NOTE]
+> Pattern recognition only surfaces meaningful trends once a monitor has accumulated enough failure history.
 
 ## 🔧 How to Install
 
