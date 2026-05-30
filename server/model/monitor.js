@@ -48,6 +48,7 @@ const { BeanModel } = require("redbean-node/dist/bean-model");
 const { Notification } = require("../notification");
 const { Proxy } = require("../proxy");
 const { demoMode } = require("../config");
+const { runAiDiagnosis } = require("../ai-diagnosis");
 const version = require("../../package.json").version;
 const apicache = require("../modules/apicache");
 const { UptimeKumaServer } = require("../uptime-kuma-server");
@@ -1013,6 +1014,9 @@ class Monitor extends BeanModel {
 
                 if (Monitor.isImportantForNotification(isFirstBeat, previousBeat?.status, bean.status)) {
                     log.debug("monitor", `[${this.name}] sendNotification`);
+                    if (bean.status === DOWN) {
+                        await runAiDiagnosis(this, bean);
+                    }
                     await Monitor.sendNotification(isFirstBeat, this, bean);
                 } else {
                     log.debug(
@@ -1040,6 +1044,7 @@ class Monitor extends BeanModel {
                             "monitor",
                             `[${this.name}] sendNotification again: Down Count: ${bean.downCount} | Resend Interval: ${this.resendInterval}`
                         );
+                        await runAiDiagnosis(this, bean);
                         await Monitor.sendNotification(isFirstBeat, this, bean);
 
                         // Reset down count
