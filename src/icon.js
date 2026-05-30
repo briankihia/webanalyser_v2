@@ -53,6 +53,9 @@ import {
     faCertificate,
     faFolder,
     faFolderOpen,
+    faClock,
+    faMagic,
+    faBell,
 } from "@fortawesome/free-solid-svg-icons";
 
 library.add(
@@ -103,6 +106,9 @@ library.add(
     faCertificate,
     faFolder,
     faFolderOpen,
+    faClock,
+    faMagic,
+    faBell,
 );
 
 export { FontAwesomeIcon };
