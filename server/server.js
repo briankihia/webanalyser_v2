@@ -173,6 +173,7 @@ const {
 const { statusPageSocketHandler } = require("./socket-handlers/status-page-socket-handler");
 const { databaseSocketHandler } = require("./socket-handlers/database-socket-handler");
 const { remoteBrowserSocketHandler } = require("./socket-handlers/remote-browser-socket-handler");
+const { aiChatSocketHandler } = require("./socket-handlers/ai-chat-socket-handler");
 const TwoFA = require("./2fa");
 const StatusPage = require("./model/status_page");
 const {
@@ -191,7 +192,6 @@ const { resetChrome } = require("./monitor-types/real-browser-monitor-type");
 const { EmbeddedMariaDB } = require("./embedded-mariadb");
 const { SetupDatabase } = require("./setup-database");
 const { chartSocketHandler } = require("./socket-handlers/chart-socket-handler");
-const { aiChatSocketHandler } = require("./socket-handlers/ai-chat-socket-handler");
 
 app.use(express.json());
 
@@ -1717,9 +1717,9 @@ let needSetup = false;
         maintenanceSocketHandler(socket);
         apiKeySocketHandler(socket);
         remoteBrowserSocketHandler(socket);
+        aiChatSocketHandler(socket);
         generalSocketHandler(socket, server);
         chartSocketHandler(socket);
-        aiChatSocketHandler(socket);
 
         log.debug("server", "added all socket handlers");
 

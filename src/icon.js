@@ -59,6 +59,8 @@ import {
     faRobot,
     faPaperPlane,
     faClipboardList,
+    faUser,
+    faCommentDots,
 } from "@fortawesome/free-solid-svg-icons";
 
 library.add(
@@ -115,6 +117,8 @@ library.add(
     faRobot,
     faPaperPlane,
     faClipboardList,
+    faUser,
+    faCommentDots,
 );
 
 export { FontAwesomeIcon };

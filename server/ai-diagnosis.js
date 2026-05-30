@@ -1,4 +1,5 @@
 const { GoogleGenAI } = require("@google/genai");
+const R = require("redbean-node").R;
 
 let ai = null;
 if (process.env.GEMINI_API_KEY) {
@@ -17,6 +18,18 @@ async function runAiDiagnosis(monitor, bean) {
         return;
     }
 
+    let previousOutages = [];
+    try {
+        previousOutages = await R.find("heartbeat", "monitor_id = ? AND status = 0 ORDER BY time DESC LIMIT 5", [monitor.id]);
+    } catch (dbError) {
+        console.error("Failed to query previous outages for AI diagnosis context:", dbError);
+    }
+
+    let outagesContext = "None";
+    if (previousOutages && previousOutages.length > 0) {
+        outagesContext = previousOutages.map(o => `- Time: ${o.time}, Message: ${o.msg}`).join("\n");
+    }
+
     const prompt = `You are an expert system administration assistant. The following website monitor has gone DOWN.
 Monitor Name: ${monitor.name}
 Monitor Type: ${monitor.type}
@@ -24,11 +37,16 @@ URL/Host: ${monitor.url || monitor.hostname}
 Interval: ${monitor.interval}s
 Error Message: ${bean.msg}
 
-Analyze the error and provide a structured diagnosis.
-You must respond with a JSON object containing exactly these three fields:
+Recent History of Previous Outages (Incident Memory):
+${outagesContext}
+
+Analyze the error and the history of outages to detect chronic operational loops, patterns across time (e.g. recurring Friday evening outages), or correlation with previous failures.
+Provide a structured diagnosis.
+You must respond with a JSON object containing exactly these four fields:
 1. "root_cause": What specifically caused the monitor to fail (max 15 words)
-2. "insights": Brief, helpful technical context or analysis of why this occurs (max 15 words)
+2. "insights": Brief, helpful technical context or analysis of why this occurs. If you detect a chronic recurring operational pattern from the previous outages history, describe it clearly here (max 25 words)
 3. "suggested_action": The exact steps the administrator should take to resolve it (max 15 words)
+4. "runbook": An array of 3-5 short, actionable checklist strings for operations teams to resolve this specific incident (e.g., ["Verify DB connection", "Restart API gateway process", "Verify memory limits"]). Keep each step extremely brief and actionable.
 
 Ensure the response is valid JSON and contains only the JSON object. Do not include markdown formatting or backticks around the JSON.`;
 
@@ -84,8 +102,10 @@ Ensure the response is valid JSON and contains only the JSON object. Do not incl
             const rootCause = parsed.root_cause || "Not specified";
             const insights = parsed.insights || "No technical insights provided";
             const action = parsed.suggested_action || "Verify connection and configurations";
+            const runbookArray = Array.isArray(parsed.runbook) ? parsed.runbook : ["Verify connection and configurations"];
+            const runbookStr = runbookArray.join(";;");
 
-            bean.msg = `${bean.msg} | 🔍 Root Cause: ${rootCause} | 💡 AI Insights: ${insights} | 🚀 Suggested Action: ${action}`;
+            bean.msg = `${bean.msg} | 🔍 Root Cause: ${rootCause} | 💡 AI Insights: ${insights} | 🚀 Suggested Action: ${action} | 📋 Runbook: ${runbookStr}`;
         } catch (jsonError) {
             console.error("Failed to parse AI response as JSON. Raw response:", diagnosisText, "Error:", jsonError);
             // Fallback to plain-text formatting if JSON parse fails
