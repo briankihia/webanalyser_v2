@@ -24,9 +24,15 @@ URL/Host: ${monitor.url || monitor.hostname}
 Interval: ${monitor.interval}s
 Error Message: ${bean.msg}
 
-Analyze the error and provide a 1-sentence diagnostic suggestion to help fix it. Do not include any greeting or conversational filler. Keep it under 25 words.`;
+Analyze the error and provide a structured diagnosis.
+You must respond with a JSON object containing exactly these three fields:
+1. "root_cause": What specifically caused the monitor to fail (max 15 words)
+2. "insights": Brief, helpful technical context or analysis of why this occurs (max 15 words)
+3. "suggested_action": The exact steps the administrator should take to resolve it (max 15 words)
 
-    let diagnosis = null;
+Ensure the response is valid JSON and contains only the JSON object. Do not include markdown formatting or backticks around the JSON.`;
+
+    let diagnosisText = null;
     let apiError = null;
 
     // Try gemini-2.5-flash first
@@ -34,8 +40,11 @@ Analyze the error and provide a 1-sentence diagnostic suggestion to help fix it.
         const response = await ai.models.generateContent({
             model: "gemini-2.5-flash",
             contents: prompt,
+            config: {
+                responseMimeType: "application/json"
+            }
         });
-        diagnosis = response.text?.trim();
+        diagnosisText = response.text?.trim();
     } catch (error) {
         console.warn("AI Diagnosis with gemini-2.5-flash failed, attempting fallback to gemini-1.5-flash. Error:", error.message || error);
         apiError = error;
@@ -45,16 +54,43 @@ Analyze the error and provide a 1-sentence diagnostic suggestion to help fix it.
             const response = await ai.models.generateContent({
                 model: "gemini-1.5-flash",
                 contents: prompt,
+                config: {
+                    responseMimeType: "application/json"
+                }
             });
-            diagnosis = response.text?.trim();
+            diagnosisText = response.text?.trim();
         } catch (fallbackError) {
             console.error("AI Diagnosis with fallback gemini-1.5-flash also failed. Error:", fallbackError.message || fallbackError);
             apiError = fallbackError;
         }
     }
 
-    if (diagnosis) {
-        bean.msg = `${bean.msg} | AI Diagnosis: ${diagnosis}`;
+    if (diagnosisText) {
+        try {
+            // Strip any leading/trailing markdown code blocks if the model somehow returned them
+            let cleanJson = diagnosisText;
+            if (cleanJson.startsWith("```json")) {
+                cleanJson = cleanJson.slice(7);
+            }
+            if (cleanJson.startsWith("```")) {
+                cleanJson = cleanJson.slice(3);
+            }
+            if (cleanJson.endsWith("```")) {
+                cleanJson = cleanJson.slice(0, -3);
+            }
+            cleanJson = cleanJson.trim();
+
+            const parsed = JSON.parse(cleanJson);
+            const rootCause = parsed.root_cause || "Not specified";
+            const insights = parsed.insights || "No technical insights provided";
+            const action = parsed.suggested_action || "Verify connection and configurations";
+
+            bean.msg = `${bean.msg} | 🔍 Root Cause: ${rootCause} | 💡 AI Insights: ${insights} | 🚀 Suggested Action: ${action}`;
+        } catch (jsonError) {
+            console.error("Failed to parse AI response as JSON. Raw response:", diagnosisText, "Error:", jsonError);
+            // Fallback to plain-text formatting if JSON parse fails
+            bean.msg = `${bean.msg} | AI Diagnosis: ${diagnosisText}`;
+        }
     } else {
         // Provide clear feedback on the UI when the API fails
         const errorDetail = apiError ? (apiError.message || String(apiError)) : "Unknown API error";
