@@ -197,267 +197,286 @@
                 </transition>
             </div>
 
-            <!-- Stats -->
-            <div class="shadow-box big-padding text-center stats">
-                <div class="row">
-                    <div
-                        v-if="monitor.type !== 'group'"
-                        class="col-12 col-sm col row d-flex align-items-center d-sm-block"
-                    >
-                        <h4 class="col-4 col-sm-12">{{ pingTitle() }}</h4>
-                        <p class="col-4 col-sm-12 mb-0 mb-sm-2">({{ $t("Current") }})</p>
-                        <span class="col-4 col-sm-12 num">
-                            <a href="#" @click.prevent="showPingChartBox = !showPingChartBox">
-                                <CountUp :value="ping" />
-                            </a>
-                        </span>
-                    </div>
-                    <div
-                        v-if="monitor.type !== 'group'"
-                        class="col-12 col-sm col row d-flex align-items-center d-sm-block"
-                    >
-                        <h4 class="col-4 col-sm-12">{{ pingTitle(true) }}</h4>
-                        <p class="col-4 col-sm-12 mb-0 mb-sm-2">({{ $t("hours", 24) }})</p>
-                        <span class="col-4 col-sm-12 num">
-                            <CountUp :value="avgPing" />
-                        </span>
-                    </div>
-
-                    <!-- Uptime (24-hour) -->
-                    <div class="col-12 col-sm col row d-flex align-items-center d-sm-block">
-                        <h4 class="col-4 col-sm-12">{{ $t("Uptime") }}</h4>
-                        <p class="col-4 col-sm-12 mb-0 mb-sm-2">({{ $t("hours", 24) }})</p>
-                        <span class="col-4 col-sm-12 num">
-                            <Uptime :monitor="monitor" type="24" />
-                        </span>
-                    </div>
-
-                    <!-- Uptime (30-day) -->
-                    <div class="col-12 col-sm col row d-flex align-items-center d-sm-block">
-                        <h4 class="col-4 col-sm-12">{{ $t("Uptime") }}</h4>
-                        <p class="col-4 col-sm-12 mb-0 mb-sm-2">({{ $t("days", 30) }})</p>
-                        <span class="col-4 col-sm-12 num">
-                            <Uptime :monitor="monitor" type="720" />
-                        </span>
-                    </div>
-
-                    <!-- Uptime (1-year) -->
-                    <div class="col-12 col-sm col row d-flex align-items-center d-sm-block">
-                        <h4 class="col-4 col-sm-12">{{ $t("Uptime") }}</h4>
-                        <p class="col-4 col-sm-12 mb-0 mb-sm-2">({{ $t("years", 1) }})</p>
-                        <span class="col-4 col-sm-12 num">
-                            <Uptime :monitor="monitor" type="1y" />
-                        </span>
-                    </div>
-
-                    <div v-if="tlsInfo" class="col-12 col-sm col row d-flex align-items-center d-sm-block">
-                        <h4 class="col-4 col-sm-12">{{ $t("Cert Exp.") }}</h4>
-                        <p class="col-4 col-sm-12 mb-0 mb-sm-2">
-                            (
-                            <Datetime :value="tlsInfo.certInfo.validTo" date-only />
-                            )
-                        </p>
-                        <span class="col-4 col-sm-12 num">
-                            <a href="#" @click.prevent="toggleCertInfoBox = !toggleCertInfoBox">
-                                {{ $t("days", tlsInfo.certInfo.daysRemaining) }}
-                            </a>
-                            <font-awesome-icon
-                                v-if="tlsInfo.hostnameMatchMonitorUrl === false"
-                                class="cert-info-warn"
-                                icon="exclamation-triangle"
-                                :title="$t('certHostnameMismatch')"
-                            />
-                        </span>
-                    </div>
-                    <div v-if="domainInfo" class="col-12 col-sm col row d-flex align-items-center d-sm-block">
-                        <h4 class="col-4 col-sm-12">{{ $t("labelDomainExpiry") }}</h4>
-                        <p class="col-4 col-sm-12 mb-0 mb-sm-2">
-                            (
-                            <Datetime :value="domainInfo.expiresOn" date-only />
-                            )
-                        </p>
-                        <span class="col-4 col-sm-12 num">
-                            {{ $t("days", domainInfo.daysRemaining) }}
-                        </span>
-                    </div>
-                </div>
+            <!-- Tabs Navigation -->
+            <div class="kuma-tabs d-flex gap-3 mb-4 mt-4 border-bottom border-secondary pb-2">
+                <button type="button" class="btn-tab" :class="{ 'active': currentTab === 'stats' }" @click="currentTab = 'stats'">
+                    <font-awesome-icon icon="tachometer-alt" class="me-2" />
+                    <span>Analytics & Stats</span>
+                </button>
+                <button type="button" class="btn-tab" :class="{ 'active': currentTab === 'incidents' }" @click="currentTab = 'incidents'">
+                    <font-awesome-icon icon="exclamation-circle" class="me-2" />
+                    <span>Incidents & AI Diagnosis</span>
+                    <span v-if="importantHeartBeatListLength > 0" class="badge rounded-pill bg-danger ms-2">{{ importantHeartBeatListLength }}</span>
+                </button>
             </div>
 
-            <!-- Cert Info Box -->
-            <transition name="slide-fade" appear>
-                <div v-if="showCertInfoBox" class="shadow-box big-padding text-center">
+            <!-- Tab 1: Stats & Analytics -->
+            <div v-show="currentTab === 'stats'">
+                <!-- Stats -->
+                <div class="shadow-box big-padding text-center stats">
                     <div class="row">
-                        <div class="col">
-                            <certificate-info :certInfo="tlsInfo.certInfo" :valid="tlsInfo.valid" />
+                        <div
+                            v-if="monitor.type !== 'group'"
+                            class="col-12 col-sm col row d-flex align-items-center d-sm-block"
+                        >
+                            <h4 class="col-4 col-sm-12">{{ pingTitle() }}</h4>
+                            <p class="col-4 col-sm-12 mb-0 mb-sm-2">({{ $t("Current") }})</p>
+                            <span class="col-4 col-sm-12 num">
+                                <a href="#" @click.prevent="showPingChartBox = !showPingChartBox">
+                                    <CountUp :value="ping" />
+                                </a>
+                            </span>
                         </div>
-                    </div>
-                </div>
-            </transition>
-
-            <!-- Ping Chart -->
-            <div v-if="showPingChartBox" class="shadow-box big-padding text-center ping-chart-wrapper">
-                <div class="row">
-                    <div class="col">
-                        <PingChart :monitor-id="monitor.id" />
-                    </div>
-                </div>
-            </div>
-
-            <!-- Screenshot -->
-            <div v-if="monitor.type === 'real-browser'" class="shadow-box">
-                <div class="row">
-                    <div class="col-md-6 zoom-cursor">
-                        <img
-                            :src="screenshotURL"
-                            style="width: 100%"
-                            alt="screenshot of the website"
-                            @click="showScreenshotDialog"
-                        />
-                    </div>
-                    <ScreenshotDialog ref="screenshotDialog" :imageURL="screenshotURL" />
-                </div>
-            </div>
-
-            <div class="row">
-                <div :class="selectedBeat ? 'col-md-7' : 'col-md-12'" class="transition-width">
-                    <div class="shadow-box table-shadow-box">
-                        <div class="dropdown dropdown-clear-data">
-                            <button
-                                class="btn btn-sm btn-outline-danger dropdown-toggle"
-                                type="button"
-                                data-bs-toggle="dropdown"
-                            >
-                                <font-awesome-icon icon="trash" />
-                                {{ $t("Clear Data") }}
-                            </button>
-                            <ul class="dropdown-menu dropdown-menu-end">
-                                <li>
-                                    <button type="button" class="dropdown-item" @click="clearEventsDialog">
-                                        {{ $t("Events") }}
-                                    </button>
-                                </li>
-                                <li>
-                                    <button type="button" class="dropdown-item" @click="clearHeartbeatsDialog">
-                                        {{ $t("Heartbeats") }}
-                                    </button>
-                                </li>
-                            </ul>
+                        <div
+                            v-if="monitor.type !== 'group'"
+                            class="col-12 col-sm col row d-flex align-items-center d-sm-block"
+                        >
+                            <h4 class="col-4 col-sm-12">{{ pingTitle(true) }}</h4>
+                            <p class="col-4 col-sm-12 mb-0 mb-sm-2">({{ $t("hours", 24) }})</p>
+                            <span class="col-4 col-sm-12 num">
+                                <CountUp :value="avgPing" />
+                            </span>
                         </div>
-                        <table class="table table-borderless table-hover">
-                            <thead>
-                                <tr>
-                                    <th>{{ $t("Status") }}</th>
-                                    <th>{{ $t("DateTime") }}</th>
-                                    <th>{{ $t("Message") }}</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr v-for="(beat, index) in displayedRecords" :key="index" style="padding: 10px" class="beat-row" :class="{ 'selected-beat-row': selectedBeat === beat }" @click="selectBeat(beat)">
-                                    <td><Status :status="beat.status" /></td>
-                                    <td :class="{ 'border-0': !beat.msg }">
-                                        <Datetime :value="beat.time" />
-                                    </td>
-                                    <td class="border-0 truncate-line">{{ beat.msg ? beat.msg.split(' | ')[0] : '' }}</td>
-                                </tr>
 
-                                <tr v-if="importantHeartBeatListLength === 0">
-                                    <td colspan="3">
-                                        {{ $t("No important events") }}
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
+                        <!-- Uptime (24-hour) -->
+                        <div class="col-12 col-sm col row d-flex align-items-center d-sm-block">
+                            <h4 class="col-4 col-sm-12">{{ $t("Uptime") }}</h4>
+                            <p class="col-4 col-sm-12 mb-0 mb-sm-2">({{ $t("hours", 24) }})</p>
+                            <span class="col-4 col-sm-12 num">
+                                <Uptime :monitor="monitor" type="24" />
+                            </span>
+                        </div>
 
-                        <div class="d-flex justify-content-center kuma_pagination">
-                            <pagination
-                                v-model="page"
-                                :records="importantHeartBeatListLength"
-                                :per-page="perPage"
-                                :options="paginationConfig"
-                            />
+                        <!-- Uptime (30-day) -->
+                        <div class="col-12 col-sm col row d-flex align-items-center d-sm-block">
+                            <h4 class="col-4 col-sm-12">{{ $t("Uptime") }}</h4>
+                            <p class="col-4 col-sm-12 mb-0 mb-sm-2">({{ $t("days", 30) }})</p>
+                            <span class="col-4 col-sm-12 num">
+                                <Uptime :monitor="monitor" type="720" />
+                            </span>
+                        </div>
+
+                        <!-- Uptime (1-year) -->
+                        <div class="col-12 col-sm col row d-flex align-items-center d-sm-block">
+                            <h4 class="col-4 col-sm-12">{{ $t("Uptime") }}</h4>
+                            <p class="col-4 col-sm-12 mb-0 mb-sm-2">({{ $t("years", 1) }})</p>
+                            <span class="col-4 col-sm-12 num">
+                                <Uptime :monitor="monitor" type="1y" />
+                            </span>
+                        </div>
+
+                        <div v-if="tlsInfo" class="col-12 col-sm col row d-flex align-items-center d-sm-block">
+                            <h4 class="col-4 col-sm-12">{{ $t("Cert Exp.") }}</h4>
+                            <p class="col-4 col-sm-12 mb-0 mb-sm-2">
+                                (
+                                <Datetime :value="tlsInfo.certInfo.validTo" date-only />
+                                )
+                            </p>
+                            <span class="col-4 col-sm-12 num">
+                                <a href="#" @click.prevent="toggleCertInfoBox = !toggleCertInfoBox">
+                                    {{ $t("days", tlsInfo.certInfo.daysRemaining) }}
+                                </a>
+                                <font-awesome-icon
+                                    v-if="tlsInfo.hostnameMatchMonitorUrl === false"
+                                    class="cert-info-warn"
+                                    icon="exclamation-triangle"
+                                    :title="$t('certHostnameMismatch')"
+                                />
+                            </span>
+                        </div>
+                        <div v-if="domainInfo" class="col-12 col-sm col row d-flex align-items-center d-sm-block">
+                            <h4 class="col-4 col-sm-12">{{ $t("labelDomainExpiry") }}</h4>
+                            <p class="col-4 col-sm-12 mb-0 mb-sm-2">
+                                (
+                                <Datetime :value="domainInfo.expiresOn" date-only />
+                                )
+                            </p>
+                            <span class="col-4 col-sm-12 num">
+                                {{ $t("days", domainInfo.daysRemaining) }}
+                            </span>
                         </div>
                     </div>
                 </div>
 
-                <transition name="slide-panel">
-                    <div v-if="selectedBeat" class="col-md-5">
-                        <div class="shadow-box incident-sidebar">
-                            <div class="d-flex justify-content-between align-items-start">
-                                <span class="badge rounded-pill bg-warning text-dark text-uppercase px-2 py-1 small">Medium</span>
-                                <div class="d-flex align-items-center gap-2">
-                                    <button class="btn btn-icon-only text-secondary p-1 border-0 bg-transparent" :title="$t('testNotification')" @click="testNotification">
-                                        <font-awesome-icon icon="bell" />
-                                    </button>
-                                    <button class="btn btn-icon-only text-secondary p-1 border-0 bg-transparent" :title="$t('Close')" @click="selectedBeat = null">
-                                        <font-awesome-icon icon="times" />
-                                    </button>
-                                </div>
-                            </div>
-
-                            <h3>{{ selectedBeat.status === 0 ? 'Initial Service Degradation' : 'Service Operational' }}</h3>
-                            <div class="subtitle">
-                                <Datetime :value="selectedBeat.time" /> • {{ monitor.name }}
-                            </div>
-
-                            <!-- AI Insights Section -->
-                            <div class="mt-4">
-                                <div class="section-title text-teal d-flex align-items-center gap-1">
-                                    <font-awesome-icon icon="magic" />
-                                    <span>AI INSIGHTS</span>
-                                    <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill ms-2 px-2 py-1 font-size-10">COMPLETED</span>
-                                </div>
-                                <blockquote class="ai-quote">
-                                    <em>"{{ parsedAi.insights || 'Reviewing connection details to provide diagnosis.' }}"</em>
-                                </blockquote>
-                            </div>
-
-                            <!-- Suggested Action Section -->
-                            <div class="mt-4">
-                                <div class="section-title text-secondary d-flex align-items-center gap-1">
-                                    <font-awesome-icon icon="check-circle" class="text-success" />
-                                    <span>SUGGESTED ACTION</span>
-                                </div>
-                                <div class="text-white mt-2 small">
-                                    {{ parsedAi.action || 'Verify the service configuration and ensure the network interface is online.' }}
-                                </div>
-                            </div>
-
-                            <!-- Root Cause Event Section -->
-                            <div class="mt-4">
-                                <div class="section-title text-secondary">
-                                    <span>ROOT CAUSE EVENT</span>
-                                </div>
-                                <pre class="monospace-event mt-2"><code>{{ parsedAi.raw || 'No raw event data available.' }}</code></pre>
-                            </div>
-
-                            <!-- Incident Timeline Section -->
-                            <div class="mt-4">
-                                <div class="timeline-header d-flex justify-content-between align-items-center cursor-pointer" @click="timelineCollapsed = !timelineCollapsed">
-                                    <div class="d-flex align-items-center gap-2 text-white">
-                                        <font-awesome-icon icon="clock" />
-                                        <span class="small fw-bold">INCIDENT TIMELINE</span>
-                                    </div>
-                                    <font-awesome-icon :icon="timelineCollapsed ? 'angle-down' : 'angle-up'" class="text-secondary" />
-                                </div>
-                                <div v-show="!timelineCollapsed" class="timeline-content mt-3 ps-3 border-start border-secondary border-2 ms-2">
-                                    <div v-for="(record, idx) in displayedRecords.slice(0, 3)" :key="idx" class="timeline-item">
-                                        <div class="d-flex justify-content-between align-items-center">
-                                            <span class="text-white small fw-bold">{{ record.status === 0 ? 'Degradation Alert' : 'Service Up' }}</span>
-                                            <span class="text-secondary small"><Datetime :value="record.time" /></span>
-                                        </div>
-                                        <p class="text-secondary small mb-0 truncate-line">{{ record.msg ? record.msg.split(' | ')[0] : 'Event captured' }}</p>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Bottom CTA Buttons -->
-                            <div class="mt-4 pt-3 border-top border-secondary d-flex gap-2">
-                                <button class="btn btn-outline-light flex-grow-1 py-2" @click="testNotification">Investigate</button>
-                                <button class="btn btn-light flex-grow-1 py-2" @click="selectedBeat = null">Resolve</button>
+                <!-- Cert Info Box -->
+                <transition name="slide-fade" appear>
+                    <div v-if="showCertInfoBox" class="shadow-box big-padding text-center">
+                        <div class="row">
+                            <div class="col">
+                                <certificate-info :certInfo="tlsInfo.certInfo" :valid="tlsInfo.valid" />
                             </div>
                         </div>
                     </div>
                 </transition>
+
+                <!-- Ping Chart -->
+                <div v-if="showPingChartBox" class="shadow-box big-padding text-center ping-chart-wrapper">
+                    <div class="row">
+                        <div class="col">
+                            <PingChart :monitor-id="monitor.id" />
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Screenshot -->
+                <div v-if="monitor.type === 'real-browser'" class="shadow-box">
+                    <div class="row">
+                        <div class="col-md-6 zoom-cursor">
+                            <img
+                                :src="screenshotURL"
+                                style="width: 100%"
+                                alt="screenshot of the website"
+                                @click="showScreenshotDialog"
+                            />
+                        </div>
+                        <ScreenshotDialog ref="screenshotDialog" :imageURL="screenshotURL" />
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 2: Incidents & AI Diagnosis -->
+            <div v-show="currentTab === 'incidents'">
+                <div class="row">
+                    <div :class="selectedBeat ? 'col-md-7' : 'col-md-12'" class="transition-width">
+                        <div class="shadow-box table-shadow-box">
+                            <div class="dropdown dropdown-clear-data">
+                                <button
+                                    class="btn btn-sm btn-outline-danger dropdown-toggle"
+                                    type="button"
+                                    data-bs-toggle="dropdown"
+                                >
+                                    <font-awesome-icon icon="trash" />
+                                    {{ $t("Clear Data") }}
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li>
+                                        <button type="button" class="dropdown-item" @click="clearEventsDialog">
+                                            {{ $t("Events") }}
+                                        </button>
+                                    </li>
+                                    <li>
+                                        <button type="button" class="dropdown-item" @click="clearHeartbeatsDialog">
+                                            {{ $t("Heartbeats") }}
+                                        </button>
+                                    </li>
+                                </ul>
+                            </div>
+                            <table class="table table-borderless table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>{{ $t("Status") }}</th>
+                                        <th>{{ $t("DateTime") }}</th>
+                                        <th>{{ $t("Message") }}</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr v-for="(beat, index) in displayedRecords" :key="index" style="padding: 10px" class="beat-row" :class="{ 'selected-beat-row': selectedBeat === beat }" @click="selectBeat(beat)">
+                                        <td><Status :status="beat.status" /></td>
+                                        <td :class="{ 'border-0': !beat.msg }">
+                                            <Datetime :value="beat.time" />
+                                        </td>
+                                        <td class="border-0 truncate-line">{{ beat.msg ? beat.msg.split(' | ')[0] : '' }}</td>
+                                    </tr>
+
+                                    <tr v-if="importantHeartBeatListLength === 0">
+                                        <td colspan="3">
+                                            {{ $t("No important events") }}
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                            <div class="d-flex justify-content-center kuma_pagination">
+                                <pagination
+                                    v-model="page"
+                                    :records="importantHeartBeatListLength"
+                                    :per-page="perPage"
+                                    :options="paginationConfig"
+                                />
+                            </div>
+                        </div>
+                    </div>
+
+                    <transition name="slide-panel">
+                        <div v-if="selectedBeat" class="col-md-5">
+                            <div class="shadow-box incident-sidebar">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <span class="badge rounded-pill bg-warning text-dark text-uppercase px-2 py-1 small">Medium</span>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <button type="button" class="btn btn-icon-only text-secondary p-1 border-0 bg-transparent" :title="$t('testNotification')" @click="testNotification">
+                                            <font-awesome-icon icon="bell" />
+                                        </button>
+                                        <button type="button" class="btn btn-icon-only text-secondary p-1 border-0 bg-transparent" :title="$t('Close')" @click="selectedBeat = null">
+                                            <font-awesome-icon icon="times" />
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <h3>{{ selectedBeat.status === 0 ? 'Initial Service Degradation' : 'Service Operational' }}</h3>
+                                <div class="subtitle">
+                                    <Datetime :value="selectedBeat.time" /> • {{ monitor.name }}
+                                </div>
+
+                                <!-- AI Insights Section -->
+                                <div class="mt-4">
+                                    <div class="section-title text-teal d-flex align-items-center gap-1">
+                                        <font-awesome-icon icon="magic" />
+                                        <span>AI INSIGHTS</span>
+                                        <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill ms-2 px-2 py-1 font-size-10">COMPLETED</span>
+                                    </div>
+                                    <blockquote class="ai-quote">
+                                        <em>"{{ parsedAi.insights || 'Reviewing connection details to provide diagnosis.' }}"</em>
+                                    </blockquote>
+                                </div>
+
+                                <!-- Suggested Action Section -->
+                                <div class="mt-4">
+                                    <div class="section-title text-secondary d-flex align-items-center gap-1">
+                                        <font-awesome-icon icon="check-circle" class="text-success" />
+                                        <span>SUGGESTED ACTION</span>
+                                    </div>
+                                    <div class="text-white mt-2 small">
+                                        {{ parsedAi.action || 'Verify the service configuration and ensure the network interface is online.' }}
+                                    </div>
+                                </div>
+
+                                <!-- Root Cause Event Section -->
+                                <div class="mt-4">
+                                    <div class="section-title text-secondary">
+                                        <span>ROOT CAUSE EVENT</span>
+                                    </div>
+                                    <pre class="monospace-event mt-2"><code>{{ parsedAi.raw || 'No raw event data available.' }}</code></pre>
+                                </div>
+
+                                <!-- Incident Timeline Section -->
+                                <div class="mt-4">
+                                    <div class="timeline-header d-flex justify-content-between align-items-center cursor-pointer" @click="timelineCollapsed = !timelineCollapsed">
+                                        <div class="d-flex align-items-center gap-2 text-white">
+                                            <font-awesome-icon icon="clock" />
+                                            <span class="small fw-bold">INCIDENT TIMELINE</span>
+                                        </div>
+                                        <font-awesome-icon :icon="timelineCollapsed ? 'angle-down' : 'angle-up'" class="text-secondary" />
+                                    </div>
+                                    <div v-show="!timelineCollapsed" class="timeline-content mt-3 ps-3 border-start border-secondary border-2 ms-2">
+                                        <div v-for="(record, idx) in displayedRecords.slice(0, 3)" :key="idx" class="timeline-item">
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <span class="text-white small fw-bold">{{ record.status === 0 ? 'Degradation Alert' : 'Service Up' }}</span>
+                                                <span class="text-secondary small"><Datetime :value="record.time" /></span>
+                                            </div>
+                                            <p class="text-secondary small mb-0 truncate-line">{{ record.msg ? record.msg.split(' | ')[0] : 'Event captured' }}</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Bottom CTA Buttons -->
+                                <div class="mt-4 pt-3 border-top border-secondary d-flex gap-2">
+                                    <button type="button" class="btn btn-outline-light flex-grow-1 py-2" @click="testNotification">Investigate</button>
+                                    <button type="button" class="btn btn-light flex-grow-1 py-2" @click="selectedBeat = null">Resolve</button>
+                                </div>
+                            </div>
+                        </div>
+                    </transition>
+                </div>
             </div>
 
             <Confirm ref="confirmPause" :yes-text="$t('Yes')" :no-text="$t('No')" @yes="pauseMonitor">
@@ -577,6 +596,7 @@ export default {
             deleteChildrenMonitors: false,
             selectedBeat: null,
             timelineCollapsed: false,
+            currentTab: "stats",
         };
     },
     computed: {
@@ -1297,5 +1317,31 @@ table {
 .slide-panel-leave-to {
     opacity: 0;
     transform: translateX(30px);
+}
+
+.kuma-tabs {
+    border-bottom-color: #2d2e38 !important;
+
+    .btn-tab {
+        background: transparent;
+        border: none;
+        border-bottom: 2px solid transparent;
+        color: #8e90a0;
+        font-weight: 600;
+        font-size: 0.95rem;
+        padding: 8px 12px 12px 12px;
+        transition: all 0.2s ease-in-out;
+        display: inline-flex;
+        align-items: center;
+
+        &:hover {
+            color: #f8f9fa;
+        }
+
+        &.active {
+            color: #0dcaf0;
+            border-bottom-color: #0dcaf0;
+        }
+    }
 }
 </style>
