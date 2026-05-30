@@ -56,6 +56,9 @@ import {
     faClock,
     faMagic,
     faBell,
+    faRobot,
+    faUser,
+    faCommentDots,
 } from "@fortawesome/free-solid-svg-icons";
 
 library.add(
@@ -109,6 +112,9 @@ library.add(
     faClock,
     faMagic,
     faBell,
+    faRobot,
+    faUser,
+    faCommentDots,
 );
 
 export { FontAwesomeIcon };
