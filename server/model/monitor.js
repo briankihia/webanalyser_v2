@@ -413,6 +413,41 @@ class Monitor extends BeanModel {
         let previousBeat = null;
         let retries = 0;
 
+        const checkPredictiveWarning = async (monitorId, currentPing) => {
+            if (currentPing === null || currentPing === undefined || isNaN(currentPing)) {
+                return null;
+            }
+            const heartbeats = await R.find("heartbeat", "monitor_id = ? ORDER BY time DESC LIMIT 9", [monitorId]);
+            if (heartbeats.length < 3) {
+                return null;
+            }
+            const pings = [currentPing, ...heartbeats.map(h => parseFloat(h.ping)).filter(p => !isNaN(p))];
+            if (pings.length < 4) {
+                return null;
+            }
+            pings.reverse();
+            const n = pings.length;
+            let sumX = 0, sumY = 0, sumXY = 0, sumXX = 0;
+            for (let i = 0; i < n; i++) {
+                sumX += i;
+                sumY += pings[i];
+                sumXY += i * pings[i];
+                sumXX += i * i;
+            }
+            const denominator = n * sumXX - sumX * sumX;
+            if (denominator === 0) {
+                return null;
+            }
+            const slope = (n * sumXY - sumX * sumY) / denominator;
+            const OUTAGE_THRESHOLD = 3000;
+            if (slope > 15 && currentPing < OUTAGE_THRESHOLD) {
+                const remainingLatency = OUTAGE_THRESHOLD - currentPing;
+                const intervalsToOutage = remainingLatency / slope;
+                return { slope, intervalsToOutage };
+            }
+            return null;
+        };
+
         this.rootCertificates = rootCertificates;
 
         try {
@@ -1098,6 +1133,19 @@ class Monitor extends BeanModel {
                     "monitor",
                     `Monitor #${this.id} '${this.name}': Failing: ${bean.msg} | Interval: ${beatInterval} seconds | Type: ${this.type} | Down Count: ${bean.downCount} | Resend Interval: ${this.resendInterval}`
                 );
+            }
+
+            // Predictive warning check
+            if (bean.status === UP && bean.ping !== null) {
+                try {
+                    const warning = await checkPredictiveWarning(this.id, parseFloat(bean.ping));
+                    if (warning) {
+                        const mins = Math.max(1, Math.round(warning.intervalsToOutage * (this.interval || 60) / 60));
+                        bean.msg = `⚠️ PREDICTIVE ALERT: Latency rising sharply (slope: ${warning.slope.toFixed(1)}ms/interval). Est. outage in ~${mins} mins.`;
+                    }
+                } catch (err) {
+                    log.error("monitor", `Predictive warning calculation failed: ${err.message}`);
+                }
             }
 
             // Calculate uptime

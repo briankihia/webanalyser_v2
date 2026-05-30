@@ -401,7 +401,9 @@
                         <div v-if="selectedBeat" class="col-md-5">
                             <div class="shadow-box incident-sidebar">
                                 <div class="d-flex justify-content-between align-items-start">
-                                    <span class="badge rounded-pill bg-warning text-dark text-uppercase px-2 py-1 small">Medium</span>
+                                    <span v-if="selectedBeat.msg && selectedBeat.msg.includes('PREDICTIVE ALERT')" class="badge rounded-pill bg-danger text-white text-uppercase px-2 py-1 small animate-pulse">PREDICTIVE ALERT</span>
+                                    <span v-else-if="selectedBeat.status === 0" class="badge rounded-pill bg-warning text-dark text-uppercase px-2 py-1 small">High</span>
+                                    <span v-else class="badge rounded-pill bg-success text-white text-uppercase px-2 py-1 small">Operational</span>
                                     <div class="d-flex align-items-center gap-2">
                                         <button type="button" class="btn btn-icon-only text-secondary p-1 border-0 bg-transparent" :title="$t('testNotification')" @click="testNotification">
                                             <font-awesome-icon icon="bell" />
@@ -412,60 +414,150 @@
                                     </div>
                                 </div>
 
-                                <h3>{{ selectedBeat.status === 0 ? 'Initial Service Degradation' : 'Service Operational' }}</h3>
+                                <h3>{{ selectedBeat.msg && selectedBeat.msg.includes('PREDICTIVE ALERT') ? 'Predictive Outage Warning' : (selectedBeat.status === 0 ? 'Initial Service Degradation' : 'Service Operational') }}</h3>
                                 <div class="subtitle">
                                     <Datetime :value="selectedBeat.time" /> • {{ monitor.name }}
                                 </div>
 
-                                <!-- AI Insights Section -->
-                                <div class="mt-4">
-                                    <div class="section-title text-teal d-flex align-items-center gap-1">
-                                        <font-awesome-icon icon="magic" />
-                                        <span>AI INSIGHTS</span>
-                                        <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill ms-2 px-2 py-1 font-size-10">COMPLETED</span>
-                                    </div>
-                                    <blockquote class="ai-quote">
-                                        <em>"{{ parsedAi.insights || 'Reviewing connection details to provide diagnosis.' }}"</em>
-                                    </blockquote>
+                                <div class="sidebar-tabs d-flex border-bottom border-secondary mb-3 mt-3">
+                                    <button type="button" class="btn-sidebar-tab flex-grow-1 text-center py-2" :class="{ 'active': activeSidebarTab === 'diagnosis' }" @click="activeSidebarTab = 'diagnosis'">
+                                        <font-awesome-icon icon="magic" class="me-1" />
+                                        <span>Diagnosis</span>
+                                    </button>
+                                    <button type="button" class="btn-sidebar-tab flex-grow-1 text-center py-2" :class="{ 'active': activeSidebarTab === 'chat' }" @click="activeSidebarTab = 'chat'">
+                                        <font-awesome-icon icon="comment-dots" class="me-1" />
+                                        <span>AI Chat</span>
+                                    </button>
                                 </div>
 
-                                <!-- Suggested Action Section -->
-                                <div class="mt-4">
-                                    <div class="section-title text-secondary d-flex align-items-center gap-1">
-                                        <font-awesome-icon icon="check-circle" class="text-success" />
-                                        <span>SUGGESTED ACTION</span>
-                                    </div>
-                                    <div class="text-white mt-2 small">
-                                        {{ parsedAi.action || 'Verify the service configuration and ensure the network interface is online.' }}
-                                    </div>
-                                </div>
-
-                                <!-- Root Cause Event Section -->
-                                <div class="mt-4">
-                                    <div class="section-title text-secondary">
-                                        <span>ROOT CAUSE EVENT</span>
-                                    </div>
-                                    <pre class="monospace-event mt-2"><code>{{ parsedAi.raw || 'No raw event data available.' }}</code></pre>
-                                </div>
-
-                                <!-- Incident Timeline Section -->
-                                <div class="mt-4">
-                                    <div class="timeline-header d-flex justify-content-between align-items-center cursor-pointer" @click="timelineCollapsed = !timelineCollapsed">
-                                        <div class="d-flex align-items-center gap-2 text-white">
-                                            <font-awesome-icon icon="clock" />
-                                            <span class="small fw-bold">INCIDENT TIMELINE</span>
+                                <!-- Tab content 1: Diagnosis & Runbook -->
+                                <div v-if="activeSidebarTab === 'diagnosis'">
+                                    <!-- AI Insights Section -->
+                                    <div class="mt-4">
+                                        <div class="section-title text-teal d-flex align-items-center gap-1">
+                                            <font-awesome-icon icon="magic" />
+                                            <span>AI INSIGHTS</span>
+                                            <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill ms-2 px-2 py-1 font-size-10">COMPLETED</span>
                                         </div>
-                                        <font-awesome-icon :icon="timelineCollapsed ? 'angle-down' : 'angle-up'" class="text-secondary" />
+                                        <blockquote class="ai-quote">
+                                            <em>"{{ parsedAi.insights || 'Reviewing connection details to provide diagnosis.' }}"</em>
+                                        </blockquote>
                                     </div>
-                                    <div v-show="!timelineCollapsed" class="timeline-content mt-3 ps-3 border-start border-secondary border-2 ms-2">
-                                        <div v-for="(record, idx) in displayedRecords.slice(0, 3)" :key="idx" class="timeline-item">
-                                            <div class="d-flex justify-content-between align-items-center">
-                                                <span class="text-white small fw-bold">{{ record.status === 0 ? 'Degradation Alert' : 'Service Up' }}</span>
-                                                <span class="text-secondary small"><Datetime :value="record.time" /></span>
+
+                                    <!-- Suggested Action Section -->
+                                    <div class="mt-4">
+                                        <div class="section-title text-secondary d-flex align-items-center gap-1">
+                                            <font-awesome-icon icon="check-circle" class="text-success" />
+                                            <span>SUGGESTED ACTION</span>
+                                        </div>
+                                        <div class="text-white mt-2 small">
+                                            {{ parsedAi.action || 'Verify the service configuration and ensure the network interface is online.' }}
+                                        </div>
+                                    </div>
+
+                                    <!-- Runbook Resolution Checklist -->
+                                    <div v-if="parsedAi.runbook && parsedAi.runbook.length > 0" class="mt-4">
+                                        <div class="section-title text-secondary d-flex align-items-center gap-1">
+                                            <font-awesome-icon icon="list" class="text-teal" />
+                                            <span>RUNBOOK CHECKLIST</span>
+                                        </div>
+                                        <div class="runbook-list mt-2 bg-dark-subtle border border-secondary rounded p-3">
+                                            <div v-for="(step, sIdx) in parsedAi.runbook" :key="sIdx" class="form-check d-flex align-items-start gap-2 py-1 my-0">
+                                                <input
+                                                    :id="'runbook-step-' + selectedBeat.id + '-' + sIdx"
+                                                    v-model="runbookStepStatus[selectedBeat.id + '-' + sIdx]"
+                                                    class="form-check-input mt-1 cursor-pointer"
+                                                    type="checkbox"
+                                                    @change="saveRunbookStep(selectedBeat.id, sIdx)"
+                                                />
+                                                <label
+                                                    :for="'runbook-step-' + selectedBeat.id + '-' + sIdx"
+                                                    class="form-check-label text-white small cursor-pointer"
+                                                    :class="{ 'text-decoration-line-through text-secondary': runbookStepStatus[selectedBeat.id + '-' + sIdx] }"
+                                                >
+                                                    {{ step }}
+                                                </label>
                                             </div>
-                                            <p class="text-secondary small mb-0 truncate-line">{{ record.msg ? record.msg.split(' | ')[0] : 'Event captured' }}</p>
                                         </div>
                                     </div>
+
+                                    <!-- Root Cause Event Section -->
+                                    <div v-if="parsedAi.raw" class="mt-4">
+                                        <div class="section-title text-secondary">
+                                            <span>ROOT CAUSE EVENT</span>
+                                        </div>
+                                        <pre class="monospace-event mt-2"><code>{{ parsedAi.raw || 'No raw event data available.' }}</code></pre>
+                                    </div>
+
+                                    <!-- Incident Timeline Section -->
+                                    <div class="mt-4">
+                                        <div class="timeline-header d-flex justify-content-between align-items-center cursor-pointer" @click="timelineCollapsed = !timelineCollapsed">
+                                            <div class="d-flex align-items-center gap-2 text-white">
+                                                <font-awesome-icon icon="clock" />
+                                                <span class="small fw-bold">INCIDENT TIMELINE</span>
+                                            </div>
+                                            <font-awesome-icon :icon="timelineCollapsed ? 'angle-down' : 'angle-up'" class="text-secondary" />
+                                        </div>
+                                        <div v-show="!timelineCollapsed" class="timeline-content mt-3 ps-3 border-start border-secondary border-2 ms-2">
+                                            <div v-for="(record, idx) in displayedRecords.slice(0, 3)" :key="idx" class="timeline-item">
+                                                <div class="d-flex justify-content-between align-items-center">
+                                                    <span class="text-white small fw-bold">{{ record.status === 0 ? 'Degradation Alert' : 'Service Up' }}</span>
+                                                    <span class="text-secondary small"><Datetime :value="record.time" /></span>
+                                                </div>
+                                                <p class="text-secondary small mb-0 truncate-line">{{ record.msg ? record.msg.split(' | ')[0] : 'Event captured' }}</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Tab content 2: Sentinel AI Chat -->
+                                <div v-if="activeSidebarTab === 'chat'" class="chat-console mt-2">
+                                    <div class="chat-container">
+                                        <div v-if="chatMessages.length === 0" class="text-secondary small text-center my-auto px-3">
+                                            <font-awesome-icon icon="robot" class="fs-2 text-teal mb-3 d-block mx-auto" />
+                                            <span class="fw-bold text-white d-block mb-1">Sentinel AI Assistant</span>
+                                            Ask Sentinel to analyze blast radius, correlation loops, or prior resolution scripts.
+                                        </div>
+                                        <div v-for="(msg, mIdx) in chatMessages" :key="mIdx" class="chat-bubble-wrapper mb-2" :class="msg.role === 'user' ? 'align-items-end' : 'align-items-start'">
+                                            <div class="d-flex align-items-center gap-1 small text-secondary mb-1">
+                                                <font-awesome-icon :icon="msg.role === 'user' ? 'user' : 'robot'" />
+                                                <span>{{ msg.role === 'user' ? 'You' : 'Sentinel' }}</span>
+                                            </div>
+                                            <div class="chat-bubble" :class="msg.role" v-html="formatMarkdown(msg.content)"></div>
+                                        </div>
+                                        <div v-if="chatLoading" class="text-secondary small my-2 d-flex align-items-center gap-1">
+                                            <font-awesome-icon icon="spinner" spin />
+                                            <span>Sentinel is analyzing...</span>
+                                        </div>
+                                    </div>
+
+                                    <!-- Quick Action Suggestions -->
+                                    <div v-if="chatMessages.length === 0" class="chat-suggestions d-flex flex-column gap-2 mt-3">
+                                        <button type="button" class="chat-suggestion-chip" @click="askQuickQuestion('What specifically caused this failure and how do I fix it?')">
+                                            🔍 Explain cause & suggested resolution
+                                        </button>
+                                        <button type="button" class="chat-suggestion-chip" @click="askQuickQuestion('Has this happened before? What fixed it last time?')">
+                                            📅 Analyze recurring patterns & past fixes
+                                        </button>
+                                        <button type="button" class="chat-suggestion-chip" @click="askQuickQuestion('What is the blast radius and downstream dependencies of this service?')">
+                                            🌐 Calculate blast radius & dependencies
+                                        </button>
+                                    </div>
+
+                                    <form class="mt-3" @submit.prevent="sendChatMessage">
+                                        <div class="chat-input-wrapper d-flex gap-2">
+                                            <input
+                                                v-model="chatInput"
+                                                type="text"
+                                                class="form-control form-control-sm bg-dark text-white"
+                                                placeholder="Ask about root cause, history, or blast radius..."
+                                                :disabled="chatLoading"
+                                            />
+                                            <button type="submit" class="btn btn-teal px-4" :disabled="chatLoading || !chatInput.trim()">
+                                                Send
+                                            </button>
+                                        </div>
+                                    </form>
                                 </div>
 
                                 <!-- Bottom CTA Buttons -->
@@ -597,6 +689,11 @@ export default {
             selectedBeat: null,
             timelineCollapsed: false,
             currentTab: "stats",
+            chatInput: "",
+            chatMessages: [],
+            chatLoading: false,
+            runbookStepStatus: {},
+            activeSidebarTab: "diagnosis",
         };
     },
     computed: {
@@ -704,7 +801,7 @@ export default {
 
         parsedAi() {
             if (!this.selectedBeat || !this.selectedBeat.msg) {
-                return { raw: "No event data available.", rootCause: "", insights: "", action: "" };
+                return { raw: "No event data available.", rootCause: "", insights: "", action: "", runbook: [] };
             }
 
             const msg = this.selectedBeat.msg;
@@ -713,6 +810,7 @@ export default {
             let rootCause = "";
             let insights = "";
             let action = "";
+            let runbook = [];
 
             for (const part of parts) {
                 if (part.startsWith("🔍 Root Cause:")) {
@@ -721,6 +819,9 @@ export default {
                     insights = part.replace("💡 AI Insights:", "").trim();
                 } else if (part.startsWith("🚀 Suggested Action:")) {
                     action = part.replace("🚀 Suggested Action:", "").trim();
+                } else if (part.startsWith("📋 Runbook:")) {
+                    const runbookStr = part.replace("📋 Runbook:", "").trim();
+                    runbook = runbookStr ? runbookStr.split(";;") : [];
                 } else if (part.startsWith("AI Diagnosis:")) {
                     insights = part.replace("AI Diagnosis:", "").trim();
                 }
@@ -731,7 +832,7 @@ export default {
                 insights = parts.slice(1).join(" | ");
             }
 
-            return { raw, rootCause, insights, action };
+            return { raw, rootCause, insights, action, runbook };
         },
     },
 
@@ -755,6 +856,7 @@ export default {
 
     mounted() {
         this.getImportantHeartbeatListLength();
+        this.loadRunbookStepStatus();
 
         this.$root.emitter.on("newImportantHeartbeat", this.onNewImportantHeartbeat);
 
@@ -999,6 +1101,99 @@ export default {
 
         selectBeat(beat) {
             this.selectedBeat = beat;
+            this.chatInput = "";
+            this.activeSidebarTab = "diagnosis";
+            if (beat) {
+                try {
+                    const stored = localStorage.getItem(`chat_history_${beat.id}`);
+                    this.chatMessages = stored ? JSON.parse(stored) : [];
+                } catch (e) {
+                    console.error("Failed to load chat history:", e);
+                    this.chatMessages = [];
+                }
+            } else {
+                this.chatMessages = [];
+            }
+        },
+
+        askQuickQuestion(question) {
+            this.chatInput = question;
+            this.sendChatMessage();
+        },
+
+        formatMarkdown(text) {
+            if (!text) return "";
+            let html = text
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;");
+
+            html = html.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
+            html = html.replace(/`(.*?)`/g, "<code class='inline-code'>$1</code>");
+            html = html.replace(/^\s*[-*]\s+(.*)$/gm, "<li>$1</li>");
+            html = html.replace(/(<li>.*<\/li>)/gs, "<ul>$1</ul>");
+            html = html.replace(/\n/g, "<br>");
+            return html;
+        },
+
+        loadRunbookStepStatus() {
+            try {
+                const stored = localStorage.getItem("runbook_step_status");
+                if (stored) {
+                    this.runbookStepStatus = JSON.parse(stored);
+                }
+            } catch (e) {
+                console.error("Failed to load runbook step status:", e);
+            }
+        },
+
+        saveRunbookStep(beatId, stepIdx) {
+            try {
+                localStorage.setItem("runbook_step_status", JSON.stringify(this.runbookStepStatus));
+            } catch (e) {
+                console.error("Failed to save runbook step status:", e);
+            }
+        },
+
+        sendChatMessage() {
+            if (!this.chatInput.trim() || !this.selectedBeat || this.chatLoading) {
+                return;
+            }
+
+            const userMessage = this.chatInput.trim();
+            this.chatInput = "";
+            this.chatMessages.push({ role: "user", content: userMessage });
+            this.saveChatHistory(this.selectedBeat.id);
+
+            this.chatLoading = true;
+
+            this.$root.getSocket().emit(
+                "aiChatSendMessage",
+                this.monitor.id,
+                this.chatMessages,
+                (res) => {
+                    this.chatLoading = false;
+                    if (res && res.ok) {
+                        this.chatMessages.push({ role: "model", content: res.content });
+                        this.saveChatHistory(this.selectedBeat.id);
+                    } else {
+                        const errMsg = res ? res.msg : "Unknown chat API error";
+                        this.chatMessages.push({
+                            role: "model",
+                            content: `⚠️ Sentinel was unable to respond. Error: ${errMsg}`,
+                        });
+                        this.saveChatHistory(this.selectedBeat.id);
+                    }
+                }
+            );
+        },
+
+        saveChatHistory(beatId) {
+            try {
+                localStorage.setItem(`chat_history_${beatId}`, JSON.stringify(this.chatMessages));
+            } catch (e) {
+                console.error("Failed to save chat history:", e);
+            }
         },
     },
 };
@@ -1341,6 +1536,184 @@ table {
         &.active {
             color: #0dcaf0;
             border-bottom-color: #0dcaf0;
+        }
+    }
+}
+
+.btn-teal {
+    background-color: #0dcaf0;
+    color: #000;
+    font-weight: 600;
+    border: none;
+    transition: background-color 0.2s ease-in-out;
+
+    &:hover {
+        background-color: #0baccc;
+        color: #000;
+    }
+    
+    &:disabled {
+        background-color: rgba(13, 202, 240, 0.4);
+        color: rgba(0, 0, 0, 0.5);
+    }
+}
+
+.animate-pulse {
+    animation: pulse 2s infinite ease-in-out;
+}
+
+@keyframes pulse {
+    0% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.7; transform: scale(0.98); }
+    100% { opacity: 1; transform: scale(1); }
+}
+
+.sidebar-tabs {
+    border-bottom: 1px solid #2d2e38 !important;
+    gap: 8px;
+
+    .btn-sidebar-tab {
+        background: transparent;
+        border: none;
+        border-bottom: 2px solid transparent;
+        color: #8e90a0;
+        font-weight: 600;
+        font-size: 0.9rem;
+        transition: all 0.2s ease-in-out;
+
+        &:hover {
+            color: #f8f9fa;
+        }
+
+        &.active {
+            color: #0dcaf0;
+            border-bottom-color: #0dcaf0;
+        }
+    }
+}
+
+.chat-console {
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 350px);
+    min-height: 480px;
+}
+
+.chat-container {
+    flex-grow: 1;
+    background-color: rgba(18, 19, 24, 0.75) !important;
+    border: 1px solid #2d2e38 !important;
+    border-radius: 8px;
+    padding: 16px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+
+    &::-webkit-scrollbar {
+        width: 6px;
+    }
+    &::-webkit-scrollbar-thumb {
+        background-color: rgba(255, 255, 255, 0.2);
+        border-radius: 3px;
+    }
+}
+
+.chat-bubble-wrapper {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+}
+
+.chat-bubble {
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    line-height: 1.45;
+    max-width: 85%;
+    position: relative;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+
+    &.user {
+        background: linear-gradient(135deg, #0dcaf0, #0099cc);
+        color: #000;
+        font-weight: 600;
+        align-self: flex-end;
+        border-bottom-right-radius: 2px;
+    }
+
+    &.model {
+        background-color: #21222c;
+        border: 1px solid #2d2e38;
+        color: #e2e4e9;
+        align-self: flex-start;
+        border-bottom-left-radius: 2px;
+    }
+
+    ul, ol {
+        margin-top: 6px;
+        margin-bottom: 0;
+        padding-left: 20px;
+    }
+
+    li {
+        margin-bottom: 4px;
+        &:last-child {
+            margin-bottom: 0;
+        }
+    }
+
+    strong {
+        color: #fff;
+    }
+
+    .inline-code {
+        background-color: rgba(255, 255, 255, 0.1);
+        padding: 2px 4px;
+        border-radius: 4px;
+        font-family: monospace;
+        font-size: 0.8rem;
+        color: #ff79c6;
+    }
+}
+
+.chat-suggestion-chip {
+    background-color: rgba(13, 202, 240, 0.08);
+    border: 1px solid rgba(13, 202, 240, 0.25);
+    color: #0dcaf0;
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease-in-out;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    width: 100%;
+
+    &:hover {
+        background-color: #0dcaf0;
+        color: #000;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(13, 202, 240, 0.15);
+    }
+}
+
+.chat-input-wrapper {
+    position: relative;
+    width: 100%;
+    
+    .form-control {
+        border-color: #2d2e38;
+        background-color: #121318;
+        transition: border-color 0.2s ease-in-out;
+
+        &:focus {
+            border-color: #0dcaf0;
+            box-shadow: 0 0 8px rgba(13, 202, 240, 0.25);
         }
     }
 }
