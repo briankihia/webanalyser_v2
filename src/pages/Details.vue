@@ -106,6 +106,19 @@
                 <span v-if="monitor.type === 'steam'">
                     Steam Game Server: {{ monitor.hostname }}:{{ monitor.port }}
                 </span>
+                
+                <span v-if="monitor.type === 'real-browser'">
+                    <br />
+                    <span>{{ $t("Browser Steps") }}:</span>
+                    <ul v-if="monitor.browser_steps && monitor.browser_steps.length > 0" class="list-unstyled ms-3 my-1">
+                        <li v-for="(step, index) in monitor.browser_steps" :key="index" class="text-secondary small">
+                            {{ index + 1 }}. <strong>{{ step.type }}</strong>
+                            <span v-if="step.selector"> (<code>{{ step.selector }}</code>)</span>
+                            <span v-if="step.value"> - "{{ step.value }}"</span>
+                        </li>
+                    </ul>
+                    <span v-else class="text-secondary small ms-1">{{ $t("None") }}</span>
+                </span>
             </p>
 
             <div class="functions">
@@ -400,6 +413,9 @@
                         </div>
                     </div>
 
+                    <!-- Mobile Backdrop Overlay -->
+                    <div v-if="selectedBeat" class="mobile-sidebar-backdrop d-md-none" @click="selectedBeat = null"></div>
+
                     <transition name="slide-panel">
                         <div v-if="selectedBeat" class="col-md-5">
                             <div class="shadow-box incident-sidebar">
@@ -453,7 +469,7 @@
                                             <font-awesome-icon icon="check-circle" class="text-success" />
                                             <span>SUGGESTED ACTION</span>
                                         </div>
-                                        <div class="text-white mt-2 small">
+                                        <div class="action-text mt-2">
                                             {{ parsedAi.action || 'Verify the service configuration and ensure the network interface is online.' }}
                                         </div>
                                     </div>
@@ -1268,6 +1284,12 @@ export default {
 }
 
 .shadow-box {
+    background: rgba(30, 31, 38, 0.45) !important;
+    backdrop-filter: blur(12px) saturate(140%) !important;
+    -webkit-backdrop-filter: blur(12px) saturate(140%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.06) !important;
+    box-shadow: 0 4px 24px 0 rgba(0, 0, 0, 0.25) !important;
+    border-radius: 12px !important;
     padding: 20px;
     margin-top: 25px;
 }
@@ -1402,52 +1424,82 @@ table {
 }
 
 .incident-sidebar {
-    background-color: #1a1b20;
-    border: 1px solid #2d2e38;
+    background: rgba(26, 27, 32, 0.8) !important;
+    backdrop-filter: blur(16px) saturate(120%) !important;
+    -webkit-backdrop-filter: blur(16px) saturate(120%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
     color: #f8f9fa;
-    border-radius: 8px;
+    border-radius: 12px;
     padding: 24px;
     margin-top: 25px;
-    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4) !important;
+
+    @media (max-width: 767px) {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 1050;
+        max-height: 85vh;
+        overflow-y: auto;
+        border-top-left-radius: 20px !important;
+        border-top-right-radius: 20px !important;
+        border-bottom-left-radius: 0 !important;
+        border-bottom-right-radius: 0 !important;
+        margin-top: 0 !important;
+        box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.7) !important;
+        border-bottom: none !important;
+    }
 
     h3 {
-        font-size: 1.4rem;
-        font-weight: 700;
+        font-size: 1.15rem !important;
+        font-weight: 600 !important;
         margin-top: 8px;
         margin-bottom: 4px;
+        letter-spacing: -0.01em;
     }
 
     .subtitle {
-        font-size: 0.85rem;
+        font-size: 0.76rem !important;
         color: #8e90a0;
-        margin-bottom: 24px;
+        margin-bottom: 20px;
     }
 
     .section-title {
-        font-size: 0.8rem;
+        font-size: 0.72rem !important;
         font-weight: 700;
-        letter-spacing: 0.05em;
-        margin-bottom: 8px;
+        letter-spacing: 0.08em;
+        margin-bottom: 6px;
     }
 
     .ai-quote {
         border-left: 3px solid #0dcaf0;
         padding-left: 12px;
-        margin: 12px 0;
+        margin: 10px 0;
         font-style: italic;
         color: #c1c3d1;
+        font-size: 0.8rem !important;
+        line-height: 1.5;
+    }
+
+    .action-text {
+        font-size: 0.8rem !important;
+        color: #dcdbe8 !important;
+        line-height: 1.5;
+        margin-top: 8px;
     }
 
     .monospace-event {
         background-color: #0c0d12;
         border: 1px solid #1f2029;
-        color: #dcdbe8;
-        padding: 12px;
+        color: #c1c3d1;
+        padding: 10px;
         font-family: monospace;
-        font-size: 0.85rem;
+        font-size: 0.78rem !important;
         border-radius: 6px;
         white-space: pre-wrap;
         word-break: break-all;
+        line-height: 1.4;
     }
 
     .timeline-header {
@@ -1510,17 +1562,29 @@ table {
 /* Slide animation for side panel */
 .slide-panel-enter-active,
 .slide-panel-leave-active {
-    transition: all 0.3s ease-in-out;
+    transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .slide-panel-enter-from,
 .slide-panel-leave-to {
     opacity: 0;
-    transform: translateX(30px);
+    @media (min-width: 768px) {
+        transform: translateX(40px);
+    }
+    @media (max-width: 767px) {
+        transform: translateY(100%);
+    }
 }
 
 .kuma-tabs {
     border-bottom-color: #2d2e38 !important;
+    overflow-x: auto;
+    white-space: nowrap;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    &::-webkit-scrollbar {
+        display: none;
+    }
 
     .btn-tab {
         background: transparent;
@@ -1543,6 +1607,18 @@ table {
             border-bottom-color: #0dcaf0;
         }
     }
+}
+
+.mobile-sidebar-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    z-index: 1040;
 }
 
 .btn-teal {

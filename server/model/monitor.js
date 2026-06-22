@@ -194,6 +194,8 @@ class Monitor extends BeanModel {
             kafkaProducerAllowAutoTopicCreation: this.getKafkaProducerAllowAutoTopicCreation(),
             kafkaProducerMessage: this.kafkaProducerMessage,
             screenshot,
+            screenshot_delay: this.screenshot_delay,
+            browser_steps: this.browser_steps ? JSON.parse(this.browser_steps) : [],
             cacheBust: this.getCacheBust(),
             remote_browser: this.remote_browser,
             snmpOid: this.snmpOid,
@@ -1854,6 +1856,39 @@ class Monitor extends BeanModel {
                 const maxDelayFromInterval = this.interval * 1000 * 0.5;
                 if (delay >= maxDelayFromInterval) {
                     throw new Error(`Screenshot delay must be less than ${maxDelayFromInterval}ms (0.5 × interval)`);
+                }
+            }
+
+            // browser_steps validation
+            if (this.browser_steps) {
+                try {
+                    const steps = JSON.parse(this.browser_steps);
+                    if (!Array.isArray(steps)) {
+                        throw new Error("Browser steps must be an array");
+                    }
+                    for (const step of steps) {
+                        if (!step.type || !["click", "type", "waitForSelector", "wait"].includes(step.type)) {
+                            throw new Error("Invalid browser step type: " + step.type);
+                        }
+                        if (step.type === "click" || step.type === "type" || step.type === "waitForSelector") {
+                            if (!step.selector || typeof step.selector !== "string" || step.selector.trim() === "") {
+                                throw new Error("Browser step selector is required for type: " + step.type);
+                            }
+                        }
+                        if (step.type === "type") {
+                            if (step.value === undefined || step.value === null) {
+                                throw new Error("Browser step value is required for type: type");
+                            }
+                        }
+                        if (step.type === "wait") {
+                            const ms = Number(step.value);
+                            if (isNaN(ms) || ms < 0) {
+                                throw new Error("Browser step wait duration must be a non-negative number");
+                            }
+                        }
+                    }
+                } catch (e) {
+                    throw new Error(`Browser steps must be valid: ${e.message}`);
                 }
             }
         }

@@ -1602,6 +1602,83 @@
                                 </div>
                             </div>
 
+                            <!-- Browser Interaction Steps - Real Browser only -->
+                            <div v-if="monitor.type === 'real-browser'" class="my-3">
+                                <label class="form-label d-flex justify-content-between align-items-center">
+                                    <span>{{ $t("Browser Steps") }}</span>
+                                    <button type="button" class="btn btn-sm btn-outline-primary" @click="addBrowserStep">
+                                        <font-awesome-icon icon="plus" class="me-1" /> {{ $t("Add Step") }}
+                                    </button>
+                                </label>
+                                
+                                <div v-if="!monitor.browser_steps || monitor.browser_steps.length === 0" class="text-center p-3 border rounded bg-light text-muted">
+                                    {{ $t("No interaction steps defined. The monitor will just navigate to the URL.") }}
+                                </div>
+
+                                <div v-else class="list-group">
+                                    <div v-for="(step, index) in monitor.browser_steps" :key="index" class="list-group-item d-flex align-items-start gap-2 p-3">
+                                        <div class="d-flex flex-column gap-1 pt-1">
+                                            <button type="button" class="btn btn-sm btn-light p-1" :disabled="index === 0" @click="moveBrowserStep(index, -1)">
+                                                <font-awesome-icon icon="chevron-up" />
+                                            </button>
+                                            <button type="button" class="btn btn-sm btn-light p-1" :disabled="index === monitor.browser_steps.length - 1" @click="moveBrowserStep(index, 1)">
+                                                <font-awesome-icon icon="chevron-down" />
+                                            </button>
+                                        </div>
+                                        
+                                        <div class="flex-grow-1 row g-2">
+                                            <!-- Action Type -->
+                                            <div class="col-md-3">
+                                                <select v-model="step.type" class="form-select form-select-sm">
+                                                    <option value="click">{{ $t("Click Element") }}</option>
+                                                    <option value="type">{{ $t("Type Text") }}</option>
+                                                    <option value="waitForSelector">{{ $t("Wait for Element") }}</option>
+                                                    <option value="wait">{{ $t("Wait (ms)") }}</option>
+                                                </select>
+                                            </div>
+                                            
+                                            <!-- Selector Field -->
+                                            <div v-if="['click', 'type', 'waitForSelector'].includes(step.type)" class="col-md-5">
+                                                <input
+                                                    v-model="step.selector"
+                                                    type="text"
+                                                    class="form-control form-control-sm"
+                                                    :placeholder="$t('CSS Selector (e.g. button#submit)')"
+                                                    required
+                                                />
+                                            </div>
+                                            
+                                            <!-- Value Field for typing -->
+                                            <div v-if="step.type === 'type'" class="col-md-4">
+                                                <input
+                                                    v-model="step.value"
+                                                    type="text"
+                                                    class="form-control form-control-sm"
+                                                    :placeholder="$t('Text to type')"
+                                                    required
+                                                />
+                                            </div>
+                                            
+                                            <!-- Duration Field for waiting -->
+                                            <div v-if="step.type === 'wait'" class="col-md-9">
+                                                <input
+                                                    v-model="step.value"
+                                                    type="number"
+                                                    min="0"
+                                                    class="form-control form-control-sm"
+                                                    :placeholder="$t('Duration in milliseconds')"
+                                                    required
+                                                />
+                                            </div>
+                                        </div>
+                                        
+                                        <button type="button" class="btn btn-sm btn-outline-danger align-self-center ms-2" @click="removeBrowserStep(index)">
+                                            <font-awesome-icon icon="trash" />
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
                             <div v-if="showDomainExpiryNotification" class="my-3 form-check">
                                 <input
                                     id="domain-expiry-notification"
@@ -3184,6 +3261,7 @@ const monitorDefaults = {
     gamedigToken: "",
     remote_browser: null,
     screenshot_delay: 0,
+    browser_steps: [],
     rabbitmqNodes: [],
     rabbitmqUsername: "",
     rabbitmqPassword: "",
@@ -3857,6 +3935,9 @@ message HealthCheckResponse {
                         }
 
                         this.monitor = res.monitor;
+                        if (!this.monitor.browser_steps) {
+                            this.monitor.browser_steps = [];
+                        }
 
                         if (this.isClone) {
                             /*
@@ -3916,6 +3997,32 @@ message HealthCheckResponse {
             }
 
             this.draftGroupName = null;
+        },
+
+        addBrowserStep() {
+            if (!this.monitor.browser_steps) {
+                this.monitor.browser_steps = [];
+            }
+            this.monitor.browser_steps.push({
+                type: "click",
+                selector: "",
+                value: ""
+            });
+        },
+
+        removeBrowserStep(index) {
+            this.monitor.browser_steps.splice(index, 1);
+        },
+
+        moveBrowserStep(index, direction) {
+            const steps = [...this.monitor.browser_steps];
+            const targetIndex = index + direction;
+            if (targetIndex >= 0 && targetIndex < steps.length) {
+                const temp = steps[index];
+                steps[index] = steps[targetIndex];
+                steps[targetIndex] = temp;
+                this.monitor.browser_steps = steps;
+            }
         },
 
         addKafkaProducerBroker(newBroker) {
