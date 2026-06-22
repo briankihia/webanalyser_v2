@@ -58,6 +58,8 @@ import {
     faMagic,
     faBell,
     faRobot,
+    faPaperPlane,
+    faClipboardList,
     faUser,
     faCommentDots,
 } from "@fortawesome/free-solid-svg-icons";
@@ -115,6 +117,8 @@ library.add(
     faMagic,
     faBell,
     faRobot,
+    faPaperPlane,
+    faClipboardList,
     faUser,
     faCommentDots,
 );

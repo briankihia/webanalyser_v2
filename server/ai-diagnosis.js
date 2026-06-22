@@ -64,13 +64,13 @@ Ensure the response is valid JSON and contains only the JSON object. Do not incl
         });
         diagnosisText = response.text?.trim();
     } catch (error) {
-        console.warn("AI Diagnosis with gemini-2.5-flash failed, attempting fallback to gemini-1.5-flash. Error:", error.message || error);
+        console.warn("AI Diagnosis with gemini-2.5-flash failed, attempting fallback to gemini-2.5-flash-lite. Error:", error.message || error);
         apiError = error;
 
-        // Fallback to gemini-1.5-flash
+        // Fallback to gemini-2.5-flash-lite
         try {
             const response = await ai.models.generateContent({
-                model: "gemini-1.5-flash",
+                model: "gemini-2.5-flash-lite",
                 contents: prompt,
                 config: {
                     responseMimeType: "application/json"
@@ -78,7 +78,7 @@ Ensure the response is valid JSON and contains only the JSON object. Do not incl
             });
             diagnosisText = response.text?.trim();
         } catch (fallbackError) {
-            console.error("AI Diagnosis with fallback gemini-1.5-flash also failed. Error:", fallbackError.message || fallbackError);
+            console.error("AI Diagnosis with fallback gemini-2.5-flash-lite also failed. Error:", fallbackError.message || fallbackError);
             apiError = fallbackError;
         }
     }
@@ -118,6 +118,182 @@ Ensure the response is valid JSON and contains only the JSON object. Do not incl
     }
 }
 
+/**
+ * Strips this tool's own AI annotations from a heartbeat message, leaving only the raw error
+ * from the monitored endpoint. Prevents the model from treating Sentinel's own metadata (e.g. an
+ * old "AI Diagnosis: (API key is not configured)" note) as part of the monitored service's response.
+ * @param {string} msg Raw heartbeat message
+ * @returns {string} The message with appended AI annotations removed
+ */
+function cleanHeartbeatMsg(msg) {
+    if (!msg) {
+        return msg;
+    }
+    // Our diagnosis is appended as " | 🔍 Root Cause: ... | 💡 ... | 🚀 ..." or " | AI Diagnosis: ...".
+    // Drop any pipe-separated segment that is one of those annotations.
+    const annotationMarkers = ["🔍", "💡", "🚀", "📋", "AI Diagnosis:", "AI Insights:", "Root Cause:", "Suggested Action:", "Runbook:"];
+    return msg
+        .split(" | ")
+        .filter((segment) => !annotationMarkers.some((marker) => segment.includes(marker)))
+        .join(" | ")
+        .trim();
+}
+
+/**
+ * Builds a compact, human-readable context block from a monitor and its recent heartbeats.
+ * @param {object} monitor Monitor object
+ * @param {object[]} heartbeats Recent heartbeat rows (newest first), each with status, time, msg, ping, important
+ * @returns {string} Context text to feed the model
+ */
+function buildMonitorContext(monitor, heartbeats, patterns) {
+    const lines = [
+        `Monitor Name: ${monitor.name}`,
+        `Monitor Type: ${monitor.type}`,
+        `URL/Host: ${monitor.url || monitor.hostname || "N/A"}`,
+        `Check Interval: ${monitor.interval}s`,
+    ];
+
+    if (!heartbeats || heartbeats.length === 0) {
+        lines.push("Recent heartbeat history: (no data recorded yet)");
+    } else {
+        const downCount = heartbeats.filter((h) => h.status === 0).length;
+        lines.push(`Recent heartbeats: ${heartbeats.length} total, ${downCount} DOWN.`);
+        lines.push("History (most recent first):");
+
+        // Limit to the most recent ~50 events to keep the prompt small.
+        const statusLabel = { 0: "DOWN", 1: "UP", 2: "PENDING", 3: "MAINTENANCE" };
+        for (const h of heartbeats.slice(0, 50)) {
+            const label = statusLabel[h.status] ?? `STATUS_${h.status}`;
+            const ping = (h.ping !== null && h.ping !== undefined) ? `${h.ping}ms` : "n/a";
+            const cleaned = cleanHeartbeatMsg(h.msg);
+            const msg = cleaned ? ` | ${cleaned}` : "";
+            lines.push(`- [${h.time}] ${label} (ping: ${ping})${msg}`);
+        }
+    }
+
+    // Failure timing patterns (incident memory) — optional aggregate over all DOWN events.
+    if (patterns && patterns.length > 0) {
+        const weekdays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+        const summary = patterns
+            .map((p) => `${weekdays[Number(p.dow)] ?? "?"} ${p.hour}:00 (${p.downs}×)`)
+            .join(", ");
+        lines.push(`Failure timing patterns (all-time, UTC; most frequent first): ${summary}`);
+    }
+
+    return lines.join("\n");
+}
+
+/**
+ * Calls Gemini with a single prompt, trying gemini-2.5-flash then falling back to gemini-1.5-flash.
+ * @param {string} prompt The full prompt text
+ * @param {string} label A short label used in log messages (e.g. "Chat", "Runbook")
+ * @returns {Promise<string>} The model's trimmed text response
+ */
+async function generateWithFallback(prompt, label) {
+    try {
+        const response = await ai.models.generateContent({
+            model: "gemini-2.5-flash",
+            contents: prompt,
+        });
+        return response.text?.trim() || "(No response from AI.)";
+    } catch (error) {
+        console.warn(`AI ${label} with gemini-2.5-flash failed, attempting fallback to gemini-2.5-flash-lite. Error:`, error.message || error);
+        try {
+            const response = await ai.models.generateContent({
+                model: "gemini-2.5-flash-lite",
+                contents: prompt,
+            });
+            return response.text?.trim() || "(No response from AI.)";
+        } catch (fallbackError) {
+            console.error(`AI ${label} with fallback gemini-2.5-flash-lite also failed. Error:`, fallbackError.message || fallbackError);
+            throw new Error(`AI ${label.toLowerCase()} is temporarily unavailable: ${fallbackError.message || fallbackError}`);
+        }
+    }
+}
+
+// Shared guidance so the model interprets externally-observed errors correctly instead of
+// assuming the monitoring tool itself is misconfigured.
+const INTERPRETATION_GUIDE = `How to interpret the data: each heartbeat error is the response Sentinel observed when checking the monitored URL/host from the OUTSIDE — it reflects the monitored service, not this monitoring tool. Read HTTP status codes accordingly:
+- 404: the URL or path does not exist — likely a misspelled URL, a wrong/removed path, or a moved resource. Suggest verifying the exact URL the user configured.
+- 401/403: the monitored endpoint itself requires authentication — configure the monitor's credentials/headers for THAT endpoint.
+- 5xx: the monitored server is erroring internally.
+- Timeouts / connection errors / DNS errors: the host is unreachable, down, or the hostname is wrong.
+Never claim this monitoring tool needs an API key. Ignore any internal Sentinel/.env/GEMINI metadata if present.`;
+
+/**
+ * Runs a grounded AI chat turn about a specific monitor, using its heartbeat history as context.
+ * @param {object} monitor Monitor object
+ * @param {object[]} heartbeats Recent heartbeat rows (newest first)
+ * @param {Array<{role: string, content: string}>} messages Conversation so far (last item is the new user question)
+ * @param {object[]} [patterns] Optional failure-timing aggregates ({dow, hour, downs}) for pattern recognition
+ * @returns {Promise<string>} The assistant's plain-text reply
+ */
+async function runAiChat(monitor, heartbeats, messages, patterns) {
+    if (!ai) {
+        return "AI chat is unavailable: GEMINI_API_KEY is not configured in .env.";
+    }
+
+    const context = buildMonitorContext(monitor, heartbeats, patterns);
+
+    const transcript = (messages || [])
+        .map((m) => `${m.role === "assistant" ? "Sentinel" : "User"}: ${m.content}`)
+        .join("\n");
+
+    const prompt = `You are Sentinel, an expert SRE assistant embedded in a monitoring tool.
+Answer the user's question ONLY using the monitor data provided below. Be concise and concrete:
+reference specific timestamps, error messages, and status changes from the data. When asked whether
+something has happened before or about recurring trends, use the failure timing patterns. If the data
+does not contain enough information to answer, say so plainly instead of guessing.
+
+${INTERPRETATION_GUIDE}
+
+=== MONITOR DATA ===
+${context}
+=== END MONITOR DATA ===
+
+Conversation:
+${transcript}
+
+Sentinel:`;
+
+    return generateWithFallback(prompt, "Chat");
+}
+
+/**
+ * Generates a step-by-step resolution runbook (markdown) for a monitor's most recent failure.
+ * @param {object} monitor Monitor object
+ * @param {object[]} heartbeats Recent heartbeat rows (newest first)
+ * @returns {Promise<string>} A markdown runbook
+ */
+async function runAiRunbook(monitor, heartbeats) {
+    if (!ai) {
+        return "Runbook generation is unavailable: GEMINI_API_KEY is not configured in .env.";
+    }
+
+    const context = buildMonitorContext(monitor, heartbeats);
+
+    const prompt = `You are Sentinel, an expert SRE assistant embedded in a monitoring tool.
+Using ONLY the monitor data below, produce a concise resolution runbook for the most recent failure,
+tailored to this monitor's type and the actual error messages observed. If the monitor has no failures
+in the data, say there is nothing to resolve right now instead of inventing steps.
+
+${INTERPRETATION_GUIDE}
+
+Respond in GitHub-flavored markdown with exactly this structure:
+- A one-line **Summary** of the likely problem.
+- A numbered list of concrete resolution **Steps** a junior on-call engineer can follow without escalating.
+- A final **Verify:** line describing how to confirm the issue is resolved.
+Do not wrap the whole response in a code block.
+
+=== MONITOR DATA ===
+${context}
+=== END MONITOR DATA ===`;
+
+    return generateWithFallback(prompt, "Runbook");
+}
+
 module.exports = {
-    runAiDiagnosis
+    runAiDiagnosis,
+    runAiChat,
+    runAiRunbook
 };

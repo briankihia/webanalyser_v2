@@ -174,6 +174,9 @@
                 </div>
             </div>
 
+            <!-- AI Root Cause Chat -->
+            <AiChat :monitor="monitor" />
+
             <!-- Push Examples -->
             <div v-if="monitor.type === 'push'" class="shadow-box big-padding">
                 <a href="#" @click="pushMonitor.showPushExamples = !pushMonitor.showPushExamples">
@@ -654,6 +657,7 @@ import Pagination from "v-pagination-3";
 const PingChart = defineAsyncComponent(() => import("../components/PingChart.vue"));
 import Tag from "../components/Tag.vue";
 import CertificateInfo from "../components/CertificateInfo.vue";
+import AiChat from "../components/AiChat.vue";
 import { getMonitorRelativeURL } from "../util.ts";
 import { URL } from "whatwg-url";
 import DOMPurify from "dompurify";
@@ -681,6 +685,7 @@ export default {
         CertificateInfo,
         PrismEditor,
         ScreenshotDialog,
+        AiChat,
     },
     data() {
         return {
