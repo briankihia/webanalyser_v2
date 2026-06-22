@@ -254,42 +254,79 @@ class RealBrowserMonitorType extends MonitorType {
             ? await getRemoteBrowser(monitor.remote_browser, monitor.user_id)
             : await getBrowser();
         const context = await browser.newContext();
-        const page = await context.newPage();
+        try {
+            const page = await context.newPage();
 
-        // Prevent Local File Inclusion
-        // Accept only http:// and https://
-        // https://github.com/louislam/uptime-kuma/security/advisories/GHSA-2qgm-m29m-cj2h
-        let url = new URL(monitor.url);
-        if (url.protocol !== "http:" && url.protocol !== "https:") {
-            throw new Error("Invalid url protocol, only http and https are allowed.");
-        }
+            // Prevent Local File Inclusion
+            // Accept only http:// and https://
+            // https://github.com/louislam/uptime-kuma/security/advisories/GHSA-2qgm-m29m-cj2h
+            let url = new URL(monitor.url);
+            if (url.protocol !== "http:" && url.protocol !== "https:") {
+                throw new Error("Invalid url protocol, only http and https are allowed.");
+            }
 
-        const res = await page.goto(monitor.url, {
-            waitUntil: "networkidle",
-            timeout: monitor.interval * 1000 * 0.8,
-        });
+            const res = await page.goto(monitor.url, {
+                waitUntil: "networkidle",
+                timeout: monitor.interval * 1000 * 0.8,
+            });
 
-        // Wait for additional time before taking screenshot if configured
-        if (monitor.screenshot_delay > 0) {
-            await page.waitForTimeout(monitor.screenshot_delay);
-        }
+            // Execute custom browser steps if configured
+            if (monitor.browser_steps) {
+                let steps = [];
+                try {
+                    steps = typeof monitor.browser_steps === "string"
+                        ? JSON.parse(monitor.browser_steps)
+                        : monitor.browser_steps;
+                } catch (e) {
+                    log.error("real-browser", "Failed to parse browser steps: " + e.message);
+                }
 
-        let filename = jwt.sign(monitor.id, server.jwtSecret) + ".png";
+                if (Array.isArray(steps) && steps.length > 0) {
+                    for (let i = 0; i < steps.length; i++) {
+                        const step = steps[i];
+                        try {
+                            if (step.type === "click") {
+                                log.debug("real-browser", `Step ${i + 1}/${steps.length}: Clicking element: ${step.selector}`);
+                                await page.click(step.selector, { timeout: 10000 });
+                            } else if (step.type === "type") {
+                                log.debug("real-browser", `Step ${i + 1}/${steps.length}: Typing in element: ${step.selector}`);
+                                await page.fill(step.selector, String(step.value), { timeout: 10000 });
+                            } else if (step.type === "waitForSelector") {
+                                log.debug("real-browser", `Step ${i + 1}/${steps.length}: Waiting for selector: ${step.selector}`);
+                                await page.waitForSelector(step.selector, { timeout: 10000 });
+                            } else if (step.type === "wait") {
+                                log.debug("real-browser", `Step ${i + 1}/${steps.length}: Waiting for ${step.value}ms`);
+                                await page.waitForTimeout(Number(step.value));
+                            }
+                        } catch (err) {
+                            throw new Error(`Browser Step ${i + 1} (${step.type}) failed: ${err.message}`);
+                        }
+                    }
+                }
+            }
 
-        await page.screenshot({
-            path: path.join(Database.screenshotDir, filename),
-        });
+            // Wait for additional time before taking screenshot if configured
+            if (monitor.screenshot_delay > 0) {
+                await page.waitForTimeout(monitor.screenshot_delay);
+            }
 
-        await context.close();
+            let filename = jwt.sign(monitor.id, server.jwtSecret) + ".png";
 
-        if (res.status() >= 200 && res.status() < 400) {
-            heartbeat.status = UP;
-            heartbeat.msg = res.status();
+            await page.screenshot({
+                path: path.join(Database.screenshotDir, filename),
+            });
 
-            const timing = res.request().timing();
-            heartbeat.ping = timing.responseEnd;
-        } else {
-            throw new Error(res.status() + "");
+            if (res.status() >= 200 && res.status() < 400) {
+                heartbeat.status = UP;
+                heartbeat.msg = res.status();
+
+                const timing = res.request().timing();
+                heartbeat.ping = timing.responseEnd;
+            } else {
+                throw new Error(res.status() + "");
+            }
+        } finally {
+            await context.close();
         }
     }
 }
