@@ -264,7 +264,7 @@ let needSetup = false;
         } else if (uptimeKumaEntryPage && uptimeKumaEntryPage.startsWith("statusPage-")) {
             response.redirect("/status/" + uptimeKumaEntryPage.replace("statusPage-", ""));
         } else {
-            response.redirect("/dashboard");
+            response.send(server.indexHTML);
         }
     });
 

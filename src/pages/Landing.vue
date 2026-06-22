@@ -1,0 +1,1231 @@
+<template>
+    <div class="landing-page">
+        <nav>
+            <div class="wrap">
+                <div class="brand"><span class="dot"></span>syncEngines</div>
+                <div class="navlinks">
+                    <a href="#engine">Engine</a>
+                    <a href="#automation">Browser Automation</a>
+                    <a href="#integrations">Integrations</a>
+                    <a href="#status">Status Pages</a>
+                </div>
+                <div class="navcta">
+                    <router-link to="/dashboard" class="btn btn-ghost btn-sm">Dashboard</router-link>
+                    <a href="#cta" class="btn btn-primary btn-sm">Deploy free</a>
+                </div>
+            </div>
+        </nav>
+
+        <section class="hero">
+            <div class="wrap">
+                <div>
+                    <div class="eyebrow"><span class="dot" style="width:6px;height:6px;"></span> v2.4 — Playwright-powered checks</div>
+                    <h1>Monitoring that <span class="accent">logs in</span>, clicks through,<br>and checks it actually worked.</h1>
+                    <p class="lead">syncEngines is a self-hosted, open-source alternative to Uptime Robot and Uptime Kuma — built to test real user flows, not just ping a URL.</p>
+                    <div class="hero-ctas">
+                        <router-link to="/dashboard" class="btn btn-primary">Go to Dashboard</router-link>
+                        <a href="#" class="btn btn-ghost">Explore GitHub repo</a>
+                    </div>
+                    <div class="hero-meta">
+                        <span><span class="check">✓</span> Single SQLite file</span>
+                        <span><span class="check">✓</span> Zero telemetry</span>
+                        <span><span class="check">✓</span> 90+ notification providers</span>
+                    </div>
+                </div>
+
+                <div class="mock">
+                    <div class="mock-bar">
+                        <span class="mdot" style="background:#F87171;"></span>
+                        <span class="mdot" style="background:#F59E0B;"></span>
+                        <span class="mdot" style="background:#10B981;"></span>
+                        <span style="margin-left:8px;font-family:var(--mono);font-size:11.5px;color:var(--text-faint);">syncengines.local/dashboard</span>
+                    </div>
+                    <div class="mock-body">
+                        <div class="mrow">
+                            <div class="mrow-left"><span class="status-dot status-up"></span><div><div class="mrow-name">api.checkout.internal</div><div class="mrow-sub">HTTPS · every 30s</div></div></div>
+                            <div class="heartline" id="hl1"></div>
+                            <div class="ms">42ms</div>
+                        </div>
+                        <div class="mrow">
+                            <div class="mrow-left"><span class="status-dot status-up"></span><div><div class="mrow-name">login-flow.e2e</div><div class="mrow-sub">Browser · click → type → verify</div></div></div>
+                            <div class="heartline" id="hl2"></div>
+                            <div class="ms">1.2s</div>
+                        </div>
+                        <div class="mrow">
+                            <div class="mrow-left"><span class="status-dot status-down"></span><div><div class="mrow-name">postgres-primary</div><div class="mrow-sub">SQL · SELECT 1</div></div></div>
+                            <div class="heartline down" id="hl3"></div>
+                            <div class="ms">timeout</div>
+                        </div>
+                        <div class="mrow">
+                            <div class="mrow-left"><span class="status-dot status-up"></span><div><div class="mrow-name">docker · worker-03</div><div class="mrow-sub">Container · running</div></div></div>
+                            <div class="heartline" id="hl4"></div>
+                            <div class="ms">3ms</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="trace">
+            <svg viewBox="0 0 1200 46" preserveAspectRatio="none">
+                <polyline points="0,23 140,23 160,6 180,40 200,23 1000,23 1020,8 1040,38 1060,23 1200,23"
+                          fill="none" stroke="#10B981" stroke-width="1.5" opacity="0.55"/>
+            </svg>
+        </div>
+
+        <section class="feature-grid" id="engine">
+            <div class="wrap">
+                <div class="sec-head">
+                    <div class="sec-tag">Multi-protocol engine</div>
+                    <h2>One agent, every protocol you actually run.</h2>
+                    <p>From a homepage ping to a gRPC handshake — syncEngines speaks the protocols your stack is built on.</p>
+                </div>
+                <div class="grid4">
+                    <div class="card">
+                        <div class="icon">◎</div>
+                        <h3>Web &amp; APIs</h3>
+                        <p>HTTP(S), keyword matching, JSONPath extraction, and live WebSocket connections.</p>
+                        <div class="tags"><span>HTTP/S</span><span>JSON Query</span><span>WebSocket</span></div>
+                    </div>
+                    <div class="card">
+                        <div class="icon">⌬</div>
+                        <h3>Databases &amp; gRPC</h3>
+                        <p>Query Postgres, MySQL/MariaDB, MSSQL and MongoDB directly, or call gRPC with TLS and Protobuf.</p>
+                        <div class="tags"><span>PostgreSQL</span><span>MySQL</span><span>MSSQL</span><span>MongoDB</span><span>gRPC</span></div>
+                    </div>
+                    <div class="card">
+                        <div class="icon">▤</div>
+                        <h3>Network &amp; infra</h3>
+                        <p>ICMP ping, raw TCP ports, DNS record checks, MQTT brokers, SNMP OIDs, and RabbitMQ nodes.</p>
+                        <div class="tags"><span>ICMP</span><span>TCP</span><span>DNS</span><span>MQTT</span><span>SNMP</span></div>
+                    </div>
+                    <div class="card">
+                        <div class="icon">⬡</div>
+                        <h3>Docker &amp; push</h3>
+                        <p>Watch container state over a local or remote socket, or receive push pings from cron jobs and backups.</p>
+                        <div class="tags"><span>Docker socket</span><span>Cron push</span><span>Backup ping</span></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="auto-section" id="automation">
+            <div class="wrap">
+                <div class="sec-head" style="margin-bottom:48px;">
+                    <div class="sec-tag" style="color:var(--violet);">Real-browser automation</div>
+                    <h2>Don't just ping the homepage. Log in and prove it works.</h2>
+                    <p>syncEngines drives a real headless Chromium browser through Playwright — clicking, typing, and waiting on real elements.</p>
+                </div>
+                <div class="auto-grid">
+                    <div class="steps">
+                        <div class="step">
+                            <div class="step-connector"></div>
+                            <div class="num">01</div>
+                            <div><h4>Click an element</h4><p>Target any selector — a login button, a nav link, a checkout step.</p></div>
+                        </div>
+                        <div class="step">
+                            <div class="step-connector"></div>
+                            <div class="num">02</div>
+                            <div><h4>Type a value</h4><p>Fill in usernames, passwords, or form fields exactly like a real visitor.</p></div>
+                        </div>
+                        <div class="step">
+                            <div class="step-connector"></div>
+                            <div class="num">03</div>
+                            <div><h4>Wait for a selector</h4><p>Pause for an element to appear, or insert a fixed delay between steps.</p></div>
+                        </div>
+                        <div class="step">
+                            <div class="num">04</div>
+                            <div><h4>Verify &amp; screenshot</h4><p>Confirm the expected state and capture a full-page snapshot for debugging.</p></div>
+                        </div>
+                    </div>
+
+                    <div class="browser-mock">
+                        <div class="browser-top">
+                            <span class="mdot" style="background:#F87171;"></span>
+                            <span class="mdot" style="background:#F59E0B;"></span>
+                            <span class="mdot" style="background:#10B981;"></span>
+                            <div class="browser-url">🔒 app.internal/login — step 2 of 4</div>
+                        </div>
+                        <div class="browser-body">
+                            <div class="login-card">
+                                <div class="lbl">USERNAME</div>
+                                <div class="login-field">qa-bot@internal.dev</div>
+                                <div class="lbl">PASSWORD</div>
+                                <div class="login-field active">••••••••<span class="cursor-dot"></span></div>
+                                <div class="login-btn">Sign in</div>
+                            </div>
+                            <div class="verify-tag">✓ Dashboard heading detected — flow passed</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="integrations" id="integrations">
+            <div class="wrap">
+                <div class="sec-head" style="margin-bottom:36px;">
+                    <div class="sec-tag">Notify your team</div>
+                    <h2>90+ notification providers, one alert rule.</h2>
+                    <p>Wire a check to the channels your team already watches.</p>
+                </div>
+            </div>
+            <div class="marquee">
+                <div class="marquee-track" id="marqueeTrack">
+                    <div class="marquee-item"><span class="pulse-ico"></span>Slack</div>
+                    <div class="marquee-item"><span class="pulse-ico"></span>Discord</div>
+                    <div class="marquee-item"><span class="pulse-ico"></span>Telegram</div>
+                    <div class="marquee-item"><span class="pulse-ico"></span>Microsoft Teams</div>
+                    <div class="marquee-item"><span class="pulse-ico"></span>Gotify</div>
+                    <div class="marquee-item"><span class="pulse-ico"></span>Pushover</div>
+                    <div class="marquee-item"><span class="pulse-ico"></span>Email (SMTP)</div>
+                    <div class="marquee-item"><span class="pulse-ico"></span>Webhook</div>
+                    <div class="marquee-item"><span class="pulse-ico"></span>Slack</div>
+                    <div class="marquee-item"><span class="pulse-ico"></span>Discord</div>
+                    <div class="marquee-item"><span class="pulse-ico"></span>Telegram</div>
+                    <div class="marquee-item"><span class="pulse-ico"></span>Microsoft Teams</div>
+                    <div class="marquee-item"><span class="pulse-ico"></span>Gotify</div>
+                    <div class="marquee-item"><span class="pulse-ico"></span>Pushover</div>
+                    <div class="marquee-item"><span class="pulse-ico"></span>Email (SMTP)</div>
+                    <div class="marquee-item"><span class="pulse-ico"></span>Webhook</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="status-section" id="status">
+            <div class="wrap">
+                <div class="status-grid">
+                    <div class="status-copy">
+                        <div class="sec-tag" style="color:var(--emerald);">Public status pages</div>
+                        <h2>A status page your customers actually trust.</h2>
+                        <p>Map a status page to your own domain, drop in custom CSS, and post incident updates without leaving the dashboard.</p>
+                        <ul class="status-features">
+                            <li><span class="check">✓</span> Custom domains &amp; branded footer</li>
+                            <li><span class="check">✓</span> Injected custom CSS for full control</li>
+                            <li><span class="check">✓</span> Incident timeline &amp; announcements</li>
+                            <li><span class="check">✓</span> Responsive on desktop and mobile</li>
+                        </ul>
+                    </div>
+                    <div class="status-mock">
+                        <div class="status-head">
+                          <div class="name">◎ Acme Platform Status</div>
+                          <div class="status-pill">All systems operational</div>
+                        </div>
+                        <div class="status-body">
+                            <div class="uptime-row">
+                                <span>API</span>
+                                <div class="uptime-bars" id="bars1"></div>
+                            </div>
+                            <div class="uptime-row">
+                                <span>Web App</span>
+                                <div class="uptime-bars" id="bars2"></div>
+                            </div>
+                            <div class="uptime-row">
+                                <span>Auth Service</span>
+                                <div class="uptime-bars" id="bars3"></div>
+                            </div>
+                            <div class="uptime-row">
+                                <span>Worker Queue</span>
+                                <div class="uptime-bars" id="bars4"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="cta" id="cta">
+            <div class="wrap">
+                <div class="cta-box">
+                    <h2>Run your own monitoring stack tonight.</h2>
+                    <p>One container, one SQLite file, zero vendor lock-in.</p>
+                    <div class="cta-buttons">
+                        <router-link to="/dashboard" class="btn btn-primary">Go to Dashboard</router-link>
+                        <a href="#" class="btn btn-ghost">Explore GitHub repo</a>
+                    </div>
+                    <div class="cta-code">docker run -d -p 3001:3001 <code>syncengines/syncengines:latest</code></div>
+                </div>
+            </div>
+        </section>
+
+        <footer>
+            <div class="wrap">
+                <div class="fbrand">syncEngines</div>
+                <div class="flinks">
+                    <a href="#">Documentation</a>
+                    <a href="#">GitHub</a>
+                    <a href="#">Discord</a>
+                    <a href="#">Changelog</a>
+                </div>
+                <div class="fcopy">Self-hosted &amp; open-source. No telemetry, ever.</div>
+            </div>
+        </footer>
+    </div>
+</template>
+
+<script>
+export default {
+    name: "LandingPage",
+    mounted() {
+        this.buildHeartline('hl1', false);
+        this.buildHeartline('hl2', false);
+        this.buildHeartline('hl3', true);
+        this.buildHeartline('hl4', false);
+
+        const base = Array.from({ length: 36 }, () => (Math.random() < 0.06 ? 1 : 0));
+        this.buildBars('bars1', base);
+        this.buildBars('bars2', Array.from({ length: 36 }, () => (Math.random() < 0.03 ? 1 : 0)));
+        this.buildBars('bars3', Array.from({ length: 36 }, (v, i) => i === 30 ? 2 : (Math.random() < 0.04 ? 1 : 0)));
+        this.buildBars('bars4', Array.from({ length: 36 }, () => (Math.random() < 0.02 ? 1 : 0)));
+    },
+    methods: {
+        buildHeartline(id, downMode) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.innerHTML = "";
+            const heights = downMode
+                ? [4, 4, 4, 3, 4, 4, 3, 4, 4, 4, 4, 3, 4, 4, 4]
+                : [4, 6, 14, 6, 4, 5, 18, 5, 4, 6, 12, 6, 4, 9, 4];
+            heights.forEach(h => {
+                const bar = document.createElement('span');
+                bar.style.height = h + 'px';
+                el.appendChild(bar);
+            });
+        },
+        buildBars(id, pattern) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.innerHTML = "";
+            pattern.forEach(p => {
+                const s = document.createElement('span');
+                if (p === 1) s.className = 'flat';
+                if (p === 2) s.className = 'warn';
+                el.appendChild(s);
+            });
+        }
+    }
+};
+</script>
+
+<style scoped>
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+.landing-page {
+    --bg: #08090C;
+    --bg-soft: #0D1117;
+    --panel: rgba(255,255,255,0.035);
+    --panel-border: rgba(255,255,255,0.08);
+    --emerald: #10B981;
+    --emerald-soft: rgba(16,185,129,0.15);
+    --cyan: #22D3EE;
+    --violet: #8B7CF6;
+    --red: #F87171;
+    --text: #E7EBF0;
+    --text-dim: #8A93A3;
+    --text-faint: #4B5260;
+    --mono: 'JetBrains Mono', monospace;
+    --display: 'Outfit', sans-serif;
+    --body: 'Inter', sans-serif;
+
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--body);
+    line-height: 1.6;
+    min-height: 100vh;
+    width: 100%;
+    position: relative;
+    overflow-x: hidden;
+    text-align: left;
+    background-image:
+        radial-gradient(ellipse 900px 600px at 15% -5%, rgba(16,185,129,0.10), transparent 60%),
+        radial-gradient(ellipse 900px 600px at 90% 10%, rgba(139,124,246,0.08), transparent 60%);
+}
+
+.landing-page * {
+    box-sizing: border-box;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.wrap {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 0 32px;
+}
+
+section {
+    position: relative;
+}
+
+/* ---------- Nav ---------- */
+nav {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(8,9,12,0.72);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--panel-border);
+}
+
+nav .wrap {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 68px;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 18px;
+    letter-spacing: -0.02em;
+    color: var(--text);
+}
+
+.brand .dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--emerald);
+    box-shadow: 0 0 0 4px var(--emerald-soft);
+    animation: pulseDot 2.2s infinite;
+}
+
+@keyframes pulseDot {
+    0%, 100% {
+        box-shadow: 0 0 0 4px var(--emerald-soft);
+    }
+    50% {
+        box-shadow: 0 0 0 8px rgba(16,185,129,0.05);
+    }
+}
+
+.navlinks {
+    display: flex;
+    gap: 32px;
+    font-size: 14.5px;
+    color: var(--text-dim);
+}
+
+.navlinks a:hover {
+    color: var(--text);
+}
+
+.navcta {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+@media(max-width:760px) {
+    .navlinks {
+        display: none;
+    }
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 20px;
+    border-radius: 8px;
+    font-size: 14.5px;
+    font-weight: 600;
+    font-family: var(--body);
+    transition: transform .15s ease, box-shadow .15s ease, background .15s ease, border-color .15s ease;
+    cursor: pointer;
+    border: 1px solid transparent;
+    white-space: nowrap;
+}
+
+.btn-primary {
+    background: var(--emerald);
+    color: #04130C;
+}
+
+.btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 24px rgba(16,185,129,0.35);
+}
+
+.btn-ghost {
+    border-color: var(--panel-border);
+    color: var(--text);
+    background: rgba(255,255,255,0.02);
+}
+
+.btn-ghost:hover {
+    border-color: rgba(255,255,255,0.22);
+    background: rgba(255,255,255,0.05);
+}
+
+.btn-sm {
+    padding: 8px 14px;
+    font-size: 13.5px;
+}
+
+/* ---------- Hero ---------- */
+.hero {
+    padding: 96px 0 70px;
+}
+
+.hero .wrap {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 56px;
+    align-items: center;
+}
+
+@media(max-width:920px) {
+    .hero .wrap {
+        grid-template-columns: 1fr;
+    }
+}
+
+.eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    color: var(--emerald);
+    border: 1px solid rgba(16,185,129,0.3);
+    background: rgba(16,185,129,0.06);
+    padding: 6px 12px;
+    border-radius: 100px;
+    margin-bottom: 22px;
+    letter-spacing: 0.02em;
+}
+
+h1 {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: clamp(34px, 5vw, 54px);
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+    margin-bottom: 22px;
+    color: var(--text);
+}
+
+h1 .accent {
+    color: var(--emerald);
+}
+
+.hero p.lead {
+    font-size: 17px;
+    color: var(--text-dim);
+    max-width: 480px;
+    margin-bottom: 32px;
+}
+
+.hero-ctas {
+    display: flex;
+    gap: 14px;
+    margin-bottom: 36px;
+    flex-wrap: wrap;
+}
+
+.hero-meta {
+    display: flex;
+    gap: 26px;
+    font-size: 13px;
+    color: var(--text-faint);
+    font-family: var(--mono);
+    flex-wrap: wrap;
+}
+
+.hero-meta span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.check {
+    color: var(--emerald);
+}
+
+/* ---------- Dashboard mock ---------- */
+.mock {
+    background: linear-gradient(180deg, rgba(255,255,255,0.045), rgba(255,255,255,0.015));
+    border: 1px solid var(--panel-border);
+    border-radius: 16px;
+    padding: 0;
+    overflow: hidden;
+    box-shadow: 0 30px 80px -20px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.02) inset;
+}
+
+.mock-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--panel-border);
+    background: rgba(255,255,255,0.02);
+}
+
+.mock-bar .mdot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+}
+
+.mock-body {
+    padding: 18px;
+}
+
+.mrow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 11px 12px;
+    border-radius: 9px;
+    margin-bottom: 8px;
+    background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(255,255,255,0.04);
+    font-size: 13px;
+}
+
+.mrow-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.status-up {
+    background: var(--emerald);
+    box-shadow: 0 0 8px rgba(16,185,129,0.7);
+}
+
+.status-down {
+    background: var(--red);
+    box-shadow: 0 0 8px rgba(248,113,113,0.7);
+}
+
+.mrow-name {
+    color: var(--text);
+    font-weight: 500;
+}
+
+.mrow-sub {
+    color: var(--text-faint);
+    font-family: var(--mono);
+    font-size: 11.5px;
+}
+
+.heartline {
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 22px;
+}
+
+.heartline:deep(span) {
+    width: 3px;
+    background: var(--emerald);
+    border-radius: 1px;
+    opacity: 0.85;
+}
+
+.heartline.down:deep(span) {
+    background: var(--red);
+}
+
+.ms {
+    font-family: var(--mono);
+    color: var(--text-faint);
+    font-size: 11.5px;
+    min-width: 48px;
+    text-align: right;
+}
+
+/* ---------- Section heading ---------- */
+.sec-head {
+    max-width: 620px;
+    margin: 0 auto 56px;
+    text-align: center;
+}
+
+.sec-tag {
+    font-family: var(--mono);
+    font-size: 12.5px;
+    color: var(--cyan);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+}
+
+.sec-head h2 {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: clamp(26px, 3.4vw, 36px);
+    letter-spacing: -0.02em;
+    margin-bottom: 14px;
+    color: var(--text);
+}
+
+.sec-head p {
+    color: var(--text-dim);
+    font-size: 15.5px;
+}
+
+section.feature-grid {
+    padding: 90px 0 100px;
+}
+
+/* trace divider — signature element */
+.trace {
+    padding: 8px 0 0;
+    opacity: 0.9;
+}
+
+.trace svg {
+    display: block;
+    width: 100%;
+    height: 46px;
+}
+
+.grid4 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+}
+
+@media(max-width:980px) {
+    .grid4 {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media(max-width:560px) {
+    .grid4 {
+        grid-template-columns: 1fr;
+    }
+}
+
+.card {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 14px;
+    padding: 24px;
+    transition: border-color .2s ease, transform .2s ease, background .2s ease;
+}
+
+.card:hover {
+    border-color: rgba(16,185,129,0.35);
+    transform: translateY(-3px);
+    background: rgba(255,255,255,0.05);
+}
+
+.card .icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(16,185,129,0.1);
+    margin-bottom: 16px;
+    color: var(--emerald);
+}
+
+.card h3 {
+    font-family: var(--display);
+    font-size: 16.5px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    letter-spacing: -0.01em;
+    color: var(--text);
+}
+
+.card p {
+    color: var(--text-dim);
+    font-size: 13.8px;
+}
+
+.card .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 14px;
+}
+
+.card .tags span {
+    font-family: var(--mono);
+    font-size: 10.8px;
+    color: var(--text-faint);
+    background: rgba(255,255,255,0.04);
+    padding: 3px 8px;
+    border-radius: 5px;
+    border: 1px solid rgba(255,255,255,0.05);
+}
+
+/* ---------- Browser automation ---------- */
+.auto-section {
+    padding: 90px 0;
+    background: linear-gradient(180deg, transparent, rgba(139,124,246,0.04), transparent);
+}
+
+.auto-grid {
+    display: grid;
+    grid-template-columns: 0.85fr 1.15fr;
+    gap: 60px;
+    align-items: center;
+}
+
+@media(max-width:920px) {
+    .auto-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.steps {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.step {
+    display: flex;
+    gap: 16px;
+    padding: 16px;
+    border-radius: 12px;
+    border: 1px solid var(--panel-border);
+    background: var(--panel);
+    position: relative;
+}
+
+.step .num {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--violet);
+    background: rgba(139,124,246,0.12);
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.step h4 {
+    font-size: 14.5px;
+    font-weight: 600;
+    margin-bottom: 4px;
+    font-family: var(--display);
+    color: var(--text);
+}
+
+.step p {
+    font-size: 13px;
+    color: var(--text-dim);
+}
+
+.step-connector {
+    position: absolute;
+    left: 30px;
+    top: 46px;
+    width: 1px;
+    height: 14px;
+    background: linear-gradient(180deg, rgba(139,124,246,0.4), transparent);
+}
+
+.browser-mock {
+    border: 1px solid var(--panel-border);
+    border-radius: 14px;
+    overflow: hidden;
+    background: #0B0D12;
+    box-shadow: 0 30px 70px -20px rgba(0,0,0,0.55);
+}
+
+.browser-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    background: rgba(255,255,255,0.03);
+    border-bottom: 1px solid var(--panel-border);
+}
+
+.browser-top .mdot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+}
+
+.browser-url {
+    flex: 1;
+    background: rgba(255,255,255,0.04);
+    border-radius: 6px;
+    padding: 5px 12px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--text-faint);
+    margin-left: 6px;
+}
+
+.browser-body {
+    padding: 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    align-items: center;
+}
+
+.login-card {
+    width: 100%;
+    max-width: 280px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--panel-border);
+    border-radius: 10px;
+    padding: 22px;
+}
+
+.login-card .lbl {
+    font-size: 11px;
+    color: var(--text-faint);
+    margin-bottom: 6px;
+    font-family: var(--mono);
+}
+
+.login-field {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--panel-border);
+    border-radius: 6px;
+    padding: 9px 10px;
+    font-size: 12.5px;
+    color: var(--text-dim);
+    margin-bottom: 12px;
+    position: relative;
+}
+
+.login-field.active {
+    border-color: var(--violet);
+    box-shadow: 0 0 0 3px rgba(139,124,246,0.15);
+}
+
+.cursor-dot {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 14px;
+    height: 14px;
+    border: 2px solid var(--violet);
+    border-radius: 50%;
+    animation: cursorPulse 1.4s infinite;
+}
+
+@keyframes cursorPulse {
+    0%, 100% {
+        transform: translateY(-50%) scale(1);
+        opacity: 1;
+    }
+    50% {
+        transform: translateY(-50%) scale(1.3);
+        opacity: 0.5;
+    }
+}
+
+.login-btn {
+    background: var(--violet);
+    color: #0B0D12;
+    text-align: center;
+    padding: 9px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+}
+
+.verify-tag {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--emerald);
+}
+
+/* ---------- Integrations ---------- */
+.integrations {
+    padding: 80px 0;
+}
+
+.marquee {
+    overflow: hidden;
+    border-top: 1px solid var(--panel-border);
+    border-bottom: 1px solid var(--panel-border);
+    padding: 28px 0;
+    mask-image: linear-gradient(90deg, transparent, black 10%, black 90%, transparent);
+}
+
+.marquee-track {
+    display: flex;
+    gap: 64px;
+    width: max-content;
+    animation: scrollLeft 28s linear infinite;
+}
+
+@keyframes scrollLeft {
+    from {
+        transform: translateX(0);
+    }
+    to {
+        transform: translateX(-50%);
+    }
+}
+
+.marquee-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--display);
+    font-weight: 600;
+    font-size: 16px;
+    color: var(--text-faint);
+    transition: color .25s;
+    white-space: nowrap;
+}
+
+.marquee-item:hover {
+    color: var(--text);
+}
+
+.marquee-item .pulse-ico {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--text-faint);
+    transition: background .25s, box-shadow .25s;
+}
+
+.marquee-item:hover .pulse-ico {
+    background: var(--emerald);
+    box-shadow: 0 0 10px rgba(16,185,129,0.8);
+}
+
+/* ---------- Status page showcase ---------- */
+.status-section {
+    padding: 90px 0;
+}
+
+.status-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 36px;
+    align-items: start;
+}
+
+@media(max-width:880px) {
+    .status-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.status-mock {
+    border: 1px solid var(--panel-border);
+    border-radius: 14px;
+    background: linear-gradient(160deg, rgba(16,185,129,0.05), rgba(255,255,255,0.02));
+    padding: 0;
+    overflow: hidden;
+    box-shadow: 0 30px 70px -25px rgba(0,0,0,0.55);
+}
+
+.status-head {
+    padding: 22px 24px;
+    border-bottom: 1px solid var(--panel-border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.status-head .name {
+    font-family: var(--display);
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--text);
+}
+
+.status-pill {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--emerald);
+    background: rgba(16,185,129,0.12);
+    padding: 4px 10px;
+    border-radius: 100px;
+}
+
+.status-body {
+    padding: 22px 24px;
+}
+
+.uptime-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    font-size: 13px;
+}
+
+.uptime-row:last-child {
+    border-bottom: none;
+}
+
+.uptime-bars {
+    display: flex;
+    gap: 2px;
+}
+
+.uptime-bars :deep(span) {
+    width: 4px;
+    height: 16px;
+    border-radius: 1px;
+    background: var(--emerald);
+}
+
+.uptime-bars :deep(span.flat) {
+    background: rgba(255,255,255,0.08);
+}
+
+.uptime-bars :deep(span.warn) {
+    background: #F59E0B;
+}
+
+.status-copy h2 {
+    font-family: var(--display);
+    font-size: clamp(24px, 3vw, 32px);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 16px;
+    color: var(--text);
+}
+
+.status-copy p {
+    color: var(--text-dim);
+    font-size: 15px;
+    margin-bottom: 18px;
+}
+
+.status-features {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-left: 0;
+}
+
+.status-features li {
+    list-style: none;
+    display: flex;
+    gap: 10px;
+    font-size: 14px;
+    color: var(--text);
+    align-items: flex-start;
+}
+
+.status-features li .check {
+    margin-top: 2px;
+}
+
+/* ---------- CTA ---------- */
+.cta {
+    padding: 100px 0 110px;
+    text-align: center;
+}
+
+.cta-box {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 64px 40px;
+    border-radius: 20px;
+    background: radial-gradient(ellipse 600px 300px at 50% 0%, rgba(16,185,129,0.14), transparent 70%), var(--panel);
+    border: 1px solid var(--panel-border);
+    position: relative;
+    overflow: hidden;
+}
+
+.cta-box h2 {
+    font-family: var(--display);
+    font-size: clamp(26px, 4vw, 38px);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 14px;
+    color: var(--text);
+}
+
+.cta-box p {
+    color: var(--text-dim);
+    font-size: 15.5px;
+    margin-bottom: 30px;
+}
+
+.cta-buttons {
+    display: flex;
+    gap: 14px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.cta-code {
+    font-family: var(--mono);
+    font-size: 12.5px;
+    color: var(--text-faint);
+    margin-top: 24px;
+}
+
+.cta-code code {
+    background: rgba(255,255,255,0.05);
+    padding: 3px 9px;
+    border-radius: 5px;
+    color: var(--cyan);
+}
+
+/* ---------- Footer ---------- */
+footer {
+    padding: 40px 0 50px;
+    border-top: 1px solid var(--panel-border);
+}
+
+footer .wrap {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+footer .fbrand {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--text);
+}
+
+footer .flinks {
+    display: flex;
+    gap: 24px;
+    font-size: 13.5px;
+    color: var(--text-faint);
+}
+
+footer .flinks a:hover {
+    color: var(--text);
+}
+
+footer .fcopy {
+    font-size: 12.5px;
+    color: var(--text-faint);
+}
+</style>
