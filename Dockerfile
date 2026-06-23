@@ -4,9 +4,10 @@ WORKDIR /app
 
 ENV PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=1
 COPY --chown=node:node .npmrc* package.json package-lock.json ./
-RUN npm ci --omit=dev
+RUN npm ci
 COPY . .
-RUN node extra/download-dist.js
+RUN npm run build
+RUN npm prune --omit=dev
 RUN mkdir ./data
 
 FROM louislam/uptime-kuma:base2 AS release
