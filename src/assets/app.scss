@@ -1,9 +1,11 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
 @import "vars.scss";
 @import "multiselect.scss";
 @import "node_modules/bootstrap/scss/bootstrap";
 
 #app {
     font-family:
+        "Inter",
         "Twemoji Country Flags",
         BlinkMacSystemFont,
         segoe ui,
@@ -16,14 +18,20 @@
         segoe ui emoji,
         segoe ui symbol,
         noto color emoji;
+    font-size: 14.5px;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    font-family: "Outfit", sans-serif;
+    font-weight: 700;
 }
 
 h1 {
-    font-size: 32px;
+    font-size: 28px;
 }
 
 h2 {
-    font-size: 26px;
+    font-size: 22px;
 }
 
 textarea.form-control {
@@ -251,7 +259,7 @@ optgroup {
 
 // Dark Theme override here
 .dark {
-    background-color: #090c10;
+    background-color: $dark-bg2;
     color: $dark-font-color;
 
     mark,
