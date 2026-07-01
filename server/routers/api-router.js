@@ -18,12 +18,99 @@ const { Prometheus } = require("../prometheus");
 const Database = require("../database");
 const { UptimeCalculator } = require("../uptime-calculator");
 const { Settings } = require("../settings");
+const fs = require("fs");
+const path = require("path");
 
 let router = express.Router();
 
 let cache = apicache.middleware;
 const server = UptimeKumaServer.getInstance();
 let io = server.io;
+
+// Mock Agent API for testing predictive time-series & AI alerts
+let mockMetrics = {
+    cpu: 15.0,
+    memory: 40.0,
+    disk: 25.0,
+    network_latency: 12.0
+};
+let activeLeak = null;
+
+router.get("/api/mock-agent", (request, response) => {
+    allowAllOrigin(response);
+
+    // Validate token if provided
+    const token = request.headers["x-syncengine-token"] || request.query.token || "";
+    if (token && token !== "saas_secret_token") {
+        return response.status(401).json({ error: "Unauthorized. Invalid X-SyncEngine-Token." });
+    }
+
+    const logFilePath = path.join(__dirname, "../../tmp/mock_app.log");
+    fs.mkdirSync(path.dirname(logFilePath), { recursive: true });
+
+    if (request.query.reset === "true") {
+        mockMetrics = {
+            cpu: 15.0,
+            memory: 40.0,
+            disk: 25.0,
+            network_latency: 12.0
+        };
+        activeLeak = null;
+        fs.appendFileSync(logFilePath, `[${new Date().toISOString()}] INFO: Server resources reset to normal. Memory leak resolved, DB connections cleaned up.\n`);
+        return response.json({
+            metrics: mockMetrics,
+            logs: "Log reset.",
+            git: { commits: "7ab06a2 - brian: Initial commit" }
+        });
+    }
+
+    if (request.query.leak === "memory") {
+        activeLeak = "memory";
+        fs.appendFileSync(logFilePath, `[${new Date().toISOString()}] ERROR: OutOfMemoryError inside api-service-prod: Java heap space. Memory leak in checkout route. Database connections are not being closed properly in loop inside /api/v1/checkout.\n`);
+    } else if (request.query.leak === "disk") {
+        activeLeak = "disk";
+        fs.appendFileSync(logFilePath, `[${new Date().toISOString()}] ERROR: DiskFullException: No space left on device. Writing to /var/lib/data\n`);
+    }
+
+    if (request.query.anomaly === "cpu") {
+        mockMetrics.cpu = 95.0;
+        fs.appendFileSync(logFilePath, `[${new Date().toISOString()}] WARNING: CPU core spike warning. Processing thread pool is exhausted.\n`);
+    } else if (request.query.anomaly === "none") {
+        mockMetrics.cpu = 15.0;
+    }
+
+    if (activeLeak === "memory") {
+        mockMetrics.memory = Math.min(100.0, mockMetrics.memory + 4.0);
+    } else if (activeLeak === "disk") {
+        mockMetrics.disk = Math.min(100.0, mockMetrics.disk + 4.0);
+    }
+
+    // Read error logs
+    let logsContent = "";
+    if (fs.existsSync(logFilePath)) {
+        try {
+            const fileContent = fs.readFileSync(logFilePath, "utf8");
+            const lines = fileContent.split("\n");
+            logsContent = lines.filter(line => line.toLowerCase().includes("error") || line.toLowerCase().includes("warning")).slice(-15).join("\n");
+        } catch (_) {}
+    }
+
+    const mockCommits = "7ab06a25 - brian: Fix file permissions in Docker build stage (8 days ago)\n1f0c94d7 - brian: Build custom frontend locally inside Dockerfile (8 days ago)\nb5ee6652 - brian: Add root Dockerfile for Render deployment (8 days ago)";
+
+    response.json({
+        metrics: {
+            cpu: mockMetrics.cpu,
+            memory: mockMetrics.memory,
+            disk: mockMetrics.disk,
+            network_latency: mockMetrics.network_latency,
+            response_time: 12
+        },
+        logs: logsContent || "No logs available.",
+        git: {
+            commits: mockCommits
+        }
+    });
+});
 
 router.get("/api/entry-page", async (request, response) => {
     allowDevAllOrigin(response);
