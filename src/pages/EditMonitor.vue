@@ -54,6 +54,9 @@
                                         >
                                             {{ $t("System Service") }}
                                         </option>
+                                        <option value="predictive-metrics">
+                                            Predictive System Monitor (Gemini)
+                                        </option>
                                         <option value="real-browser">
                                             HTTP(s) - Browser Engine (Chrome/Chromium) (Beta)
                                         </option>
@@ -1315,6 +1318,158 @@
                                                 </div>
                                             </div>
                                         </template>
+                                    </div>
+                                </div>
+                            </template>
+
+                            <template v-if="monitor.type === 'predictive-metrics'">
+                                <!-- Predictive Settings -->
+                                <div class="my-3">
+                                    <label class="form-label">Predictive Engine</label>
+                                    <div class="form-check form-switch">
+                                        <input
+                                            id="predictive-enabled"
+                                            v-model="monitor.predictive_enabled"
+                                            class="form-check-input"
+                                            type="checkbox"
+                                        />
+                                        <label class="form-check-label" for="predictive-enabled">
+                                            Enable Statistical Warnings & AI Diagnosis
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div class="my-3">
+                                    <label for="metrics-url" class="form-label">Agent / Exporter URL</label>
+                                    <input
+                                        id="metrics-url"
+                                        v-model="monitor.url"
+                                        type="url"
+                                        class="form-control"
+                                        required
+                                        placeholder="http://127.0.0.1:9000"
+                                    />
+                                    <div class="form-text">
+                                        Endpoint exposing JSON metrics (e.g. your local SyncEngine Agent or Application SDK).
+                                    </div>
+                                </div>
+
+                                <div class="my-3">
+                                    <label for="agent-token" class="form-label">Agent Secret Token (Optional)</label>
+                                    <div class="input-group">
+                                        <input
+                                            id="agent-token"
+                                            v-model="monitor.agent_token"
+                                            type="text"
+                                            class="form-control"
+                                            placeholder="Enter agent authentication token"
+                                        />
+                                        <button type="button" class="btn btn-outline-secondary" @click="copyToClipboard(monitor.agent_token)">
+                                            <i class="fas fa-copy me-1"></i> Copy
+                                        </button>
+                                    </div>
+                                    <div class="form-text">
+                                        Authorizes requests via the <code>X-SyncEngine-Token</code> header.
+                                    </div>
+                                </div>
+
+                                <!-- SaaS Setup Guide Collapsible Panel -->
+                                <div class="my-4 p-3 border border-secondary text-start" style="background-color: #1a1e22; border-radius: 4px !important;">
+                                    <div class="d-flex justify-content-between align-items-center" style="cursor: pointer;" @click="showSetupGuide = !showSetupGuide">
+                                        <span class="fw-bold text-info" style="font-size: 0.95rem;">
+                                            <i class="fas fa-book-open me-2"></i> SaaS Connection & Setup Guide
+                                        </span>
+                                        <i class="fas" :class="showSetupGuide ? 'fa-chevron-up' : 'fa-chevron-down'" style="color: #6c757d;"></i>
+                                    </div>
+                                    <div v-if="showSetupGuide" class="mt-3">
+                                        <p class="text-secondary small mb-3">
+                                            To safely connect your hosted application or virtual server system to our SaaS predictive engine, follow one of the setups below:
+                                        </p>
+                                        
+                                        <!-- Tabs Navigation -->
+                                        <ul class="nav nav-tabs border-secondary mb-3">
+                                            <li class="nav-item">
+                                                <button class="nav-link text-light border-0 py-2 px-3" :class="{ 'active bg-secondary fw-bold': activeGuideTab === 'agent' }" type="button" @click="activeGuideTab = 'agent'">
+                                                    Option A: OS Agent (for VMs)
+                                                </button>
+                                            </li>
+                                            <li class="nav-item">
+                                                <button class="nav-link text-light border-0 py-2 px-3" :class="{ 'active bg-secondary fw-bold': activeGuideTab === 'sdk' }" type="button" @click="activeGuideTab = 'sdk'">
+                                                    Option B: App SDK (for Render/Heroku)
+                                                </button>
+                                            </li>
+                                        </ul>
+
+                                        <!-- Tab Content: Standalone Agent -->
+                                        <div v-if="activeGuideTab === 'agent'">
+                                            <h6 class="text-white mb-2">Option A: Standalone OS Agent</h6>
+                                            <p class="text-secondary small">
+                                                Use this if you host on standard virtual machines (AWS, GCP, DigitalOcean) and want to monitor resource statistics and logs without code changes.
+                                            </p>
+                                            
+                                            <div class="mt-2 mb-3">
+                                                <label class="form-label small text-info fw-bold">1. Download Agent Script</label>
+                                                <div class="d-flex align-items-center">
+                                                    <pre class="bg-black p-2 rounded text-success flex-grow-1 m-0 font-monospace overflow-auto" style="font-size: 0.8rem; background: #111417; border: 1px solid #2b3035;">curl -o syncengine-agent.js https://raw.githubusercontent.com/briankihia/webanalyser/main/extra/syncengine-agent.js</pre>
+                                                    <button type="button" class="btn btn-outline-secondary ms-2" style="font-size: 0.8rem; padding: 4px 10px;" @click="copyToClipboard('curl -o syncengine-agent.js https://raw.githubusercontent.com/briankihia/webanalyser/main/extra/syncengine-agent.js')"><i class="fas fa-copy me-1"></i> Copy</button>
+                                                </div>
+                                            </div>
+
+                                            <div class="mb-3">
+                                                <label class="form-label small text-info fw-bold">2. Run the Agent Server</label>
+                                                <div class="d-flex align-items-center mb-1">
+                                                    <pre class="bg-black p-2 rounded text-success flex-grow-1 m-0 font-monospace overflow-auto" style="font-size: 0.8rem; background: #111417; border: 1px solid #2b3035;">node syncengine-agent.js --port=9000 --token=my_secret_token --log=/var/log/my-app.log --git=/var/www/my-app</pre>
+                                                    <button type="button" class="btn btn-outline-secondary ms-2" style="font-size: 0.8rem; padding: 4px 10px;" @click="copyToClipboard('node syncengine-agent.js --port=9000 --token=my_secret_token --log=/var/log/my-app.log --git=/var/www/my-app')"><i class="fas fa-copy me-1"></i> Copy</button>
+                                                </div>
+                                                <span class="form-text text-muted small">Change logs and git paths to point to your local directories.</span>
+                                            </div>
+
+                                            <div class="mb-2">
+                                                <label class="form-label small text-info fw-bold">3. Fill SaaS Form Fields</label>
+                                                <ul class="text-secondary small ps-3 mb-0">
+                                                    <li><strong>Agent / Exporter URL</strong>: <code>http://[Your-Server-IP]:9000</code></li>
+                                                    <li><strong>Agent Secret Token</strong>: <code>my_secret_token</code></li>
+                                                </ul>
+                                            </div>
+                                        </div>
+
+                                        <!-- Tab Content: App SDK -->
+                                        <div v-if="activeGuideTab === 'sdk'">
+                                            <h6 class="text-white mb-2">Option B: App SDK Middleware</h6>
+                                            <p class="text-secondary small">
+                                                Use this if your ticketing/web app is hosted on cloud services (Render, Heroku, Serverless) and you cannot install background system daemons.
+                                            </p>
+
+                                            <div class="mt-2 mb-3">
+                                                <label class="form-label small text-info fw-bold">1. Copy SDK Code into your project</label>
+                                                <p class="text-secondary small mb-1">Save the middleware code as <code>syncengine-sdk.js</code> in your project.</p>
+                                                <button type="button" class="btn btn-xs btn-outline-info text-info border-info mb-2" style="font-size: 0.75rem;" @click="copyToClipboard('https://raw.githubusercontent.com/briankihia/webanalyser/main/extra/syncengine-sdk.js')"><i class="fas fa-copy me-1"></i> Copy Link</button>
+                                            </div>
+
+                                            <div class="mb-3">
+                                                <label class="form-label small text-info fw-bold">2. Initialize in Express Application</label>
+                                                <div class="position-relative mb-1">
+                                                    <pre class="bg-black p-3 rounded text-success m-0 font-monospace overflow-auto" style="font-size: 0.75rem; max-height: 180px; background: #111417; border: 1px solid #2b3035;">const express = require("express");
+const app = express();
+const syncengine = require("./syncengine-sdk");
+
+// Initialize SDK with secure token
+syncengine.init({
+    app: app, // auto-registers /api/syncengine-metrics
+    token: "my_secret_token"
+});</pre>
+                                                    <button type="button" class="btn btn-outline-secondary btn-sm position-absolute top-0 end-0 m-2" style="font-size: 0.8rem; padding: 4px 10px;" @click="copyToClipboard(getExpressInitSnippet())"><i class="fas fa-copy me-1"></i> Copy</button>
+                                                </div>
+                                            </div>
+
+                                            <div class="mb-2">
+                                                <label class="form-label small text-info fw-bold">3. Fill SaaS Form Fields</label>
+                                                <ul class="text-secondary small ps-3 mb-0">
+                                                    <li><strong>Agent / Exporter URL</strong>: <code>https://your-ticketing-app.com/api/syncengine-metrics</code></li>
+                                                    <li><strong>Agent Secret Token</strong>: <code>my_secret_token</code></li>
+                                                </ul>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
                             </template>
@@ -3313,6 +3468,8 @@ export default {
             },
             draftGroupName: null,
             remoteBrowsersEnabled: false,
+            showSetupGuide: false,
+            activeGuideTab: "agent",
             lowIntervalConfirmation: {
                 confirmed: false,
                 editedValue: false,
@@ -3667,6 +3824,17 @@ message HealthCheckResponse {
         "monitor.type"(newType, oldType) {
             this.checkDomain();
 
+            if (newType === "predictive-metrics") {
+                if (!this.monitor.agent_token) {
+                    const chars = "abcdefghijklmnopqrstuvwxyz0123456789";
+                    let token = "se_agent_";
+                    for (let i = 0; i < 24; i++) {
+                        token += chars.charAt(Math.floor(Math.random() * chars.length));
+                    }
+                    this.monitor.agent_token = token;
+                }
+            }
+
             if (newType === "globalping" && !this.monitor.subtype) {
                 this.monitor.subtype = "ping";
             }
@@ -3897,6 +4065,20 @@ message HealthCheckResponse {
         this.kafkaSaslMechanismOptions = kafkaSaslMechanismOptions;
     },
     methods: {
+        copyToClipboard(text) {
+            navigator.clipboard.writeText(text);
+            toast.success("Copied to clipboard!");
+        },
+        getExpressInitSnippet() {
+            return `const express = require("express");
+const app = express();
+const syncengine = require("./syncengine-sdk");
+
+syncengine.init({
+    app: app,
+    token: "my_secret_token"
+});`;
+        },
         /**
          * Initialize the edit monitor form
          * @returns {void}
@@ -4187,6 +4369,10 @@ message HealthCheckResponse {
          */
         async submit() {
             this.processing = true;
+
+            if (this.monitor.type === "predictive-metrics") {
+                this.monitor.metrics_source = "exporter";
+            }
 
             // Check user has confirmed use of low interval value. Only
             // do this if the interval value has changed since last save.

@@ -325,6 +325,158 @@
                     </div>
                 </transition>
 
+                <!-- Predictive Telemetry Dashboard -->
+                <div v-if="monitor.type === 'predictive-metrics' && parsedPredictiveData" class="shadow-box big-padding predictive-dashboard">
+                    <div class="d-flex justify-content-between align-items-center mb-4 dashboard-header">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="pulse-dot" :class="parsedPredictiveData.isPredictiveAlert ? 'dot-red' : 'dot-green'"></span>
+                            <h3 class="m-0 dashboard-title text-white">Predictive Telemetry Dashboard</h3>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <span class="badge bg-success border border-success text-success-light" style="background: rgba(25,135,84,0.15) !important;">Statistical Engine: ACTIVE</span>
+                            <span class="badge bg-primary border border-primary text-primary-light" style="background: rgba(13,110,253,0.15) !important;">Gemini AI: READY</span>
+                        </div>
+                    </div>
+
+                    <!-- Telemetry Gauges Grid -->
+                    <div class="row row-cols-1 row-cols-md-4 g-3 mb-4 text-start">
+                        <!-- CPU Gauge -->
+                        <div class="col">
+                            <div class="metric-card shadow-sm" :class="{ 'metric-anomalous': parsedPredictiveData.isPredictiveAlert && parsedPredictiveData.alertType === 'anomaly' && parsedPredictiveData.alertMessage.includes('CPU') }">
+                                <div class="metric-label text-secondary small font-weight-bold mb-2">
+                                    <font-awesome-icon icon="cog" class="fa-spin me-1 text-primary-light" /> CPU Utilization
+                                </div>
+                                <div class="metric-value-container mb-2">
+                                    <span class="metric-value font-weight-bold" style="font-size: 1.6rem; color: #fff;">{{ parsedPredictiveData.cpu }}%</span>
+                                </div>
+                                <div class="progress-bar-container" style="height: 6px; background: rgba(255,255,255,0.1); border-radius: 3px; overflow: hidden;">
+                                    <div class="progress-bar-fill" :style="{ width: parsedPredictiveData.cpu + '%', backgroundColor: getMetricColor(parsedPredictiveData.cpu), height: '100%' }"></div>
+                                </div>
+                                <div class="metric-footer mt-2 text-secondary small">
+                                    <span>Z-Score Baseline: Normal</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Memory Gauge -->
+                        <div class="col">
+                            <div class="metric-card shadow-sm" :class="{ 'metric-anomalous': parsedPredictiveData.isPredictiveAlert && parsedPredictiveData.alertMessage.includes('Memory') }">
+                                <div class="metric-label text-secondary small font-weight-bold mb-2">
+                                    <font-awesome-icon icon="cog" class="me-1 text-warning-light" /> Memory Allocation
+                                </div>
+                                <div class="metric-value-container mb-2">
+                                    <span class="metric-value font-weight-bold" style="font-size: 1.6rem; color: #fff;">{{ parsedPredictiveData.memory }}%</span>
+                                </div>
+                                <div class="progress-bar-container" style="height: 6px; background: rgba(255,255,255,0.1); border-radius: 3px; overflow: hidden;">
+                                    <div class="progress-bar-fill" :style="{ width: parsedPredictiveData.memory + '%', backgroundColor: getMetricColor(parsedPredictiveData.memory), height: '100%' }"></div>
+                                </div>
+                                <div class="metric-footer mt-2 text-secondary small">
+                                    <template v-if="parsedPredictiveData.isPredictiveAlert && parsedPredictiveData.alertMessage.includes('Memory')">
+                                        <span class="text-danger font-weight-bold">⚠️ Memory Leak Warning</span>
+                                    </template>
+                                    <template v-else>
+                                        <span>Trend: Stable</span>
+                                    </template>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Disk Gauge -->
+                        <div class="col">
+                            <div class="metric-card shadow-sm" :class="{ 'metric-anomalous': parsedPredictiveData.isPredictiveAlert && parsedPredictiveData.alertMessage.includes('Disk') }">
+                                <div class="metric-label text-secondary small font-weight-bold mb-2">
+                                    <font-awesome-icon icon="cog" class="me-1 text-info-light" /> Disk Storage
+                                </div>
+                                <div class="metric-value-container mb-2">
+                                    <span class="metric-value font-weight-bold" style="font-size: 1.6rem; color: #fff;">{{ parsedPredictiveData.disk }}%</span>
+                                </div>
+                                <div class="progress-bar-container" style="height: 6px; background: rgba(255,255,255,0.1); border-radius: 3px; overflow: hidden;">
+                                    <div class="progress-bar-fill" :style="{ width: parsedPredictiveData.disk + '%', backgroundColor: getMetricColor(parsedPredictiveData.disk), height: '100%' }"></div>
+                                </div>
+                                <div class="metric-footer mt-2 text-secondary small">
+                                    <template v-if="parsedPredictiveData.isPredictiveAlert && parsedPredictiveData.alertMessage.includes('Disk')">
+                                        <span class="text-danger font-weight-bold">⚠️ Disk Exhaustion Warning</span>
+                                    </template>
+                                    <template v-else>
+                                        <span>Growth Rate: Stable</span>
+                                    </template>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Network Latency Gauge -->
+                        <div class="col">
+                            <div class="metric-card shadow-sm" :class="{ 'metric-anomalous': parsedPredictiveData.isPredictiveAlert && parsedPredictiveData.alertType === 'anomaly' && parsedPredictiveData.alertMessage.includes('Latency') }">
+                                <div class="metric-label text-secondary small font-weight-bold mb-2">
+                                    <font-awesome-icon icon="cog" class="me-1 text-success-light" /> Network Latency
+                                </div>
+                                <div class="metric-value-container mb-2">
+                                    <span class="metric-value font-weight-bold" style="font-size: 1.6rem; color: #fff;">{{ parsedPredictiveData.network_latency }}ms</span>
+                                </div>
+                                <div class="progress-bar-container" style="height: 6px; background: rgba(255,255,255,0.1); border-radius: 3px; overflow: hidden;">
+                                    <div class="progress-bar-fill" :style="{ width: Math.min(100, parsedPredictiveData.network_latency / 2) + '%', backgroundColor: getLatencyColor(parsedPredictiveData.network_latency), height: '100%' }"></div>
+                                </div>
+                                <div class="metric-footer mt-2 text-secondary small">
+                                    <span>loopback ping check</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- AI Mitigation and Diagnosis Block -->
+                    <div v-if="parsedPredictiveData.isPredictiveAlert" class="ai-diagnosis-card shadow border-0 mt-4 rounded-3 overflow-hidden text-start">
+                        <div class="ai-card-header p-3 d-flex align-items-center justify-content-between" style="background: linear-gradient(135deg, rgba(220, 53, 69, 0.25), rgba(253, 126, 20, 0.15)); border-bottom: 1px solid rgba(220, 53, 69, 0.3);">
+                            <div class="d-flex align-items-center gap-2">
+                                <font-awesome-icon icon="robot" class="text-warning animate-pulse" />
+                                <h4 class="m-0 text-white font-weight-bold" style="font-size: 1.1rem;">⚠️ Predictive System Anomaly Detected</h4>
+                            </div>
+                            <span class="badge bg-danger border border-danger-light text-white px-3 py-2">DOWNTIME THREAT</span>
+                        </div>
+                        <div class="ai-card-body p-4" style="background: rgba(0, 0, 0, 0.25);">
+                            <!-- Alert Alert Message -->
+                            <div class="alert alert-danger border border-danger mb-4 shadow-sm p-3" style="background: rgba(220, 53, 69, 0.08); color: #f8d7da;">
+                                <div class="font-weight-bold mb-1">Alert Trigger:</div>
+                                <div>{{ parsedPredictiveData.alertMessage }}</div>
+                            </div>
+
+                            <!-- Gemini Diagnostics Grid -->
+                            <div class="row g-4" v-if="parsedPredictiveData.diagnosis">
+                                <div class="col-md-6">
+                                    <div class="diagnosis-block shadow-sm h-100 p-3 rounded" style="background: rgba(0, 0, 0, 0.15); border: 1px solid rgba(255,255,255,0.06);">
+                                        <h5 style="color: #8ec3eb !important; font-size: 0.95rem; font-weight: bold;" class="mb-2"><font-awesome-icon icon="info-circle" class="me-2" />1. Issue Summary</h5>
+                                        <p class="m-0 text-white font-weight-bold" style="font-size: 0.9rem;">{{ parsedPredictiveData.diagnosis.issue }}</p>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="diagnosis-block shadow-sm h-100 p-3 rounded" style="background: rgba(0, 0, 0, 0.15); border: 1px solid rgba(255,255,255,0.06);">
+                                        <h5 style="color: #ffe066 !important; font-size: 0.95rem; font-weight: bold;" class="mb-2"><font-awesome-icon icon="cog" class="me-2" />2. Root Cause Analysis</h5>
+                                        <p class="m-0" style="color: #c4d1db !important; font-size: 0.9rem;">{{ parsedPredictiveData.diagnosis.root_cause }}</p>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <div class="diagnosis-block shadow-sm p-3 rounded" style="background: rgba(0, 0, 0, 0.15); border: 1px solid rgba(255,255,255,0.06);">
+                                        <h5 style="color: #72f2aa !important; font-size: 0.95rem; font-weight: bold;" class="mb-2"><font-awesome-icon icon="wrench" class="me-2" />3. Suggested Mitigation Actions</h5>
+                                        <p class="m-0" style="color: #c4d1db !important; font-size: 0.9rem;">{{ parsedPredictiveData.diagnosis.suggested_mitigation }}</p>
+                                    </div>
+                                </div>
+                                
+                                <!-- Suggested Git Diff Patch Code Block -->
+                                <div v-if="parsedPredictiveData.diagnosis.suggested_patch" class="col-12">
+                                    <div class="diagnosis-block shadow-sm p-3 rounded" style="background: rgba(0, 0, 0, 0.15); border: 1px solid rgba(255,255,255,0.06);">
+                                        <div class="d-flex justify-content-between align-items-center mb-2">
+                                            <h5 style="color: #8ef7eb !important; font-size: 0.95rem; font-weight: bold;" class="m-0"><font-awesome-icon icon="file" class="me-2" />4. Suggested Code Fix (Gemini Patch)</h5>
+                                            <button type="button" class="btn btn-xs btn-outline-info text-info border-info" style="font-size: 0.75rem;" @click="copyText(parsedPredictiveData.diagnosis.suggested_patch)">
+                                                <font-awesome-icon icon="copy" class="me-1" /> Copy Patch
+                                            </button>
+                                        </div>
+                                        <pre class="m-0 p-3 rounded text-light overflow-auto" style="font-family: SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.85rem; background: #111417; border: 1px solid #2b3035;"><code>{{ parsedPredictiveData.diagnosis.suggested_patch }}</code></pre>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- Ping Chart -->
                 <div v-if="showPingChartBox" class="shadow-box big-padding text-center ping-chart-wrapper">
                     <div class="row">
@@ -723,6 +875,30 @@ export default {
             return this.$root.monitorList[id];
         },
 
+        latestHeartbeat() {
+            if (!this.monitor) return null;
+            const list = this.$root.heartbeatList[this.monitor.id] || [];
+            if (list.length > 0) {
+                return list[list.length - 1];
+            }
+            return null;
+        },
+
+        parsedPredictiveData() {
+            const beat = this.latestHeartbeat;
+            if (beat && beat.msg) {
+                try {
+                    const parsed = JSON.parse(beat.msg);
+                    if (parsed && (parsed.isPredictiveAlert !== undefined || parsed.cpu !== undefined)) {
+                        return parsed;
+                    }
+                } catch (e) {
+                    // Not JSON
+                }
+            }
+            return null;
+        },
+
         /**
          * Get the count of children monitors for this group
          * @returns {number} Number of children monitors
@@ -895,6 +1071,20 @@ export default {
 
     methods: {
         getResBaseURL,
+        getMetricColor(val) {
+            if (val >= 90) return "#dc3545";
+            if (val >= 70) return "#fd7e14";
+            return "#198754";
+        },
+        getLatencyColor(val) {
+            if (val >= 300) return "#dc3545";
+            if (val >= 100) return "#fd7e14";
+            return "#198754";
+        },
+        copyText(text) {
+            navigator.clipboard.writeText(text);
+            this.$root.toastSuccess("Copied patch to clipboard!");
+        },
         /**
          * Request a test notification be sent for this monitor
          * @returns {void}
@@ -1222,6 +1412,91 @@ export default {
 
 <style lang="scss" scoped>
 @import "../assets/vars.scss";
+
+.predictive-dashboard {
+    background: rgba(255, 255, 255, 0.03) !important;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    margin-bottom: 25px;
+
+    .dashboard-header {
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        padding-bottom: 15px;
+    }
+
+    .pulse-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        display: inline-block;
+        box-shadow: 0 0 8px rgba(0, 0, 0, 0.2);
+
+        &.dot-green {
+            background-color: #198754;
+            box-shadow: 0 0 10px rgba(25, 135, 84, 0.6);
+            animation: pulse-green-anim 2s infinite;
+        }
+
+        &.dot-red {
+            background-color: #dc3545;
+            box-shadow: 0 0 10px rgba(220, 53, 69, 0.6);
+            animation: pulse-red-anim 2s infinite;
+        }
+    }
+
+    @keyframes pulse-green-anim {
+        0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(25, 135, 84, 0.7); }
+        70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(25, 135, 84, 0); }
+        100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(25, 135, 84, 0); }
+    }
+
+    @keyframes pulse-red-anim {
+        0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(220, 53, 69, 0.7); }
+        70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(220, 53, 69, 0); }
+        100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(220, 53, 69, 0); }
+    }
+
+    .metric-card {
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        border-radius: 8px;
+        padding: 15px;
+        transition: all 0.3s ease;
+
+        &:hover {
+            transform: translateY(-2px);
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        &.metric-anomalous {
+            border-color: rgba(220, 53, 69, 0.6) !important;
+            background: rgba(220, 53, 69, 0.05) !important;
+            box-shadow: 0 0 15px rgba(220, 53, 69, 0.15) !important;
+        }
+
+        .metric-label {
+            font-size: 0.85rem;
+            color: #8c9ba5;
+            font-weight: 500;
+        }
+
+        .metric-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #fff;
+        }
+    }
+
+    .ai-diagnosis-card {
+        .text-primary-light { color: #8ec3eb !important; }
+        .text-warning-light { color: #ffe066 !important; }
+        .text-success-light { color: #72f2aa !important; }
+        .text-info-light { color: #8ef7eb !important; }
+        .text-danger-light { color: #ff8787 !important; }
+    }
+}
 
 .form-check {
     margin-top: 16px;
