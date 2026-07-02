@@ -291,7 +291,7 @@ export default {
         getBarColorForDatapoint(datapoint) {
             if (datapoint.maintenance != null) {
                 // Target is in maintenance
-                return "rgba(23,71,245,0.41)";
+                return "rgba(139,124,246,0.41)";
             } else if (datapoint.down === 0) {
                 // Target is up, no need to display a bar
                 return "#000";
@@ -398,7 +398,7 @@ export default {
                 });
                 switch (beat.status) {
                     case MAINTENANCE:
-                        colorData.push("rgba(23 ,71, 245, 0.41)");
+                        colorData.push("rgba(139, 124, 246, 0.41)");
                         break;
                     case PENDING:
                         colorData.push("rgba(245, 182, 23, 0.41)");
@@ -417,8 +417,8 @@ export default {
                         data: pingData,
                         fill: "origin",
                         tension: 0.2,
-                        borderColor: "#4ABF74",
-                        backgroundColor: "#4ABF7438",
+                        borderColor: "#10B981",
+                        backgroundColor: "#10B98138",
                         yAxisID: "y",
                         label: this.$t("avgPing"),
                     },
@@ -557,8 +557,8 @@ export default {
                         data: avgPingData,
                         fill: "origin",
                         tension: 0.2,
-                        borderColor: "#5CDD8B",
-                        backgroundColor: "#5CDD8B06",
+                        borderColor: "#10B981",
+                        backgroundColor: "#10B98106",
                         yAxisID: "y",
                         label: this.$t("avgPing"),
                     },

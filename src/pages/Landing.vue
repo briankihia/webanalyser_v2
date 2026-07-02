@@ -20,20 +20,20 @@
             <div class="wrap">
                 <div>
                     <div class="eyebrow"><span class="dot" style="width:6px;height:6px;"></span> v2.4 — Playwright-powered checks</div>
-                    <h1>Monitoring that <span class="accent">logs in</span>, clicks through,<br>and checks it actually worked.</h1>
-                    <p class="lead">syncEngines is a self-hosted, open-source alternative to Uptime Robot and Uptime Kuma — built to test real user flows, not just ping a URL.</p>
-                    <div class="hero-ctas">
+                    <h1 v-motion="heroIn(40)">Monitoring that <span class="accent">logs in</span>, clicks through,<br>and checks it actually worked.</h1>
+                    <p class="lead" v-motion="heroIn(150)">syncEngines is a self-hosted, open-source alternative to Uptime Robot and Uptime Kuma — built to test real user flows, not just ping a URL.</p>
+                    <div class="hero-ctas" v-motion="heroIn(240)">
                         <router-link to="/dashboard" class="btn btn-primary">Go to Dashboard</router-link>
                         <a href="#" class="btn btn-ghost">Explore GitHub repo</a>
                     </div>
-                    <div class="hero-meta">
+                    <div class="hero-meta" v-motion="heroIn(320)">
                         <span><span class="check">✓</span> Single SQLite file</span>
                         <span><span class="check">✓</span> Zero telemetry</span>
                         <span><span class="check">✓</span> 90+ notification providers</span>
                     </div>
                 </div>
 
-                <div class="mock">
+                <div class="mock" v-motion="heroIn(200, 44)">
                     <div class="mock-bar">
                         <span class="mdot" style="background:#F87171;"></span>
                         <span class="mdot" style="background:#F59E0B;"></span>
@@ -75,31 +75,31 @@
 
         <section class="feature-grid" id="engine">
             <div class="wrap">
-                <div class="sec-head">
+                <div class="sec-head" v-motion="reveal(0)">
                     <div class="sec-tag">Multi-protocol engine</div>
                     <h2>One agent, every protocol you actually run.</h2>
                     <p>From a homepage ping to a gRPC handshake — syncEngines speaks the protocols your stack is built on.</p>
                 </div>
                 <div class="grid4">
-                    <div class="card">
+                    <div class="card" v-motion="reveal(60)">
                         <div class="icon">◎</div>
                         <h3>Web &amp; APIs</h3>
                         <p>HTTP(S), keyword matching, JSONPath extraction, and live WebSocket connections.</p>
                         <div class="tags"><span>HTTP/S</span><span>JSON Query</span><span>WebSocket</span></div>
                     </div>
-                    <div class="card">
+                    <div class="card" v-motion="reveal(140)">
                         <div class="icon">⌬</div>
                         <h3>Databases &amp; gRPC</h3>
                         <p>Query Postgres, MySQL/MariaDB, MSSQL and MongoDB directly, or call gRPC with TLS and Protobuf.</p>
                         <div class="tags"><span>PostgreSQL</span><span>MySQL</span><span>MSSQL</span><span>MongoDB</span><span>gRPC</span></div>
                     </div>
-                    <div class="card">
+                    <div class="card" v-motion="reveal(220)">
                         <div class="icon">▤</div>
                         <h3>Network &amp; infra</h3>
                         <p>ICMP ping, raw TCP ports, DNS record checks, MQTT brokers, SNMP OIDs, and RabbitMQ nodes.</p>
                         <div class="tags"><span>ICMP</span><span>TCP</span><span>DNS</span><span>MQTT</span><span>SNMP</span></div>
                     </div>
-                    <div class="card">
+                    <div class="card" v-motion="reveal(300)">
                         <div class="icon">⬡</div>
                         <h3>Docker &amp; push</h3>
                         <p>Watch container state over a local or remote socket, or receive push pings from cron jobs and backups.</p>
@@ -111,13 +111,13 @@
 
         <section class="auto-section" id="automation">
             <div class="wrap">
-                <div class="sec-head" style="margin-bottom:48px;">
+                <div class="sec-head" style="margin-bottom:48px;" v-motion="reveal(0)">
                     <div class="sec-tag" style="color:var(--violet);">Real-browser automation</div>
                     <h2>Don't just ping the homepage. Log in and prove it works.</h2>
                     <p>syncEngines drives a real headless Chromium browser through Playwright — clicking, typing, and waiting on real elements.</p>
                 </div>
                 <div class="auto-grid">
-                    <div class="steps">
+                    <div class="steps" v-motion="reveal(80)">
                         <div class="step">
                             <div class="step-connector"></div>
                             <div class="num">01</div>
@@ -139,7 +139,7 @@
                         </div>
                     </div>
 
-                    <div class="browser-mock">
+                    <div class="browser-mock" v-motion="reveal(180)">
                         <div class="browser-top">
                             <span class="mdot" style="background:#F87171;"></span>
                             <span class="mdot" style="background:#F59E0B;"></span>
@@ -163,7 +163,7 @@
 
         <section class="integrations" id="integrations">
             <div class="wrap">
-                <div class="sec-head" style="margin-bottom:36px;">
+                <div class="sec-head" style="margin-bottom:36px;" v-motion="reveal(0)">
                     <div class="sec-tag">Notify your team</div>
                     <h2>90+ notification providers, one alert rule.</h2>
                     <p>Wire a check to the channels your team already watches.</p>
@@ -194,7 +194,7 @@
         <section class="status-section" id="status">
             <div class="wrap">
                 <div class="status-grid">
-                    <div class="status-copy">
+                    <div class="status-copy" v-motion="reveal(0)">
                         <div class="sec-tag" style="color:var(--emerald);">Public status pages</div>
                         <h2>A status page your customers actually trust.</h2>
                         <p>Map a status page to your own domain, drop in custom CSS, and post incident updates without leaving the dashboard.</p>
@@ -205,7 +205,7 @@
                             <li><span class="check">✓</span> Responsive on desktop and mobile</li>
                         </ul>
                     </div>
-                    <div class="status-mock">
+                    <div class="status-mock" v-motion="reveal(140)">
                         <div class="status-head">
                           <div class="name">◎ Acme Platform Status</div>
                           <div class="status-pill">All systems operational</div>
@@ -235,7 +235,7 @@
 
         <section class="cta" id="cta">
             <div class="wrap">
-                <div class="cta-box">
+                <div class="cta-box" v-motion="reveal(0)">
                     <h2>Run your own monitoring stack tonight.</h2>
                     <p>One container, one SQLite file, zero vendor lock-in.</p>
                     <div class="cta-buttons">
@@ -265,6 +265,14 @@
 <script>
 export default {
     name: "LandingPage",
+    data() {
+        return {
+            reducedMotion:
+                typeof window !== "undefined" &&
+                !!window.matchMedia &&
+                window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+        };
+    },
     mounted() {
         this.buildHeartline('hl1', false);
         this.buildHeartline('hl2', false);
@@ -301,13 +309,32 @@ export default {
                 if (p === 2) s.className = 'warn';
                 el.appendChild(s);
             });
-        }
+        },
+        // Scroll-reveal variants for @vueuse/motion (v-motion); respects reduced-motion.
+        reveal(delay = 0, y = 40) {
+            if (this.reducedMotion) {
+                return {};
+            }
+            return {
+                initial: { opacity: 0, y },
+                visibleOnce: { opacity: 1, y: 0, transition: { duration: 650, delay, ease: [0.25, 0.46, 0.45, 0.94] } },
+            };
+        },
+        heroIn(delay = 0, y = 28) {
+            if (this.reducedMotion) {
+                return {};
+            }
+            return {
+                initial: { opacity: 0, y },
+                enter: { opacity: 1, y: 0, transition: { duration: 700, delay, ease: [0.25, 0.46, 0.45, 0.94] } },
+            };
+        },
     }
 };
 </script>
 
 <style scoped>
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+/* Fonts self-hosted via @fontsource-variable (imported in main.js) — no CDN. */
 
 .landing-page {
     --bg: #08090C;
@@ -322,9 +349,9 @@ export default {
     --text: #E7EBF0;
     --text-dim: #8A93A3;
     --text-faint: #4B5260;
-    --mono: 'JetBrains Mono', monospace;
-    --display: 'Outfit', sans-serif;
-    --body: 'Inter', sans-serif;
+    --mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+    --display: 'Fraunces Variable', Georgia, 'Times New Roman', serif;
+    --body: 'Hanken Grotesk Variable', system-ui, -apple-system, sans-serif;
 
     background: var(--bg);
     color: var(--text);

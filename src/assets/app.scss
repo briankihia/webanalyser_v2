@@ -1,37 +1,80 @@
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+// Fonts are self-hosted via @fontsource-variable (imported in main.js) —
+// no external CDN, keeping syncEngines fully self-contained.
 @import "vars.scss";
 @import "multiselect.scss";
 @import "node_modules/bootstrap/scss/bootstrap";
+@import "tokens.scss"; // CSS custom properties (after Bootstrap so body.dark wins)
 
 #app {
     font-family:
-        "Inter",
+        "Hanken Grotesk Variable",
         "Twemoji Country Flags",
+        system-ui,
+        -apple-system,
         BlinkMacSystemFont,
         segoe ui,
         Roboto,
         helvetica neue,
         Arial,
-        noto sans,
         sans-serif,
         apple color emoji,
         segoe ui emoji,
         segoe ui symbol,
         noto color emoji;
-    font-size: 14.5px;
+    font-size: 15px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    letter-spacing: -0.01em;
 }
 
+// ── Editorial typography: display serif headings ──
 h1, h2, h3, h4, h5, h6 {
-    font-family: "Outfit", sans-serif;
-    font-weight: 700;
+    font-family: "Fraunces Variable", georgia, "Times New Roman", serif;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.12;
 }
 
 h1 {
-    font-size: 28px;
+    font-size: clamp(1.9rem, 1.4rem + 1.9vw, 2.7rem);
+    font-weight: 640;
 }
 
 h2 {
-    font-size: 22px;
+    font-size: clamp(1.5rem, 1.2rem + 1.3vw, 2rem);
+}
+
+h3 {
+    font-size: 1.45rem;
+}
+
+// Numeric / metric readouts read as "instrument"
+.num,
+.numbers {
+    font-family: "JetBrains Mono Variable", ui-monospace, "SF Mono", monospace;
+    font-feature-settings: "tnum" 1;
+    letter-spacing: -0.02em;
+}
+
+// ── Editorial polish ──
+.btn {
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    transition: transform 0.15s $easing-out, background-color 0.2s $easing-out,
+        border-color 0.2s $easing-out, box-shadow 0.2s $easing-out;
+
+    &:active {
+        transform: translateY(1px);
+    }
+}
+
+:focus-visible {
+    outline: none;
+    box-shadow: var(--se-ring);
+}
+
+::selection {
+    background: rgba(255, 92, 53, 0.22); // ember accent wash
 }
 
 textarea.form-control {
@@ -116,12 +159,20 @@ optgroup {
 
 .shadow-box {
     //overflow: hidden;   // Forget why add this, but multiple select hide by this
-    box-shadow: 0 15px 70px rgba(0, 0, 0, 0.1);
-    padding: 10px;
-    border-radius: 10px;
+    box-shadow: var(--se-shadow);
+    padding: 14px;
+    border-radius: var(--se-radius);
+    transition: box-shadow 0.28s $easing-out, border-color 0.28s $easing-out, transform 0.28s $easing-out;
+
+    // Non-alert cards get the warm "paper"/surface fill + hairline;
+    // alerts keep their own semantic background.
+    &:not(.alert) {
+        background-color: var(--se-surface);
+        border: 1px solid var(--se-hairline);
+    }
 
     &.big-padding {
-        padding: 20px;
+        padding: 22px;
     }
 }
 
@@ -520,11 +571,11 @@ optgroup {
         }
 
         &:hover {
-            background-color: $highlight-white;
+            background-color: var(--se-hairline);
         }
 
         &.active {
-            background-color: #cdf8f4;
+            background-color: rgba($primary, 0.12);
         }
         .tags {
             // Removes margin to line up tags list with uptime percentage

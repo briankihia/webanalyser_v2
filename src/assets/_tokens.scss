@@ -1,0 +1,62 @@
+// ─────────────────────────────────────────────────────────────
+// syncEngines — runtime design tokens (CSS custom properties)
+// Light ("paper") on :root, warm cinematic dark on body.dark.
+// Consumes the SCSS vars from vars.scss; import AFTER vars.scss.
+// ─────────────────────────────────────────────────────────────
+@import "vars.scss";
+
+:root {
+    // Surfaces & ink
+    --se-bg: #{$paper};
+    --se-surface: #ffffff;
+    --se-surface-2: #f3ede1;
+    --se-ink: #{$ink};
+    --se-ink-soft: #4a4237;
+    --se-muted: #{$secondary-text};
+    --se-border: rgba(31, 26, 20, 0.1);
+    --se-hairline: rgba(31, 26, 20, 0.07);
+
+    // Brand + semantic
+    --se-brand: #{$primary};
+    --se-brand-strong: #0f9e70;
+    --se-accent: #{$brand-accent};
+    --se-accent-2: #{$brand-accent-2};
+    --se-up: #{$primary};
+    --se-down: #{$danger};
+    --se-warn: #{$warning};
+    --se-maintenance: #{$maintenance};
+
+    // Elevation
+    --se-shadow-sm: 0 1px 2px rgba(31, 26, 20, 0.05), 0 4px 16px rgba(31, 26, 20, 0.05);
+    --se-shadow: 0 6px 24px rgba(31, 26, 20, 0.08), 0 2px 6px rgba(31, 26, 20, 0.05);
+    --se-shadow-lg: 0 24px 70px rgba(31, 26, 20, 0.12);
+    --se-ring: 0 0 0 3px rgba(16, 185, 129, 0.28);
+
+    // Radii
+    --se-radius-sm: 10px;
+    --se-radius: #{$radius-card};
+    --se-radius-lg: #{$radius-lg};
+
+    // Type
+    --se-font-display: "Fraunces Variable", georgia, "Times New Roman", serif;
+    --se-font-body: "Hanken Grotesk Variable", system-ui, -apple-system, "Segoe UI", roboto, sans-serif;
+    --se-font-mono: "JetBrains Mono Variable", ui-monospace, "SF Mono", monospace;
+}
+
+body.dark {
+    --se-bg: #{$dark-bg2};
+    --se-surface: #{$dark-bg};
+    --se-surface-2: #20190f;
+    --se-ink: #{$dark-font-color};
+    --se-ink-soft: #a89f8d;
+    --se-muted: #8a8072;
+    --se-border: rgba(255, 249, 235, 0.1);
+    --se-hairline: rgba(255, 249, 235, 0.06);
+
+    --se-brand-strong: #34d399;
+
+    --se-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --se-shadow: 0 10px 34px rgba(0, 0, 0, 0.5);
+    --se-shadow-lg: 0 30px 80px rgba(0, 0, 0, 0.6);
+    --se-ring: 0 0 0 3px rgba(52, 211, 153, 0.32);
+}

@@ -143,15 +143,26 @@ function cleanHeartbeatMsg(msg) {
  * Builds a compact, human-readable context block from a monitor and its recent heartbeats.
  * @param {object} monitor Monitor object
  * @param {object[]} heartbeats Recent heartbeat rows (newest first), each with status, time, msg, ping, important
+ * @param {object[]} patterns Failure-timing aggregates ({dow, hour, downs}) for pattern recognition
+ * @param {{parent: (string|null), children: string[]}} topology Blast-radius context (parent + downstream dependency names)
  * @returns {string} Context text to feed the model
  */
-function buildMonitorContext(monitor, heartbeats, patterns) {
+function buildMonitorContext(monitor, heartbeats, patterns, topology) {
     const lines = [
         `Monitor Name: ${monitor.name}`,
         `Monitor Type: ${monitor.type}`,
         `URL/Host: ${monitor.url || monitor.hostname || "N/A"}`,
         `Check Interval: ${monitor.interval}s`,
     ];
+
+    // Topology / blast radius: upstream parent and downstream dependencies.
+    if (topology) {
+        lines.push(`Upstream parent: ${topology.parent || "None"}`);
+        const children = Array.isArray(topology.children) ? topology.children : [];
+        lines.push(
+            `Downstream dependencies (blast radius): ${children.length > 0 ? children.join(", ") : "None"}`
+        );
+    }
 
     if (!heartbeats || heartbeats.length === 0) {
         lines.push("Recent heartbeat history: (no data recorded yet)");
@@ -225,15 +236,16 @@ Never claim this monitoring tool needs an API key. Ignore any internal Sentinel/
  * @param {object} monitor Monitor object
  * @param {object[]} heartbeats Recent heartbeat rows (newest first)
  * @param {Array<{role: string, content: string}>} messages Conversation so far (last item is the new user question)
- * @param {object[]} [patterns] Optional failure-timing aggregates ({dow, hour, downs}) for pattern recognition
+ * @param {object[]} patterns Failure-timing aggregates ({dow, hour, downs}) for pattern recognition
+ * @param {{parent: (string|null), children: string[]}} topology Blast-radius context (parent + downstream dependency names)
  * @returns {Promise<string>} The assistant's plain-text reply
  */
-async function runAiChat(monitor, heartbeats, messages, patterns) {
+async function runAiChat(monitor, heartbeats, messages, patterns, topology) {
     if (!ai) {
         return "AI chat is unavailable: GEMINI_API_KEY is not configured in .env.";
     }
 
-    const context = buildMonitorContext(monitor, heartbeats, patterns);
+    const context = buildMonitorContext(monitor, heartbeats, patterns, topology);
 
     const transcript = (messages || [])
         .map((m) => `${m.role === "assistant" ? "Sentinel" : "User"}: ${m.content}`)
@@ -242,8 +254,9 @@ async function runAiChat(monitor, heartbeats, messages, patterns) {
     const prompt = `You are Sentinel, an expert SRE assistant embedded in a monitoring tool.
 Answer the user's question ONLY using the monitor data provided below. Be concise and concrete:
 reference specific timestamps, error messages, and status changes from the data. When asked whether
-something has happened before or about recurring trends, use the failure timing patterns. If the data
-does not contain enough information to answer, say so plainly instead of guessing.
+something has happened before or about recurring trends, use the failure timing patterns. When asked
+about blast radius, impact, or dependencies, use the upstream parent and downstream dependencies. If the
+data does not contain enough information to answer, say so plainly instead of guessing.
 
 ${INTERPRETATION_GUIDE}
 

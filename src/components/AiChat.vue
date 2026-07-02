@@ -26,6 +26,19 @@
             </div>
         </div>
 
+        <div v-if="messages.length === 0" class="suggestions mb-3">
+            <button
+                v-for="(q, i) in suggestions"
+                :key="i"
+                type="button"
+                class="suggestion-chip"
+                :disabled="loading"
+                @click="ask(q.question)"
+            >
+                {{ q.label }}
+            </button>
+        </div>
+
         <form class="input-row" @submit.prevent="send">
             <input
                 v-model="input"
@@ -67,9 +80,21 @@ export default {
             messages: [],
             input: "",
             loading: false,
+            suggestions: [
+                { label: "🔍 Explain cause & suggested resolution", question: "What specifically caused this failure and how do I fix it?" },
+                { label: "📅 Analyze recurring patterns & past fixes", question: "Has this happened before? What fixed it last time?" },
+                { label: "🌐 Calculate blast radius & dependencies", question: "What is the blast radius and downstream dependencies of this service?" },
+            ],
         };
     },
     methods: {
+        ask(question) {
+            if (this.loading) {
+                return;
+            }
+            this.input = question;
+            this.send();
+        },
         send() {
             const question = this.input.trim();
             if (!question || this.loading) {
@@ -207,5 +232,44 @@ export default {
 .input-row {
     display: flex;
     gap: 8px;
+}
+
+.suggestions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.suggestion-chip {
+    background-color: rgba($primary, 0.08);
+    border: 1px solid rgba($primary, 0.3);
+    color: darken($primary, 25%);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.2s ease-in-out;
+
+    &:hover:not(:disabled) {
+        background-color: $primary;
+        color: white;
+        transform: translateY(-1px);
+    }
+
+    &:disabled {
+        opacity: 0.5;
+        cursor: default;
+    }
+
+    .dark & {
+        color: $primary;
+        background-color: rgba($primary, 0.1);
+
+        &:hover:not(:disabled) {
+            color: $dark-font-color2;
+        }
+    }
 }
 </style>

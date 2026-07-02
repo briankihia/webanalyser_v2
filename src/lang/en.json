@@ -1,5 +1,8 @@
 {
     "languageName": "English",
+    "Ask Sentinel AI": "Ask Sentinel AI",
+    "Generate Runbook": "Generate Runbook",
+    "testNotification": "Test Notification",
     "setupDatabaseChooseDatabase": "Which database would you like to use?",
     "setupDatabaseEmbeddedMariaDB": "You don't need to set anything. This Docker image has embedded and configured MariaDB for you automatically. syncEngines will connect to this database via Unix socket.",
     "setupDatabaseMariaDB": "Connect to an external MariaDB database. You need to set the database connection information.",

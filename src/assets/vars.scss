@@ -1,23 +1,57 @@
-$primary: #10B981;
-$danger: #F87171;
-$warning: #F59E0B;
-$maintenance: #8B7CF6;
-$link-color: #111;
-$border-radius: 50rem;
-$secondary-text: #8A93A3;
+// ─────────────────────────────────────────────────────────────
+// syncEngines — Cinematic Editorial design tokens (SCSS layer)
+// Warm ink + cream neutrals, a refined emerald "signal", one ember accent.
+// Variable NAMES are preserved for the ~40 components that @import this
+// file; values evolved toward a warm, editorial system.
+// ─────────────────────────────────────────────────────────────
 
-$highlight: #34D399;
-$highlight-white: #e7faec;
+// Brand / semantic signal colors
+$primary: #10b981;        // emerald — brand + "up/healthy" signal
+$danger: #f0625f;         // "down"
+$warning: #f59e0b;        // "warning"
+$maintenance: #8b7cf6;    // "maintenance"
+$link-color: #1f1a14;     // warm ink
+$border-radius: 50rem;    // Bootstrap global pill radius (kept for continuity)
+$secondary-text: #8a8377; // warm muted
 
-$dark-font-color: #E7EBF0;
-$dark-font-color2: #08090C;
-$dark-bg: #0D1117;
-$dark-bg2: #08090C;
-$dark-border-color: rgba(255, 255, 255, 0.08);
-$dark-header-bg: #0D1117;
+$highlight: #34d399;          // brighter emerald (hover)
+$highlight-white: #e9f7ef;    // light emerald-tinted hover surface
+
+// Editorial brand accent (used sparingly on CTAs / landing / focus)
+$brand-accent: #ff5c35;       // ember
+$brand-accent-2: #ffa94d;     // warm gold
+
+// Warm "paper" light surface
+$paper: #faf7f1;
+$ink: #201c17;
+
+// ── Warm cinematic dark theme ──
+$dark-font-color: #ddd6c9;    // warm cream text
+$dark-font-color2: #120f0a;   // near-black warm (text on light / primary)
+$dark-bg: #191510;            // elevated surface / cards
+$dark-bg2: #100d0a;           // base / body
+$dark-border-color: rgba(255, 249, 235, 0.09); // warm hairline
+$dark-header-bg: #141009;     // header / chrome
+
+// Radii
+$radius-card: 16px;
+$radius-lg: 20px;
 
 $easing-in: cubic-bezier(0.54, 0.78, 0.55, 0.97);
 $easing-out: cubic-bezier(0.25, 0.46, 0.45, 0.94);
 $easing-in-out: cubic-bezier(0.79, 0.14, 0.15, 0.86);
 
-$dropdown-border-radius: 0.5rem;
+$dropdown-border-radius: 0.75rem;
+
+// ── Bootstrap variable overrides (consumed when Bootstrap is compiled in
+//    app.scss, which imports this file before the Bootstrap import) ──
+$body-bg: $paper;
+$body-color: $ink;
+$font-family-sans-serif: "Hanken Grotesk Variable", "Twemoji Country Flags",
+    system-ui, -apple-system, "Segoe UI", roboto, "Helvetica Neue", arial,
+    sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+$headings-font-family: "Fraunces Variable", georgia, "Times New Roman", serif;
+$font-family-monospace: "JetBrains Mono Variable", ui-monospace, "SF Mono",
+    "Cascadia Code", "Roboto Mono", monospace;
+$headings-font-weight: 600;
+$link-decoration: none;

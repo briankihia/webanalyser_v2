@@ -590,19 +590,8 @@
                                     <Datetime :value="selectedBeat.time" /> • {{ monitor.name }}
                                 </div>
 
-                                <div class="sidebar-tabs d-flex border-bottom border-secondary mb-3 mt-3">
-                                    <button type="button" class="btn-sidebar-tab flex-grow-1 text-center py-2" :class="{ 'active': activeSidebarTab === 'diagnosis' }" @click="activeSidebarTab = 'diagnosis'">
-                                        <font-awesome-icon icon="magic" class="me-1" />
-                                        <span>Diagnosis</span>
-                                    </button>
-                                    <button type="button" class="btn-sidebar-tab flex-grow-1 text-center py-2" :class="{ 'active': activeSidebarTab === 'chat' }" @click="activeSidebarTab = 'chat'">
-                                        <font-awesome-icon icon="comment-dots" class="me-1" />
-                                        <span>AI Chat</span>
-                                    </button>
-                                </div>
-
-                                <!-- Tab content 1: Diagnosis & Runbook -->
-                                <div v-if="activeSidebarTab === 'diagnosis'">
+                                <!-- Diagnosis & Runbook (conversational chat lives in the "Ask Sentinel AI" card above) -->
+                                <div class="mt-3">
                                     <!-- AI Insights Section -->
                                     <div class="mt-4">
                                         <div class="section-title text-teal d-flex align-items-center gap-1">
@@ -679,56 +668,6 @@
                                             </div>
                                         </div>
                                     </div>
-                                </div>
-
-                                <!-- Tab content 2: Sentinel AI Chat -->
-                                <div v-if="activeSidebarTab === 'chat'" class="chat-console mt-2">
-                                    <div class="chat-container">
-                                        <div v-if="chatMessages.length === 0" class="text-secondary small text-center my-auto px-3">
-                                            <font-awesome-icon icon="robot" class="fs-2 text-teal mb-3 d-block mx-auto" />
-                                            <span class="fw-bold text-white d-block mb-1">Sentinel AI Assistant</span>
-                                            Ask Sentinel to analyze blast radius, correlation loops, or prior resolution scripts.
-                                        </div>
-                                        <div v-for="(msg, mIdx) in chatMessages" :key="mIdx" class="chat-bubble-wrapper mb-2" :class="msg.role === 'user' ? 'align-items-end' : 'align-items-start'">
-                                            <div class="d-flex align-items-center gap-1 small text-secondary mb-1">
-                                                <font-awesome-icon :icon="msg.role === 'user' ? 'user' : 'robot'" />
-                                                <span>{{ msg.role === 'user' ? 'You' : 'Sentinel' }}</span>
-                                            </div>
-                                            <div class="chat-bubble" :class="msg.role" v-html="formatMarkdown(msg.content)"></div>
-                                        </div>
-                                        <div v-if="chatLoading" class="text-secondary small my-2 d-flex align-items-center gap-1">
-                                            <font-awesome-icon icon="spinner" spin />
-                                            <span>Sentinel is analyzing...</span>
-                                        </div>
-                                    </div>
-
-                                    <!-- Quick Action Suggestions -->
-                                    <div v-if="chatMessages.length === 0" class="chat-suggestions d-flex flex-column gap-2 mt-3">
-                                        <button type="button" class="chat-suggestion-chip" @click="askQuickQuestion('What specifically caused this failure and how do I fix it?')">
-                                            🔍 Explain cause & suggested resolution
-                                        </button>
-                                        <button type="button" class="chat-suggestion-chip" @click="askQuickQuestion('Has this happened before? What fixed it last time?')">
-                                            📅 Analyze recurring patterns & past fixes
-                                        </button>
-                                        <button type="button" class="chat-suggestion-chip" @click="askQuickQuestion('What is the blast radius and downstream dependencies of this service?')">
-                                            🌐 Calculate blast radius & dependencies
-                                        </button>
-                                    </div>
-
-                                    <form class="mt-3" @submit.prevent="sendChatMessage">
-                                        <div class="chat-input-wrapper d-flex gap-2">
-                                            <input
-                                                v-model="chatInput"
-                                                type="text"
-                                                class="form-control form-control-sm bg-dark text-white"
-                                                placeholder="Ask about root cause, history, or blast radius..."
-                                                :disabled="chatLoading"
-                                            />
-                                            <button type="submit" class="btn btn-teal px-4" :disabled="chatLoading || !chatInput.trim()">
-                                                Send
-                                            </button>
-                                        </div>
-                                    </form>
                                 </div>
 
                                 <!-- Bottom CTA Buttons -->
@@ -862,11 +801,7 @@ export default {
             selectedBeat: null,
             timelineCollapsed: false,
             currentTab: "stats",
-            chatInput: "",
-            chatMessages: [],
-            chatLoading: false,
             runbookStepStatus: {},
-            activeSidebarTab: "diagnosis",
         };
     },
     computed: {
@@ -1312,39 +1247,6 @@ export default {
 
         selectBeat(beat) {
             this.selectedBeat = beat;
-            this.chatInput = "";
-            this.activeSidebarTab = "diagnosis";
-            if (beat) {
-                try {
-                    const stored = localStorage.getItem(`chat_history_${beat.id}`);
-                    this.chatMessages = stored ? JSON.parse(stored) : [];
-                } catch (e) {
-                    console.error("Failed to load chat history:", e);
-                    this.chatMessages = [];
-                }
-            } else {
-                this.chatMessages = [];
-            }
-        },
-
-        askQuickQuestion(question) {
-            this.chatInput = question;
-            this.sendChatMessage();
-        },
-
-        formatMarkdown(text) {
-            if (!text) return "";
-            let html = text
-                .replace(/&/g, "&amp;")
-                .replace(/</g, "&lt;")
-                .replace(/>/g, "&gt;");
-
-            html = html.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
-            html = html.replace(/`(.*?)`/g, "<code class='inline-code'>$1</code>");
-            html = html.replace(/^\s*[-*]\s+(.*)$/gm, "<li>$1</li>");
-            html = html.replace(/(<li>.*<\/li>)/gs, "<ul>$1</ul>");
-            html = html.replace(/\n/g, "<br>");
-            return html;
         },
 
         loadRunbookStepStatus() {
@@ -1365,47 +1267,6 @@ export default {
                 console.error("Failed to save runbook step status:", e);
             }
         },
-
-        sendChatMessage() {
-            if (!this.chatInput.trim() || !this.selectedBeat || this.chatLoading) {
-                return;
-            }
-
-            const userMessage = this.chatInput.trim();
-            this.chatInput = "";
-            this.chatMessages.push({ role: "user", content: userMessage });
-            this.saveChatHistory(this.selectedBeat.id);
-
-            this.chatLoading = true;
-
-            this.$root.getSocket().emit(
-                "aiChatSendMessage",
-                this.monitor.id,
-                this.chatMessages,
-                (res) => {
-                    this.chatLoading = false;
-                    if (res && res.ok) {
-                        this.chatMessages.push({ role: "model", content: res.content });
-                        this.saveChatHistory(this.selectedBeat.id);
-                    } else {
-                        const errMsg = res ? res.msg : "Unknown chat API error";
-                        this.chatMessages.push({
-                            role: "model",
-                            content: `⚠️ Sentinel was unable to respond. Error: ${errMsg}`,
-                        });
-                        this.saveChatHistory(this.selectedBeat.id);
-                    }
-                }
-            );
-        },
-
-        saveChatHistory(beatId) {
-            try {
-                localStorage.setItem(`chat_history_${beatId}`, JSON.stringify(this.chatMessages));
-            } catch (e) {
-                console.error("Failed to save chat history:", e);
-            }
-        },
     },
 };
 </script>
@@ -1414,14 +1275,18 @@ export default {
 @import "../assets/vars.scss";
 
 .predictive-dashboard {
-    background: rgba(255, 255, 255, 0.03) !important;
-    backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 12px;
+    background: var(--se-surface) !important;
+    border: 1px solid var(--se-border);
+    border-radius: var(--se-radius);
     margin-bottom: 25px;
 
+    .dark & {
+        background: rgba(255, 255, 255, 0.03) !important;
+        backdrop-filter: blur(10px);
+    }
+
     .dashboard-header {
-        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        border-bottom: 1px solid var(--se-border);
         padding-bottom: 15px;
     }
 
@@ -1458,16 +1323,16 @@ export default {
     }
 
     .metric-card {
-        background: rgba(255, 255, 255, 0.02);
-        border: 1px solid rgba(255, 255, 255, 0.05);
-        border-radius: 8px;
+        background: var(--se-surface-2);
+        border: 1px solid var(--se-border);
+        border-radius: 10px;
         padding: 15px;
         transition: all 0.3s ease;
 
         &:hover {
             transform: translateY(-2px);
-            background: rgba(255, 255, 255, 0.05);
-            border-color: rgba(255, 255, 255, 0.1);
+            border-color: var(--se-hairline);
+            box-shadow: var(--se-shadow-sm);
         }
 
         &.metric-anomalous {
@@ -1559,14 +1424,20 @@ export default {
 }
 
 .shadow-box {
-    background: rgba(30, 31, 38, 0.45) !important;
-    backdrop-filter: blur(12px) saturate(140%) !important;
-    -webkit-backdrop-filter: blur(12px) saturate(140%) !important;
-    border: 1px solid rgba(255, 255, 255, 0.06) !important;
-    box-shadow: 0 4px 24px 0 rgba(0, 0, 0, 0.25) !important;
-    border-radius: 12px !important;
+    // Theme-aware surface (was hardcoded dark glass, which broke light mode)
+    background: var(--se-surface) !important;
+    border: 1px solid var(--se-hairline) !important;
+    box-shadow: var(--se-shadow) !important;
+    border-radius: var(--se-radius) !important;
     padding: 20px;
     margin-top: 25px;
+
+    .dark & {
+        // Keep the cinematic dark glass only in dark mode
+        background: rgba(26, 22, 16, 0.55) !important;
+        backdrop-filter: blur(12px) saturate(140%) !important;
+        -webkit-backdrop-filter: blur(12px) saturate(140%) !important;
+    }
 }
 
 .word {
@@ -1690,24 +1561,40 @@ table {
     transition: background-color 0.2s ease;
 
     &:hover {
-        background-color: rgba(255, 255, 255, 0.05);
+        background-color: var(--se-hairline);
     }
 }
 
 .selected-beat-row {
-    background-color: rgba(255, 255, 255, 0.1) !important;
+    background-color: rgba($primary, 0.12) !important;
 }
 
 .incident-sidebar {
-    background: rgba(26, 27, 32, 0.8) !important;
-    backdrop-filter: blur(16px) saturate(120%) !important;
-    -webkit-backdrop-filter: blur(16px) saturate(120%) !important;
-    border: 1px solid rgba(255, 255, 255, 0.08) !important;
-    color: #f8f9fa;
-    border-radius: 12px;
+    background: var(--se-surface) !important;
+    border: 1px solid var(--se-border) !important;
+    color: var(--se-ink);
+    border-radius: var(--se-radius);
     padding: 24px;
     margin-top: 25px;
-    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4) !important;
+    box-shadow: var(--se-shadow) !important;
+
+    .dark & {
+        // Cinematic dark glass only in dark mode
+        background: rgba(26, 22, 16, 0.85) !important;
+        backdrop-filter: blur(16px) saturate(120%) !important;
+        -webkit-backdrop-filter: blur(16px) saturate(120%) !important;
+    }
+
+    // Bootstrap utility text-*/bg-* used in the template assume a dark bg;
+    // retint them so the sidebar reads correctly in light mode too.
+    .text-white {
+        color: var(--se-ink) !important;
+    }
+
+    .runbook-list {
+        background: var(--se-surface-2) !important;
+        border-color: var(--se-border) !important;
+    }
 
     @media (max-width: 767px) {
         position: fixed;
@@ -1736,7 +1623,7 @@ table {
 
     .subtitle {
         font-size: 0.76rem !important;
-        color: #8e90a0;
+        color: var(--se-muted);
         margin-bottom: 20px;
     }
 
@@ -1748,37 +1635,37 @@ table {
     }
 
     .ai-quote {
-        border-left: 3px solid #0dcaf0;
+        border-left: 3px solid var(--se-brand);
         padding-left: 12px;
         margin: 10px 0;
         font-style: italic;
-        color: #c1c3d1;
+        color: var(--se-ink-soft);
         font-size: 0.8rem !important;
         line-height: 1.5;
     }
 
     .action-text {
         font-size: 0.8rem !important;
-        color: #dcdbe8 !important;
+        color: var(--se-ink) !important;
         line-height: 1.5;
         margin-top: 8px;
     }
 
     .monospace-event {
-        background-color: #0c0d12;
-        border: 1px solid #1f2029;
-        color: #c1c3d1;
+        background-color: var(--se-surface-2);
+        border: 1px solid var(--se-border);
+        color: var(--se-ink-soft);
         padding: 10px;
-        font-family: monospace;
+        font-family: "JetBrains Mono Variable", ui-monospace, monospace;
         font-size: 0.78rem !important;
-        border-radius: 6px;
+        border-radius: 8px;
         white-space: pre-wrap;
         word-break: break-all;
         line-height: 1.4;
     }
 
     .timeline-header {
-        border-top: 1px solid #2d2e38;
+        border-top: 1px solid var(--se-border);
         padding-top: 16px;
         margin-top: 24px;
         user-select: none;
@@ -1806,7 +1693,7 @@ table {
 }
 
 .text-teal {
-    color: #0dcaf0;
+    color: var(--se-brand);
 }
 
 .cursor-pointer {
@@ -1825,8 +1712,8 @@ table {
     transition: background-color 0.2s ease;
 
     &:hover {
-        background-color: rgba(255, 255, 255, 0.1);
-        color: #fff !important;
+        background-color: var(--se-hairline);
+        color: var(--se-ink) !important;
     }
 }
 
@@ -1852,7 +1739,7 @@ table {
 }
 
 .kuma-tabs {
-    border-bottom-color: #2d2e38 !important;
+    border-bottom-color: var(--se-border) !important;
     overflow-x: auto;
     white-space: nowrap;
     -webkit-overflow-scrolling: touch;
@@ -1865,7 +1752,8 @@ table {
         background: transparent;
         border: none;
         border-bottom: 2px solid transparent;
-        color: #8e90a0;
+        color: var(--se-muted);
+        font-family: "Hanken Grotesk Variable", system-ui, sans-serif;
         font-weight: 600;
         font-size: 0.95rem;
         padding: 8px 12px 12px 12px;
@@ -1874,12 +1762,12 @@ table {
         align-items: center;
 
         &:hover {
-            color: #f8f9fa;
+            color: var(--se-ink);
         }
 
         &.active {
-            color: #0dcaf0;
-            border-bottom-color: #0dcaf0;
+            color: var(--se-brand);
+            border-bottom-color: var(--se-brand);
         }
     }
 }
@@ -1896,24 +1784,6 @@ table {
     z-index: 1040;
 }
 
-.btn-teal {
-    background-color: #0dcaf0;
-    color: #000;
-    font-weight: 600;
-    border: none;
-    transition: background-color 0.2s ease-in-out;
-
-    &:hover {
-        background-color: #0baccc;
-        color: #000;
-    }
-    
-    &:disabled {
-        background-color: rgba(13, 202, 240, 0.4);
-        color: rgba(0, 0, 0, 0.5);
-    }
-}
-
 .animate-pulse {
     animation: pulse 2s infinite ease-in-out;
 }
@@ -1924,153 +1794,4 @@ table {
     100% { opacity: 1; transform: scale(1); }
 }
 
-.sidebar-tabs {
-    border-bottom: 1px solid #2d2e38 !important;
-    gap: 8px;
-
-    .btn-sidebar-tab {
-        background: transparent;
-        border: none;
-        border-bottom: 2px solid transparent;
-        color: #8e90a0;
-        font-weight: 600;
-        font-size: 0.9rem;
-        transition: all 0.2s ease-in-out;
-
-        &:hover {
-            color: #f8f9fa;
-        }
-
-        &.active {
-            color: #0dcaf0;
-            border-bottom-color: #0dcaf0;
-        }
-    }
-}
-
-.chat-console {
-    display: flex;
-    flex-direction: column;
-    height: calc(100vh - 350px);
-    min-height: 480px;
-}
-
-.chat-container {
-    flex-grow: 1;
-    background-color: rgba(18, 19, 24, 0.75) !important;
-    border: 1px solid #2d2e38 !important;
-    border-radius: 8px;
-    padding: 16px;
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    scrollbar-width: thin;
-    scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
-
-    &::-webkit-scrollbar {
-        width: 6px;
-    }
-    &::-webkit-scrollbar-thumb {
-        background-color: rgba(255, 255, 255, 0.2);
-        border-radius: 3px;
-    }
-}
-
-.chat-bubble-wrapper {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-}
-
-.chat-bubble {
-    padding: 10px 14px;
-    border-radius: 12px;
-    font-size: 0.85rem;
-    line-height: 1.45;
-    max-width: 85%;
-    position: relative;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-
-    &.user {
-        background: linear-gradient(135deg, #0dcaf0, #0099cc);
-        color: #000;
-        font-weight: 600;
-        align-self: flex-end;
-        border-bottom-right-radius: 2px;
-    }
-
-    &.model {
-        background-color: #21222c;
-        border: 1px solid #2d2e38;
-        color: #e2e4e9;
-        align-self: flex-start;
-        border-bottom-left-radius: 2px;
-    }
-
-    ul, ol {
-        margin-top: 6px;
-        margin-bottom: 0;
-        padding-left: 20px;
-    }
-
-    li {
-        margin-bottom: 4px;
-        &:last-child {
-            margin-bottom: 0;
-        }
-    }
-
-    strong {
-        color: #fff;
-    }
-
-    .inline-code {
-        background-color: rgba(255, 255, 255, 0.1);
-        padding: 2px 4px;
-        border-radius: 4px;
-        font-family: monospace;
-        font-size: 0.8rem;
-        color: #ff79c6;
-    }
-}
-
-.chat-suggestion-chip {
-    background-color: rgba(13, 202, 240, 0.08);
-    border: 1px solid rgba(13, 202, 240, 0.25);
-    color: #0dcaf0;
-    border-radius: 6px;
-    padding: 8px 12px;
-    font-size: 0.8rem;
-    font-weight: 500;
-    cursor: pointer;
-    transition: all 0.2s ease-in-out;
-    text-align: left;
-    display: flex;
-    align-items: center;
-    width: 100%;
-
-    &:hover {
-        background-color: #0dcaf0;
-        color: #000;
-        transform: translateY(-1px);
-        box-shadow: 0 4px 12px rgba(13, 202, 240, 0.15);
-    }
-}
-
-.chat-input-wrapper {
-    position: relative;
-    width: 100%;
-    
-    .form-control {
-        border-color: #2d2e38;
-        background-color: #121318;
-        transition: border-color 0.2s ease-in-out;
-
-        &:focus {
-            border-color: #0dcaf0;
-            box-shadow: 0 0 8px rgba(13, 202, 240, 0.25);
-        }
-    }
-}
 </style>

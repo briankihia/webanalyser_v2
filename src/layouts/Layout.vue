@@ -18,7 +18,7 @@
                 to="/dashboard"
                 class="d-flex align-items-center mb-3 mb-md-0 me-md-auto text-dark text-decoration-none"
             >
-                <span class="fs-4 title ms-4">{{ $t("Uptime Kuma") }}</span>
+                <span class="fs-4 title ms-4">syncEngines</span>
             </router-link>
 
             <a

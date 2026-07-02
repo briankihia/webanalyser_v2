@@ -1,8 +1,13 @@
 import "bootstrap";
 import { createApp, h } from "vue";
+import { MotionPlugin } from "@vueuse/motion";
 import contenteditable from "vue-contenteditable";
 import Toast from "vue-toastification";
 import "vue-toastification/dist/index.css";
+// Self-hosted brand typography (Cinematic Editorial redesign)
+import "@fontsource-variable/fraunces";
+import "@fontsource-variable/hanken-grotesk";
+import "@fontsource-variable/jetbrains-mono";
 import App from "./App.vue";
 import "./assets/app.scss";
 import "./assets/vue-datepicker.scss";
@@ -37,6 +42,7 @@ const app = createApp({
 
 app.use(router);
 app.use(i18n);
+app.use(MotionPlugin);
 
 app.use(Toast, loadToastSettings());
 app.component("Editable", contenteditable);
