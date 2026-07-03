@@ -186,19 +186,25 @@ optgroup {
 }
 
 .btn-primary {
-    color: white;
+    color: #fff;
+    background-image: linear-gradient(180deg, lighten($primary, 5%), $primary);
+    border-color: $primary;
+    box-shadow: 0 2px 10px rgba($primary, 0.26);
 
     &:hover,
     &:active,
     &:focus,
     &.active {
-        color: white;
+        color: #fff;
+        background-image: linear-gradient(180deg, $highlight, $primary);
         background-color: $highlight;
         border-color: $highlight;
+        box-shadow: 0 6px 20px rgba($primary, 0.4);
     }
 
+    // Indigo brand keeps white text in both themes for contrast
     .dark & {
-        color: $dark-font-color2;
+        color: #fff;
     }
 }
 
@@ -585,7 +591,7 @@ optgroup {
 }
 
 .alert-success {
-    color: #122f21;
+    color: #fff;
     background-color: $primary;
     border-color: $primary;
 }
@@ -604,8 +610,8 @@ optgroup {
 
 .btn-success {
     color: #fff;
-    background-color: #4caf50;
-    border-color: #4caf50;
+    background-color: $primary;
+    border-color: $primary;
 }
 
 [contenteditable="true"] {

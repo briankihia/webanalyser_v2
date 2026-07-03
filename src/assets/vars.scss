@@ -1,24 +1,24 @@
 // ─────────────────────────────────────────────────────────────
 // syncEngines — Cinematic Editorial design tokens (SCSS layer)
-// Warm ink + cream neutrals, a refined emerald "signal", one ember accent.
+// Warm ink + cream neutrals, an indigo "iris" signal, one ember accent.
 // Variable NAMES are preserved for the ~40 components that @import this
 // file; values evolved toward a warm, editorial system.
 // ─────────────────────────────────────────────────────────────
 
 // Brand / semantic signal colors
-$primary: #10b981;        // emerald — brand + "up/healthy" signal
+$primary: #5b6cf0;        // indigo/iris — brand + "up/operational" signal
 $danger: #f0625f;         // "down"
 $warning: #f59e0b;        // "warning"
-$maintenance: #8b7cf6;    // "maintenance"
+$maintenance: #12b5c9;    // "maintenance" (cyan — distinct from the indigo brand)
 $link-color: #1f1a14;     // warm ink
 $border-radius: 50rem;    // Bootstrap global pill radius (kept for continuity)
 $secondary-text: #8a8377; // warm muted
 
-$highlight: #34d399;          // brighter emerald (hover)
-$highlight-white: #e9f7ef;    // light emerald-tinted hover surface
+$highlight: #7c8af5;          // brighter indigo (hover)
+$highlight-white: #ebedfe;    // light indigo-tinted hover surface
 
 // Editorial brand accent (used sparingly on CTAs / landing / focus)
-$brand-accent: #ff5c35;       // ember
+$brand-accent: #ff5c35;       // ember (complementary to indigo)
 $brand-accent-2: #ffa94d;     // warm gold
 
 // Warm "paper" light surface
