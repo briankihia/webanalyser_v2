@@ -17,6 +17,13 @@
         </nav>
 
         <section class="hero">
+            <div class="hero-backdrop" aria-hidden="true">
+                <div class="hero-glow"></div>
+                <svg class="hero-ecg" viewBox="0 0 1440 300" preserveAspectRatio="xMidYMid slice">
+                    <polyline class="ecg-base" points="0,150 300,150 320,150 335,70 350,232 365,150 385,150 680,150 700,150 715,70 730,232 745,150 765,150 1040,150 1060,150 1075,70 1090,232 1105,150 1125,150 1440,150" />
+                    <polyline class="ecg-scan" points="0,150 300,150 320,150 335,70 350,232 365,150 385,150 680,150 700,150 715,70 730,232 745,150 765,150 1040,150 1060,150 1075,70 1090,232 1105,150 1125,150 1440,150" />
+                </svg>
+            </div>
             <div class="wrap">
                 <div>
                     <div class="eyebrow"><span class="dot" style="width:6px;height:6px;"></span> v2.4 — Playwright-powered checks</div>
@@ -64,6 +71,10 @@
                     </div>
                 </div>
             </div>
+            <a href="#engine" class="scroll-cue" aria-label="Scroll to explore">
+                <span class="cue-text">Scroll to explore</span>
+                <span class="cue-line"></span>
+            </a>
         </section>
 
         <div class="trace">
@@ -472,7 +483,7 @@ nav .wrap {
 
 .btn-primary {
     background: var(--emerald);
-    color: #04130C;
+    color: #fff;
 }
 
 .btn-primary:hover {
@@ -498,20 +509,126 @@ nav .wrap {
 
 /* ---------- Hero ---------- */
 .hero {
-    padding: 96px 0 70px;
+    position: relative;
+    padding: 120px 0 96px;
+    min-height: 92vh;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
 }
 
 .hero .wrap {
+    position: relative;
+    z-index: 2;
     display: grid;
     grid-template-columns: 1.05fr 0.95fr;
     gap: 56px;
     align-items: center;
+    width: 100%;
 }
 
 @media(max-width:920px) {
+    .hero {
+        min-height: auto;
+        padding: 90px 0 72px;
+    }
     .hero .wrap {
         grid-template-columns: 1fr;
     }
+}
+
+/* Animated heartbeat backdrop */
+.hero-backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.hero-glow {
+    position: absolute;
+    top: -10%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 1100px;
+    height: 620px;
+    background: radial-gradient(ellipse at center, rgba(91,108,240,0.16), transparent 62%);
+    filter: blur(10px);
+}
+
+.hero-ecg {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 8%;
+    width: 100%;
+    height: 46%;
+    opacity: 0.9;
+}
+
+.ecg-base {
+    fill: none;
+    stroke: rgba(91,108,240,0.12);
+    stroke-width: 1.5;
+}
+
+.ecg-scan {
+    fill: none;
+    stroke: var(--emerald);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 70 2200;
+    filter: drop-shadow(0 0 7px rgba(91,108,240,0.8));
+    animation: ecgScan 5.5s linear infinite;
+}
+
+@keyframes ecgScan {
+    from { stroke-dashoffset: 1560; }
+    to { stroke-dashoffset: -140; }
+}
+
+/* Scroll cue */
+.scroll-cue {
+    position: absolute;
+    left: 50%;
+    bottom: 30px;
+    transform: translateX(-50%);
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+}
+
+.scroll-cue .cue-line {
+    width: 1px;
+    height: 40px;
+    background: linear-gradient(var(--emerald), transparent);
+    animation: cueDrop 1.8s ease-in-out infinite;
+    transform-origin: top;
+}
+
+@keyframes cueDrop {
+    0% { transform: scaleY(0); opacity: 0; }
+    40% { transform: scaleY(1); opacity: 1; }
+    100% { transform: scaleY(1) translateY(14px); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ecg-scan { animation: none; stroke-dasharray: none; opacity: 0.5; }
+    .scroll-cue .cue-line { animation: none; }
+}
+
+@media (max-width: 920px) {
+    .scroll-cue { display: none; }
+    .hero-ecg { height: 30%; opacity: 0.6; }
 }
 
 .eyebrow {
@@ -532,10 +649,10 @@ nav .wrap {
 h1 {
     font-family: var(--display);
     font-weight: 700;
-    font-size: clamp(34px, 5vw, 54px);
-    line-height: 1.08;
-    letter-spacing: -0.025em;
-    margin-bottom: 22px;
+    font-size: clamp(40px, 6vw, 76px);
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+    margin-bottom: 24px;
     color: var(--text);
 }
 
