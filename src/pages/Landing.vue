@@ -55,12 +55,12 @@
                     We watch every<br>system <em>breathe.</em>
                 </h1>
                 <p class="lead" v-motion="heroIn(180)">
-                    A self-hosted monitoring studio — real-browser flows, predictive alerts and Sentinel AI.
+                    A self-hosted monitoring engine — real-browser flows, predictive alerts and Sentinel AI.
                     Not just a ping. The whole heartbeat.
                 </p>
                 <div class="hero-ctas" v-motion="heroIn(260)">
                     <router-link to="/dashboard" class="btn btn-primary">Enter the console</router-link>
-                    <a href="#engine" class="btn btn-ghost">Explore the studio →</a>
+                    <a href="#engine" class="btn btn-ghost">See how it works →</a>
                 </div>
             </div>
             <a href="#engine" class="scroll-cue" aria-label="Scroll to explore">
@@ -72,7 +72,7 @@
         <div class="trace">
             <svg viewBox="0 0 1200 46" preserveAspectRatio="none">
                 <polyline points="0,23 140,23 160,6 180,40 200,23 1000,23 1020,8 1040,38 1060,23 1200,23"
-                          fill="none" stroke="#D8B25A" stroke-width="1.5" opacity="0.55"/>
+                          fill="none" stroke="#B6FF3A" stroke-width="1.5" opacity="0.55"/>
             </svg>
         </div>
 
@@ -146,7 +146,7 @@
                         <div class="browser-top">
                             <span class="mdot" style="background:#F87171;"></span>
                             <span class="mdot" style="background:#F59E0B;"></span>
-                            <span class="mdot" style="background:#D8B25A;"></span>
+                            <span class="mdot" style="background:#B6FF3A;"></span>
                             <div class="browser-url">🔒 app.internal/login — step 2 of 4</div>
                         </div>
                         <div class="browser-body">
@@ -396,10 +396,10 @@ export default {
     --bg-soft: #141210;
     --panel: rgba(255,255,255,0.035);
     --panel-border: rgba(255,255,255,0.08);
-    --emerald: #D8B25A;
-    --emerald-soft: rgba(216,178,90,0.15);
-    --cyan: #e6c877;
-    --violet: #cfa14a;
+    --emerald: #B6FF3A;
+    --emerald-soft: rgba(182,255,58,0.15);
+    --cyan: #cbff6b;
+    --violet: #8fc22a;
     --red: #F87171;
     --text: #ede7db;
     --text-dim: #9a9284;
@@ -418,7 +418,7 @@ export default {
     overflow-x: hidden;
     text-align: left;
     background-image:
-        radial-gradient(ellipse 900px 600px at 15% -5%, rgba(216,178,90,0.10), transparent 60%),
+        radial-gradient(ellipse 900px 600px at 15% -5%, rgba(182,255,58,0.10), transparent 60%),
         radial-gradient(ellipse 900px 600px at 90% 10%, rgba(139,124,246,0.08), transparent 60%);
 }
 
@@ -483,7 +483,7 @@ nav .wrap {
         box-shadow: 0 0 0 4px var(--emerald-soft);
     }
     50% {
-        box-shadow: 0 0 0 8px rgba(216,178,90,0.05);
+        box-shadow: 0 0 0 8px rgba(182,255,58,0.05);
     }
 }
 
@@ -527,12 +527,13 @@ nav .wrap {
 
 .btn-primary {
     background: var(--emerald);
-    color: #fff;
+    color: #10160a;
+    font-weight: 700;
 }
 
 .btn-primary:hover {
     transform: translateY(-1px);
-    box-shadow: 0 8px 24px rgba(216,178,90,0.35);
+    box-shadow: 0 8px 24px rgba(182,255,58,0.35);
 }
 
 .btn-ghost {
@@ -574,7 +575,7 @@ nav .wrap {
     stroke-linecap: round;
     stroke-linejoin: round;
     stroke-dasharray: 900;
-    filter: drop-shadow(0 0 8px rgba(216, 178, 90, 0.55));
+    filter: drop-shadow(0 0 8px rgba(182, 255, 58, 0.55));
     animation: preDraw 1.6s ease-in-out infinite;
 }
 @keyframes preDraw {
@@ -608,7 +609,7 @@ nav .wrap {
     margin: -5px 0 0 -5px;
     border-radius: 50%;
     background: var(--emerald);
-    box-shadow: 0 0 14px rgba(216, 178, 90, 0.7);
+    box-shadow: 0 0 14px rgba(182, 255, 58, 0.7);
     pointer-events: none;
     mix-blend-mode: screen;
 }
@@ -643,7 +644,7 @@ nav .wrap {
     left: 0;
     width: 100%;
     background: var(--emerald);
-    box-shadow: 0 0 8px rgba(216, 178, 90, 0.7);
+    box-shadow: 0 0 8px rgba(182, 255, 58, 0.7);
 }
 .scroll-meter .meter-pct { color: var(--emerald); }
 @media (max-width: 920px) { .scroll-meter { display: none; } }
@@ -740,7 +741,7 @@ nav .wrap {
     transform: translateX(-50%);
     width: 1100px;
     height: 620px;
-    background: radial-gradient(ellipse at center, rgba(216,178,90,0.16), transparent 62%);
+    background: radial-gradient(ellipse at center, rgba(182,255,58,0.16), transparent 62%);
     filter: blur(10px);
 }
 
@@ -756,7 +757,7 @@ nav .wrap {
 
 .ecg-base {
     fill: none;
-    stroke: rgba(216,178,90,0.12);
+    stroke: rgba(182,255,58,0.12);
     stroke-width: 1.5;
 }
 
@@ -767,7 +768,7 @@ nav .wrap {
     stroke-linecap: round;
     stroke-linejoin: round;
     stroke-dasharray: 70 2200;
-    filter: drop-shadow(0 0 7px rgba(216,178,90,0.8));
+    filter: drop-shadow(0 0 7px rgba(182,255,58,0.8));
     animation: ecgScan 5.5s linear infinite;
 }
 
@@ -825,8 +826,8 @@ nav .wrap {
     font-family: var(--mono);
     font-size: 12.5px;
     color: var(--emerald);
-    border: 1px solid rgba(216,178,90,0.3);
-    background: rgba(216,178,90,0.06);
+    border: 1px solid rgba(182,255,58,0.3);
+    background: rgba(182,255,58,0.06);
     padding: 6px 12px;
     border-radius: 100px;
     margin-bottom: 22px;
@@ -936,7 +937,7 @@ h1 .accent {
 
 .status-up {
     background: var(--emerald);
-    box-shadow: 0 0 8px rgba(216,178,90,0.7);
+    box-shadow: 0 0 8px rgba(182,255,58,0.7);
 }
 
 .status-down {
@@ -1054,7 +1055,7 @@ section.feature-grid {
 }
 
 .card:hover {
-    border-color: rgba(216,178,90,0.35);
+    border-color: rgba(182,255,58,0.35);
     transform: translateY(-3px);
     background: rgba(255,255,255,0.05);
 }
@@ -1066,7 +1067,7 @@ section.feature-grid {
     display: flex;
     align-items: center;
     justify-content: center;
-    background: rgba(216,178,90,0.1);
+    background: rgba(182,255,58,0.1);
     margin-bottom: 16px;
     color: var(--emerald);
 }
@@ -1344,7 +1345,7 @@ section.feature-grid {
 
 .marquee-item:hover .pulse-ico {
     background: var(--emerald);
-    box-shadow: 0 0 10px rgba(216,178,90,0.8);
+    box-shadow: 0 0 10px rgba(182,255,58,0.8);
 }
 
 /* ---------- Status page showcase ---------- */
@@ -1368,7 +1369,7 @@ section.feature-grid {
 .status-mock {
     border: 1px solid var(--panel-border);
     border-radius: 14px;
-    background: linear-gradient(160deg, rgba(216,178,90,0.05), rgba(255,255,255,0.02));
+    background: linear-gradient(160deg, rgba(182,255,58,0.05), rgba(255,255,255,0.02));
     padding: 0;
     overflow: hidden;
     box-shadow: 0 30px 70px -25px rgba(0,0,0,0.55);
@@ -1393,7 +1394,7 @@ section.feature-grid {
     font-family: var(--mono);
     font-size: 11px;
     color: var(--emerald);
-    background: rgba(216,178,90,0.12);
+    background: rgba(182,255,58,0.12);
     padding: 4px 10px;
     border-radius: 100px;
 }
@@ -1481,7 +1482,7 @@ section.feature-grid {
     margin: 0 auto;
     padding: 64px 40px;
     border-radius: 20px;
-    background: radial-gradient(ellipse 600px 300px at 50% 0%, rgba(216,178,90,0.14), transparent 70%), var(--panel);
+    background: radial-gradient(ellipse 600px 300px at 50% 0%, rgba(182,255,58,0.14), transparent 70%), var(--panel);
     border: 1px solid var(--panel-border);
     position: relative;
     overflow: hidden;

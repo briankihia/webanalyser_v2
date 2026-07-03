@@ -52,15 +52,6 @@
             </button>
         </form>
 
-        <button
-            type="button"
-            class="btn btn-outline-primary btn-sm mt-2"
-            :disabled="loading"
-            @click="generateRunbook"
-        >
-            <font-awesome-icon icon="clipboard-list" class="me-1" />
-            {{ $t("Generate Runbook") }}
-        </button>
     </div>
 </template>
 
@@ -122,28 +113,6 @@ export default {
                 this.scrollToBottom();
             });
         },
-        generateRunbook() {
-            if (this.loading) {
-                return;
-            }
-
-            this.messages.push({ role: "user", content: "Generate a resolution runbook." });
-            this.loading = true;
-            this.scrollToBottom();
-
-            this.$root.getSocket().emit("generateRunbook", this.monitor.id, (res) => {
-                this.loading = false;
-                if (res.ok) {
-                    this.messages.push({ role: "assistant", content: res.runbook, markdown: true });
-                } else {
-                    this.messages.push({
-                        role: "assistant",
-                        content: `⚠️ ${res.msg || "Something went wrong."}`,
-                    });
-                }
-                this.scrollToBottom();
-            });
-        },
         renderMarkdown(text) {
             return DOMPurify.sanitize(marked.parse(text ?? ""));
         },
@@ -180,8 +149,9 @@ export default {
         justify-content: flex-end;
 
         .bubble {
-            background-color: $primary;
-            color: white;
+            background-color: var(--se-brand);
+            color: #10160a;
+            font-weight: 500;
             border-bottom-right-radius: 2px;
         }
     }
@@ -190,12 +160,10 @@ export default {
         justify-content: flex-start;
 
         .bubble {
-            background-color: $highlight-white;
+            background-color: var(--se-surface-2);
+            color: var(--se-ink);
+            border: 1px solid var(--se-border);
             border-bottom-left-radius: 2px;
-
-            .dark & {
-                background-color: $dark-bg2;
-            }
         }
     }
 }
@@ -254,7 +222,7 @@ export default {
 
     &:hover:not(:disabled) {
         background-color: $primary;
-        color: white;
+        color: #10160a;
         transform: translateY(-1px);
     }
 

@@ -170,6 +170,10 @@ const routes = [
         component: Setup,
     },
     {
+        path: "/signup",
+        component: () => import("./pages/Signup.vue"),
+    },
+    {
         path: "/setup-database",
         component: SetupDatabase,
     },

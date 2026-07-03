@@ -6,7 +6,7 @@
 // ─────────────────────────────────────────────────────────────
 
 // Brand / semantic signal colors
-$primary: #d8b25a;        // champagne gold — brand + "up/operational" signal
+$primary: #b6ff3a;        // acid lime — brand + "up/operational" signal
 $danger: #f0625f;         // "down"
 $warning: #f59e0b;        // "warning"
 $maintenance: #7d8aa8;    // "maintenance" (cyan — distinct from the indigo brand)
@@ -14,8 +14,8 @@ $link-color: #1f1a14;     // warm ink
 $border-radius: 50rem;    // Bootstrap global pill radius (kept for continuity)
 $secondary-text: #8a8377; // warm muted
 
-$highlight: #e6c877;          // brighter indigo (hover)
-$highlight-white: #f7efdc;    // light indigo-tinted hover surface
+$highlight: #cbff6b;          // brighter indigo (hover)
+$highlight-white: #eefad0;    // light indigo-tinted hover surface
 
 // Editorial brand accent (used sparingly on CTAs / landing / focus)
 $brand-accent: #ff5c35;       // ember (complementary to indigo)

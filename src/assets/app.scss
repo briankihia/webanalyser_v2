@@ -186,25 +186,26 @@ optgroup {
 }
 
 .btn-primary {
-    color: #fff;
+    color: #10160a;
     background-image: linear-gradient(180deg, lighten($primary, 5%), $primary);
     border-color: $primary;
-    box-shadow: 0 2px 10px rgba($primary, 0.26);
+    box-shadow: 0 2px 12px rgba($primary, 0.28);
+    font-weight: 700;
 
     &:hover,
     &:active,
     &:focus,
     &.active {
-        color: #fff;
+        color: #10160a;
         background-image: linear-gradient(180deg, $highlight, $primary);
         background-color: $highlight;
         border-color: $highlight;
-        box-shadow: 0 6px 20px rgba($primary, 0.4);
+        box-shadow: 0 6px 22px rgba($primary, 0.45);
     }
 
-    // Indigo brand keeps white text in both themes for contrast
+    // Acid-lime brand: dark ink text in both themes for contrast
     .dark & {
-        color: #fff;
+        color: #10160a;
     }
 }
 
@@ -591,7 +592,7 @@ optgroup {
 }
 
 .alert-success {
-    color: #fff;
+    color: #10160a;
     background-color: $primary;
     border-color: $primary;
 }
@@ -609,7 +610,7 @@ optgroup {
 }
 
 .btn-success {
-    color: #fff;
+    color: #10160a;
     background-color: $primary;
     border-color: $primary;
 }
@@ -735,6 +736,49 @@ $shadow-box-padding: 20px;
 .zoom-cursor {
     cursor: zoom-in;
 }
+
+// ── Subtle, on-brand toast notifications ──
+.Vue-Toastification__toast {
+    background: var(--se-surface) !important;
+    color: var(--se-ink) !important;
+    border: 1px solid var(--se-border);
+    border-radius: 13px !important;
+    box-shadow: var(--se-shadow-lg);
+    min-height: 0 !important;
+    padding: 12px 15px !important;
+    font-family: inherit;
+    font-size: 0.85rem;
+    line-height: 1.45;
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+}
+
+.Vue-Toastification__toast-body {
+    font-weight: 500;
+    color: var(--se-ink) !important;
+}
+
+.Vue-Toastification__toast--success { border-left: 3px solid var(--se-up); }
+.Vue-Toastification__toast--error { border-left: 3px solid var(--se-down); }
+.Vue-Toastification__toast--warning { border-left: 3px solid var(--se-warn); }
+.Vue-Toastification__toast--info { border-left: 3px solid var(--se-brand); }
+
+.Vue-Toastification__close-button {
+    color: var(--se-muted);
+    opacity: 0.65;
+    font-weight: 400;
+    font-size: 18px;
+
+    &:hover { opacity: 1; }
+}
+
+.Vue-Toastification__progress-bar {
+    background: rgba($primary, 0.45) !important;
+    height: 2px;
+}
+
+// Drop the loud default type icon for a cleaner, subtler toast
+.Vue-Toastification__icon { display: none !important; }
 
 // Localization
 
