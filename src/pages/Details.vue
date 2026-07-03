@@ -151,27 +151,18 @@
                 </div>
             </div>
 
-            <div class="shadow-box">
-                <div class="row">
-                    <div class="col-md-8">
-                        <HeartbeatBar :monitor-id="monitor.id" />
-                        <span class="word">
-                            {{ $t("checkEverySecond", [monitor.interval]) }} ({{
-                                secondsToHumanReadableFormat(monitor.interval)
-                            }})
-                        </span>
+            <div class="status-hero shadow-box big-padding">
+                <div class="status-hero-head">
+                    <div class="status-lockup" :class="'state-' + status.color">
+                        <span class="state-dot"></span>
+                        <span class="state-text" data-testid="monitor-status">{{ status.text }}</span>
                     </div>
-                    <div class="col-md-4 text-center">
-                        <span
-                            class="badge rounded-pill"
-                            :class="'bg-' + status.color"
-                            style="font-size: 30px"
-                            data-testid="monitor-status"
-                        >
-                            {{ status.text }}
-                        </span>
-                    </div>
+                    <span class="status-caption">
+                        {{ $t("checkEverySecond", [monitor.interval]) }}
+                        ({{ secondsToHumanReadableFormat(monitor.interval) }})
+                    </span>
                 </div>
+                <HeartbeatBar :monitor-id="monitor.id" />
             </div>
 
             <!-- AI Root Cause Chat -->
@@ -1273,6 +1264,106 @@ export default {
 
 <style lang="scss" scoped>
 @import "../assets/vars.scss";
+
+/* ── Monitor status hero ── */
+.status-hero {
+    .status-hero-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+    }
+
+    .status-lockup {
+        display: inline-flex;
+        align-items: center;
+        gap: 14px;
+        font-family: "Fraunces Variable", georgia, serif;
+        font-size: clamp(1.7rem, 1.2rem + 1.6vw, 2.4rem);
+        font-weight: 600;
+        line-height: 1;
+        letter-spacing: -0.01em;
+        color: var(--se-muted);
+    }
+
+    .state-dot {
+        width: 15px;
+        height: 15px;
+        border-radius: 50%;
+        background: var(--se-muted);
+        flex-shrink: 0;
+    }
+
+    .status-caption {
+        font-family: "JetBrains Mono Variable", ui-monospace, monospace;
+        font-size: 0.78rem;
+        color: var(--se-muted);
+        letter-spacing: 0.01em;
+    }
+
+    // status color states (status.color: primary=up, danger, warning, maintenance, secondary)
+    .state-primary {
+        color: var(--se-brand);
+        .state-dot {
+            background: var(--se-brand);
+            animation: statusPulse 2s infinite;
+        }
+    }
+    .state-danger {
+        color: var(--se-down);
+        .state-dot { background: var(--se-down); animation: statusPulseCrit 2s infinite; }
+    }
+    .state-warning {
+        color: var(--se-warn);
+        .state-dot { background: var(--se-warn); }
+    }
+    .state-maintenance {
+        color: var(--se-maintenance);
+        .state-dot { background: var(--se-maintenance); }
+    }
+    .state-secondary {
+        color: var(--se-muted);
+    }
+}
+
+@keyframes statusPulse {
+    0% { box-shadow: 0 0 0 0 rgba($primary, 0.45); }
+    70% { box-shadow: 0 0 0 9px rgba($primary, 0); }
+    100% { box-shadow: 0 0 0 0 rgba($primary, 0); }
+}
+@keyframes statusPulseCrit {
+    0% { box-shadow: 0 0 0 0 rgba($danger, 0.45); }
+    70% { box-shadow: 0 0 0 9px rgba($danger, 0); }
+    100% { box-shadow: 0 0 0 0 rgba($danger, 0); }
+}
+
+/* ── Stat tiles: vertical dividers between stat columns on desktop ── */
+.stats {
+    :deep(.row) {
+        > [class*="col"] {
+            position: relative;
+        }
+        @media (min-width: 576px) {
+            > [class*="col"]:not(:last-child)::after {
+                content: "";
+                position: absolute;
+                right: 0;
+                top: 18%;
+                height: 64%;
+                width: 1px;
+                background: var(--se-hairline);
+            }
+        }
+    }
+    :deep(h4) {
+        font-size: 1.05rem;
+    }
+    :deep(.num) {
+        font-size: 1.7rem;
+    }
+}
 
 .predictive-dashboard {
     background: var(--se-surface) !important;
