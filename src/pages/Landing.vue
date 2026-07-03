@@ -313,6 +313,8 @@ export default {
                 this.loading = false;
                 return;
             }
+            // Guaranteed reveal even if rAF is throttled in a background tab.
+            setTimeout(() => { this.loading = false; }, 2600);
             const start = performance.now();
             const dur = 1900;
             const tick = () => {
