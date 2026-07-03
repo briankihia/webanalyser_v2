@@ -102,7 +102,7 @@ export default {
             if (this.theme === "dark") {
                 document.querySelector("#theme-color").setAttribute("content", "#141009");
             } else {
-                document.querySelector("#theme-color").setAttribute("content", "#5b6cf0");
+                document.querySelector("#theme-color").setAttribute("content", "#d8b25a");
             }
         },
     },

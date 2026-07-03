@@ -1,5 +1,26 @@
 <template>
     <div class="landing-page">
+        <!-- Cinematic preloader -->
+        <transition name="pre-fade">
+            <div v-if="loading" class="preloader">
+                <svg class="pre-ecg" viewBox="0 0 600 120" preserveAspectRatio="xMidYMid meet">
+                    <polyline points="0,60 190,60 208,60 222,22 238,98 252,60 270,60 600,60" />
+                </svg>
+                <div class="pre-word">syncEngines</div>
+                <div class="pre-count">{{ String(preCount).padStart(3, "0") }}</div>
+            </div>
+        </transition>
+
+        <!-- Custom cursor -->
+        <div ref="cursorDot" class="cursor-dot"></div>
+
+        <!-- Scroll signal meter -->
+        <div class="scroll-meter" aria-hidden="true">
+            <span class="meter-label">SIGNAL</span>
+            <div class="meter-track"><div class="meter-fill" :style="{ height: scrollPct + '%' }"></div></div>
+            <span class="meter-pct">{{ String(scrollPct).padStart(2, "0") }}</span>
+        </div>
+
         <nav>
             <div class="wrap">
                 <div class="brand"><span class="dot"></span>syncEngines</div>
@@ -24,51 +45,22 @@
                     <polyline class="ecg-scan" points="0,150 300,150 320,150 335,70 350,232 365,150 385,150 680,150 700,150 715,70 730,232 745,150 765,150 1040,150 1060,150 1075,70 1090,232 1105,150 1125,150 1440,150" />
                 </svg>
             </div>
-            <div class="wrap">
-                <div>
-                    <div class="eyebrow"><span class="dot" style="width:6px;height:6px;"></span> v2.4 — Playwright-powered checks</div>
-                    <h1 v-motion="heroIn(40)">Monitoring that <span class="accent">logs in</span>, clicks through,<br>and checks it actually worked.</h1>
-                    <p class="lead" v-motion="heroIn(150)">syncEngines is a self-hosted, open-source alternative to Uptime Robot and Uptime Kuma — built to test real user flows, not just ping a URL.</p>
-                    <div class="hero-ctas" v-motion="heroIn(240)">
-                        <router-link to="/dashboard" class="btn btn-primary">Go to Dashboard</router-link>
-                        <a href="#" class="btn btn-ghost">Explore GitHub repo</a>
-                    </div>
-                    <div class="hero-meta" v-motion="heroIn(320)">
-                        <span><span class="check">✓</span> Single SQLite file</span>
-                        <span><span class="check">✓</span> Zero telemetry</span>
-                        <span><span class="check">✓</span> 90+ notification providers</span>
-                    </div>
+            <div class="ghost-word" aria-hidden="true">UPTIME</div>
+            <div class="wrap hero-wrap">
+                <div class="eyebrow" v-motion="heroIn(20)">
+                    <span class="dot" style="width:6px;height:6px;"></span>
+                    EST. 2024 · NAIROBI, KENYA · REAL-USER MONITORING
                 </div>
-
-                <div class="mock" v-motion="heroIn(200, 44)">
-                    <div class="mock-bar">
-                        <span class="mdot" style="background:#F87171;"></span>
-                        <span class="mdot" style="background:#F59E0B;"></span>
-                        <span class="mdot" style="background:#5B6CF0;"></span>
-                        <span style="margin-left:8px;font-family:var(--mono);font-size:11.5px;color:var(--text-faint);">syncengines.local/dashboard</span>
-                    </div>
-                    <div class="mock-body">
-                        <div class="mrow">
-                            <div class="mrow-left"><span class="status-dot status-up"></span><div><div class="mrow-name">api.checkout.internal</div><div class="mrow-sub">HTTPS · every 30s</div></div></div>
-                            <div class="heartline" id="hl1"></div>
-                            <div class="ms">42ms</div>
-                        </div>
-                        <div class="mrow">
-                            <div class="mrow-left"><span class="status-dot status-up"></span><div><div class="mrow-name">login-flow.e2e</div><div class="mrow-sub">Browser · click → type → verify</div></div></div>
-                            <div class="heartline" id="hl2"></div>
-                            <div class="ms">1.2s</div>
-                        </div>
-                        <div class="mrow">
-                            <div class="mrow-left"><span class="status-dot status-down"></span><div><div class="mrow-name">postgres-primary</div><div class="mrow-sub">SQL · SELECT 1</div></div></div>
-                            <div class="heartline down" id="hl3"></div>
-                            <div class="ms">timeout</div>
-                        </div>
-                        <div class="mrow">
-                            <div class="mrow-left"><span class="status-dot status-up"></span><div><div class="mrow-name">docker · worker-03</div><div class="mrow-sub">Container · running</div></div></div>
-                            <div class="heartline" id="hl4"></div>
-                            <div class="ms">3ms</div>
-                        </div>
-                    </div>
+                <h1 class="hero-title" v-motion="heroIn(60)">
+                    We watch every<br>system <em>breathe.</em>
+                </h1>
+                <p class="lead" v-motion="heroIn(180)">
+                    A self-hosted monitoring studio — real-browser flows, predictive alerts and Sentinel AI.
+                    Not just a ping. The whole heartbeat.
+                </p>
+                <div class="hero-ctas" v-motion="heroIn(260)">
+                    <router-link to="/dashboard" class="btn btn-primary">Enter the console</router-link>
+                    <a href="#engine" class="btn btn-ghost">Explore the studio →</a>
                 </div>
             </div>
             <a href="#engine" class="scroll-cue" aria-label="Scroll to explore">
@@ -80,14 +72,14 @@
         <div class="trace">
             <svg viewBox="0 0 1200 46" preserveAspectRatio="none">
                 <polyline points="0,23 140,23 160,6 180,40 200,23 1000,23 1020,8 1040,38 1060,23 1200,23"
-                          fill="none" stroke="#5B6CF0" stroke-width="1.5" opacity="0.55"/>
+                          fill="none" stroke="#D8B25A" stroke-width="1.5" opacity="0.55"/>
             </svg>
         </div>
 
         <section class="feature-grid" id="engine">
             <div class="wrap">
                 <div class="sec-head" v-motion="reveal(0)">
-                    <div class="sec-tag">Multi-protocol engine</div>
+                    <div class="sec-tag">CH.01 — THE ENGINE</div>
                     <h2>One agent, every protocol you actually run.</h2>
                     <p>From a homepage ping to a gRPC handshake — syncEngines speaks the protocols your stack is built on.</p>
                 </div>
@@ -123,7 +115,7 @@
         <section class="auto-section" id="automation">
             <div class="wrap">
                 <div class="sec-head" style="margin-bottom:48px;" v-motion="reveal(0)">
-                    <div class="sec-tag" style="color:var(--violet);">Real-browser automation</div>
+                    <div class="sec-tag" style="color:var(--violet);">CH.02 — REAL BROWSER</div>
                     <h2>Don't just ping the homepage. Log in and prove it works.</h2>
                     <p>syncEngines drives a real headless Chromium browser through Playwright — clicking, typing, and waiting on real elements.</p>
                 </div>
@@ -154,7 +146,7 @@
                         <div class="browser-top">
                             <span class="mdot" style="background:#F87171;"></span>
                             <span class="mdot" style="background:#F59E0B;"></span>
-                            <span class="mdot" style="background:#5B6CF0;"></span>
+                            <span class="mdot" style="background:#D8B25A;"></span>
                             <div class="browser-url">🔒 app.internal/login — step 2 of 4</div>
                         </div>
                         <div class="browser-body">
@@ -175,7 +167,7 @@
         <section class="integrations" id="integrations">
             <div class="wrap">
                 <div class="sec-head" style="margin-bottom:36px;" v-motion="reveal(0)">
-                    <div class="sec-tag">Notify your team</div>
+                    <div class="sec-tag">CH.03 — THE SIGNAL</div>
                     <h2>90+ notification providers, one alert rule.</h2>
                     <p>Wire a check to the channels your team already watches.</p>
                 </div>
@@ -206,7 +198,7 @@
             <div class="wrap">
                 <div class="status-grid">
                     <div class="status-copy" v-motion="reveal(0)">
-                        <div class="sec-tag" style="color:var(--emerald);">Public status pages</div>
+                        <div class="sec-tag" style="color:var(--emerald);">CH.04 — IN PUBLIC</div>
                         <h2>A status page your customers actually trust.</h2>
                         <p>Map a status page to your own domain, drop in custom CSS, and post incident updates without leaving the dashboard.</p>
                         <ul class="status-features">
@@ -282,33 +274,83 @@ export default {
                 typeof window !== "undefined" &&
                 !!window.matchMedia &&
                 window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+            loading: true,
+            preCount: 0,
+            scrollPct: 0,
+            _cursorRAF: null,
+            _preRAF: null,
+            _target: { x: 0, y: 0 },
+            _pos: { x: 0, y: 0 },
         };
     },
     mounted() {
-        this.buildHeartline('hl1', false);
-        this.buildHeartline('hl2', false);
-        this.buildHeartline('hl3', true);
-        this.buildHeartline('hl4', false);
-
-        const base = Array.from({ length: 36 }, () => (Math.random() < 0.06 ? 1 : 0));
-        this.buildBars('bars1', base);
+        // Status-page mock bars
+        this.buildBars('bars1', Array.from({ length: 36 }, () => (Math.random() < 0.06 ? 1 : 0)));
         this.buildBars('bars2', Array.from({ length: 36 }, () => (Math.random() < 0.03 ? 1 : 0)));
         this.buildBars('bars3', Array.from({ length: 36 }, (v, i) => i === 30 ? 2 : (Math.random() < 0.04 ? 1 : 0)));
         this.buildBars('bars4', Array.from({ length: 36 }, () => (Math.random() < 0.02 ? 1 : 0)));
+
+        this.runPreloader();
+        this.initCursor();
+        window.addEventListener("scroll", this.onScroll, { passive: true });
+        this.onScroll();
+    },
+    beforeUnmount() {
+        window.removeEventListener("scroll", this.onScroll);
+        window.removeEventListener("mousemove", this.onMouseMove);
+        if (this._cursorRAF) {
+            cancelAnimationFrame(this._cursorRAF);
+        }
+        if (this._preRAF) {
+            cancelAnimationFrame(this._preRAF);
+        }
     },
     methods: {
-        buildHeartline(id, downMode) {
-            const el = document.getElementById(id);
-            if (!el) return;
-            el.innerHTML = "";
-            const heights = downMode
-                ? [4, 4, 4, 3, 4, 4, 3, 4, 4, 4, 4, 3, 4, 4, 4]
-                : [4, 6, 14, 6, 4, 5, 18, 5, 4, 6, 12, 6, 4, 9, 4];
-            heights.forEach(h => {
-                const bar = document.createElement('span');
-                bar.style.height = h + 'px';
-                el.appendChild(bar);
-            });
+        // Cinematic preloader counter (0 → 100) then reveal.
+        runPreloader() {
+            if (this.reducedMotion) {
+                this.preCount = 100;
+                this.loading = false;
+                return;
+            }
+            const start = performance.now();
+            const dur = 1900;
+            const tick = () => {
+                const t = Math.min(1, (performance.now() - start) / dur);
+                this.preCount = Math.round(t * 100);
+                if (t < 1) {
+                    this._preRAF = requestAnimationFrame(tick);
+                } else {
+                    setTimeout(() => { this.loading = false; }, 380);
+                }
+            };
+            tick();
+        },
+        // Smooth-follow custom cursor (disabled on touch / reduced-motion).
+        initCursor() {
+            if (typeof window === "undefined" || this.reducedMotion || window.matchMedia("(pointer: coarse)").matches) {
+                return;
+            }
+            document.body.classList.add("has-custom-cursor");
+            window.addEventListener("mousemove", this.onMouseMove, { passive: true });
+            const loop = () => {
+                this._pos.x += (this._target.x - this._pos.x) * 0.18;
+                this._pos.y += (this._target.y - this._pos.y) * 0.18;
+                const el = this.$refs.cursorDot;
+                if (el) {
+                    el.style.transform = `translate(${this._pos.x}px, ${this._pos.y}px)`;
+                }
+                this._cursorRAF = requestAnimationFrame(loop);
+            };
+            loop();
+        },
+        onMouseMove(e) {
+            this._target.x = e.clientX;
+            this._target.y = e.clientY;
+        },
+        onScroll() {
+            const h = document.documentElement.scrollHeight - window.innerHeight;
+            this.scrollPct = h > 0 ? Math.round((window.scrollY / h) * 100) : 0;
         },
         buildBars(id, pattern) {
             const el = document.getElementById(id);
@@ -348,18 +390,18 @@ export default {
 /* Fonts self-hosted via @fontsource-variable (imported in main.js) — no CDN. */
 
 .landing-page {
-    --bg: #08090C;
-    --bg-soft: #0D1117;
+    --bg: #0a0908;
+    --bg-soft: #141210;
     --panel: rgba(255,255,255,0.035);
     --panel-border: rgba(255,255,255,0.08);
-    --emerald: #5B6CF0;
-    --emerald-soft: rgba(91,108,240,0.15);
-    --cyan: #22D3EE;
-    --violet: #8B7CF6;
+    --emerald: #D8B25A;
+    --emerald-soft: rgba(216,178,90,0.15);
+    --cyan: #e6c877;
+    --violet: #cfa14a;
     --red: #F87171;
-    --text: #E7EBF0;
-    --text-dim: #8A93A3;
-    --text-faint: #4B5260;
+    --text: #ede7db;
+    --text-dim: #9a9284;
+    --text-faint: #5c564a;
     --mono: 'JetBrains Mono Variable', ui-monospace, monospace;
     --display: 'Fraunces Variable', Georgia, 'Times New Roman', serif;
     --body: 'Hanken Grotesk Variable', system-ui, -apple-system, sans-serif;
@@ -374,7 +416,7 @@ export default {
     overflow-x: hidden;
     text-align: left;
     background-image:
-        radial-gradient(ellipse 900px 600px at 15% -5%, rgba(91,108,240,0.10), transparent 60%),
+        radial-gradient(ellipse 900px 600px at 15% -5%, rgba(216,178,90,0.10), transparent 60%),
         radial-gradient(ellipse 900px 600px at 90% 10%, rgba(139,124,246,0.08), transparent 60%);
 }
 
@@ -439,7 +481,7 @@ nav .wrap {
         box-shadow: 0 0 0 4px var(--emerald-soft);
     }
     50% {
-        box-shadow: 0 0 0 8px rgba(91,108,240,0.05);
+        box-shadow: 0 0 0 8px rgba(216,178,90,0.05);
     }
 }
 
@@ -488,7 +530,7 @@ nav .wrap {
 
 .btn-primary:hover {
     transform: translateY(-1px);
-    box-shadow: 0 8px 24px rgba(91,108,240,0.35);
+    box-shadow: 0 8px 24px rgba(216,178,90,0.35);
 }
 
 .btn-ghost {
@@ -507,14 +549,157 @@ nav .wrap {
     font-size: 13.5px;
 }
 
+/* ---------- Preloader ---------- */
+.preloader {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 26px;
+}
+.pre-ecg {
+    width: min(62vw, 440px);
+    height: auto;
+}
+.pre-ecg polyline {
+    fill: none;
+    stroke: var(--emerald);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 900;
+    filter: drop-shadow(0 0 8px rgba(216, 178, 90, 0.55));
+    animation: preDraw 1.6s ease-in-out infinite;
+}
+@keyframes preDraw {
+    0% { stroke-dashoffset: 900; }
+    55% { stroke-dashoffset: 0; }
+    100% { stroke-dashoffset: -900; }
+}
+.pre-word {
+    font-family: var(--display);
+    font-style: italic;
+    font-size: 30px;
+    color: var(--text);
+}
+.pre-count {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.32em;
+    color: var(--emerald);
+}
+.pre-fade-leave-active { transition: opacity 0.55s ease, transform 0.55s ease; }
+.pre-fade-leave-to { opacity: 0; transform: scale(1.04); }
+
+/* ---------- Custom cursor ---------- */
+.cursor-dot {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 90;
+    width: 10px;
+    height: 10px;
+    margin: -5px 0 0 -5px;
+    border-radius: 50%;
+    background: var(--emerald);
+    box-shadow: 0 0 14px rgba(216, 178, 90, 0.7);
+    pointer-events: none;
+    mix-blend-mode: screen;
+}
+@media (pointer: coarse) { .cursor-dot { display: none; } }
+
+/* ---------- Scroll signal meter ---------- */
+.scroll-meter {
+    position: fixed;
+    right: 26px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--text-faint);
+}
+.scroll-meter .meter-label { writing-mode: vertical-rl; }
+.scroll-meter .meter-track {
+    width: 1px;
+    height: 150px;
+    background: rgba(255, 255, 255, 0.12);
+    position: relative;
+}
+.scroll-meter .meter-fill {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    background: var(--emerald);
+    box-shadow: 0 0 8px rgba(216, 178, 90, 0.7);
+}
+.scroll-meter .meter-pct { color: var(--emerald); }
+@media (max-width: 920px) { .scroll-meter { display: none; } }
+
+/* ---------- Ghost wordmark ---------- */
+.ghost-word {
+    position: absolute;
+    right: -1.5%;
+    top: 12%;
+    font-family: var(--display);
+    font-weight: 600;
+    font-style: italic;
+    font-size: clamp(150px, 27vw, 480px);
+    line-height: 1;
+    color: rgba(255, 255, 255, 0.03);
+    letter-spacing: -0.04em;
+    pointer-events: none;
+    z-index: 0;
+    user-select: none;
+    white-space: nowrap;
+}
+
 /* ---------- Hero ---------- */
 .hero {
     position: relative;
     padding: 120px 0 96px;
-    min-height: 92vh;
+    min-height: 96vh;
     display: flex;
     align-items: center;
     overflow: hidden;
+}
+
+.hero-wrap {
+    display: block !important;
+    position: relative;
+    z-index: 2;
+    max-width: 1180px;
+}
+
+.hero-title {
+    font-family: var(--body);
+    font-weight: 300;
+    font-size: clamp(46px, 8vw, 116px);
+    line-height: 0.98;
+    letter-spacing: -0.035em;
+    margin: 6px 0 26px;
+    color: var(--text);
+}
+
+.hero-title em {
+    font-family: var(--display);
+    font-style: italic;
+    font-weight: 500;
+    color: var(--emerald);
+}
+
+.hero .lead {
+    max-width: 540px;
 }
 
 .hero .wrap {
@@ -553,7 +738,7 @@ nav .wrap {
     transform: translateX(-50%);
     width: 1100px;
     height: 620px;
-    background: radial-gradient(ellipse at center, rgba(91,108,240,0.16), transparent 62%);
+    background: radial-gradient(ellipse at center, rgba(216,178,90,0.16), transparent 62%);
     filter: blur(10px);
 }
 
@@ -569,7 +754,7 @@ nav .wrap {
 
 .ecg-base {
     fill: none;
-    stroke: rgba(91,108,240,0.12);
+    stroke: rgba(216,178,90,0.12);
     stroke-width: 1.5;
 }
 
@@ -580,7 +765,7 @@ nav .wrap {
     stroke-linecap: round;
     stroke-linejoin: round;
     stroke-dasharray: 70 2200;
-    filter: drop-shadow(0 0 7px rgba(91,108,240,0.8));
+    filter: drop-shadow(0 0 7px rgba(216,178,90,0.8));
     animation: ecgScan 5.5s linear infinite;
 }
 
@@ -638,8 +823,8 @@ nav .wrap {
     font-family: var(--mono);
     font-size: 12.5px;
     color: var(--emerald);
-    border: 1px solid rgba(91,108,240,0.3);
-    background: rgba(91,108,240,0.06);
+    border: 1px solid rgba(216,178,90,0.3);
+    background: rgba(216,178,90,0.06);
     padding: 6px 12px;
     border-radius: 100px;
     margin-bottom: 22px;
@@ -749,7 +934,7 @@ h1 .accent {
 
 .status-up {
     background: var(--emerald);
-    box-shadow: 0 0 8px rgba(91,108,240,0.7);
+    box-shadow: 0 0 8px rgba(216,178,90,0.7);
 }
 
 .status-down {
@@ -867,7 +1052,7 @@ section.feature-grid {
 }
 
 .card:hover {
-    border-color: rgba(91,108,240,0.35);
+    border-color: rgba(216,178,90,0.35);
     transform: translateY(-3px);
     background: rgba(255,255,255,0.05);
 }
@@ -879,7 +1064,7 @@ section.feature-grid {
     display: flex;
     align-items: center;
     justify-content: center;
-    background: rgba(91,108,240,0.1);
+    background: rgba(216,178,90,0.1);
     margin-bottom: 16px;
     color: var(--emerald);
 }
@@ -1157,7 +1342,7 @@ section.feature-grid {
 
 .marquee-item:hover .pulse-ico {
     background: var(--emerald);
-    box-shadow: 0 0 10px rgba(91,108,240,0.8);
+    box-shadow: 0 0 10px rgba(216,178,90,0.8);
 }
 
 /* ---------- Status page showcase ---------- */
@@ -1181,7 +1366,7 @@ section.feature-grid {
 .status-mock {
     border: 1px solid var(--panel-border);
     border-radius: 14px;
-    background: linear-gradient(160deg, rgba(91,108,240,0.05), rgba(255,255,255,0.02));
+    background: linear-gradient(160deg, rgba(216,178,90,0.05), rgba(255,255,255,0.02));
     padding: 0;
     overflow: hidden;
     box-shadow: 0 30px 70px -25px rgba(0,0,0,0.55);
@@ -1206,7 +1391,7 @@ section.feature-grid {
     font-family: var(--mono);
     font-size: 11px;
     color: var(--emerald);
-    background: rgba(91,108,240,0.12);
+    background: rgba(216,178,90,0.12);
     padding: 4px 10px;
     border-radius: 100px;
 }
@@ -1294,7 +1479,7 @@ section.feature-grid {
     margin: 0 auto;
     padding: 64px 40px;
     border-radius: 20px;
-    background: radial-gradient(ellipse 600px 300px at 50% 0%, rgba(91,108,240,0.14), transparent 70%), var(--panel);
+    background: radial-gradient(ellipse 600px 300px at 50% 0%, rgba(216,178,90,0.14), transparent 70%), var(--panel);
     border: 1px solid var(--panel-border);
     position: relative;
     overflow: hidden;
