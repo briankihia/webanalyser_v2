@@ -57,10 +57,10 @@ export default {
     },
     mounted() {
         if (typeof this.$parent.notification.resendSubject === "undefined") {
-            this.$parent.notification.resendSubject = "Notification from Your syncEngines";
+            this.$parent.notification.resendSubject = "Notification from Your Watchtower";
         }
         if (typeof this.$parent.notification.resendFromName === "undefined") {
-            this.$parent.notification.resendFromName = "syncEngines";
+            this.$parent.notification.resendFromName = "Watchtower";
         }
     },
 };

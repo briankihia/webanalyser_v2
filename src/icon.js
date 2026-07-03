@@ -62,6 +62,7 @@ import {
     faClipboardList,
     faUser,
     faCommentDots,
+    faSitemap,
 } from "@fortawesome/free-solid-svg-icons";
 
 library.add(
@@ -121,6 +122,7 @@ library.add(
     faClipboardList,
     faUser,
     faCommentDots,
+    faSitemap,
 );
 
 export { FontAwesomeIcon };

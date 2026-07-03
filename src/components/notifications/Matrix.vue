@@ -85,7 +85,7 @@ export default {
         matrixTemplatedTextareaPlaceholder() {
             return this.$t("Example:", [
                 `
-syncEngines Alert{% if monitorJSON %} - {{ monitorJSON['name'] }}{% endif %}
+Watchtower Alert{% if monitorJSON %} - {{ monitorJSON['name'] }}{% endif %}
 
 {{ msg }}
                 `,

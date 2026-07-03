@@ -1350,7 +1350,7 @@
                                         placeholder="http://127.0.0.1:9000"
                                     />
                                     <div class="form-text">
-                                        Endpoint exposing JSON metrics (e.g. your local SyncEngine Agent or Application SDK).
+                                        Endpoint exposing JSON metrics (e.g. your local Watchtower Agent or Application SDK).
                                     </div>
                                 </div>
 
@@ -1369,7 +1369,7 @@
                                         </button>
                                     </div>
                                     <div class="form-text">
-                                        Authorizes requests via the <code>X-SyncEngine-Token</code> header.
+                                        Authorizes requests via the <code>X-Watchtower-Token</code> header.
                                     </div>
                                 </div>
 
@@ -1410,16 +1410,16 @@
                                             <div class="mt-2 mb-3">
                                                 <label class="form-label small text-info fw-bold">1. Download Agent Script</label>
                                                 <div class="d-flex align-items-center">
-                                                    <pre class="bg-black p-2 rounded text-success flex-grow-1 m-0 font-monospace overflow-auto" style="font-size: 0.8rem; background: #111417; border: 1px solid #2b3035;">curl -o syncengine-agent.js https://raw.githubusercontent.com/briankihia/webanalyser/main/extra/syncengine-agent.js</pre>
-                                                    <button type="button" class="btn btn-outline-secondary ms-2" style="font-size: 0.8rem; padding: 4px 10px;" @click="copyToClipboard('curl -o syncengine-agent.js https://raw.githubusercontent.com/briankihia/webanalyser/main/extra/syncengine-agent.js')"><i class="fas fa-copy me-1"></i> Copy</button>
+                                                    <pre class="bg-black p-2 rounded text-success flex-grow-1 m-0 font-monospace overflow-auto" style="font-size: 0.8rem; background: #111417; border: 1px solid #2b3035;">curl -o watchtower-agent.js https://raw.githubusercontent.com/briankihia/webanalyser/main/extra/watchtower-agent.js</pre>
+                                                    <button type="button" class="btn btn-outline-secondary ms-2" style="font-size: 0.8rem; padding: 4px 10px;" @click="copyToClipboard('curl -o watchtower-agent.js https://raw.githubusercontent.com/briankihia/webanalyser/main/extra/watchtower-agent.js')"><i class="fas fa-copy me-1"></i> Copy</button>
                                                 </div>
                                             </div>
 
                                             <div class="mb-3">
                                                 <label class="form-label small text-info fw-bold">2. Run the Agent Server</label>
                                                 <div class="d-flex align-items-center mb-1">
-                                                    <pre class="bg-black p-2 rounded text-success flex-grow-1 m-0 font-monospace overflow-auto" style="font-size: 0.8rem; background: #111417; border: 1px solid #2b3035;">node syncengine-agent.js --port=9000 --token=my_secret_token --log=/var/log/my-app.log --git=/var/www/my-app</pre>
-                                                    <button type="button" class="btn btn-outline-secondary ms-2" style="font-size: 0.8rem; padding: 4px 10px;" @click="copyToClipboard('node syncengine-agent.js --port=9000 --token=my_secret_token --log=/var/log/my-app.log --git=/var/www/my-app')"><i class="fas fa-copy me-1"></i> Copy</button>
+                                                    <pre class="bg-black p-2 rounded text-success flex-grow-1 m-0 font-monospace overflow-auto" style="font-size: 0.8rem; background: #111417; border: 1px solid #2b3035;">node watchtower-agent.js --port=9000 --token=my_secret_token --log=/var/log/my-app.log --git=/var/www/my-app</pre>
+                                                    <button type="button" class="btn btn-outline-secondary ms-2" style="font-size: 0.8rem; padding: 4px 10px;" @click="copyToClipboard('node watchtower-agent.js --port=9000 --token=my_secret_token --log=/var/log/my-app.log --git=/var/www/my-app')"><i class="fas fa-copy me-1"></i> Copy</button>
                                                 </div>
                                                 <span class="form-text text-muted small">Change logs and git paths to point to your local directories.</span>
                                             </div>
@@ -1442,8 +1442,8 @@
 
                                             <div class="mt-2 mb-3">
                                                 <label class="form-label small text-info fw-bold">1. Copy SDK Code into your project</label>
-                                                <p class="text-secondary small mb-1">Save the middleware code as <code>syncengine-sdk.js</code> in your project.</p>
-                                                <button type="button" class="btn btn-xs btn-outline-info text-info border-info mb-2" style="font-size: 0.75rem;" @click="copyToClipboard('https://raw.githubusercontent.com/briankihia/webanalyser/main/extra/syncengine-sdk.js')"><i class="fas fa-copy me-1"></i> Copy Link</button>
+                                                <p class="text-secondary small mb-1">Save the middleware code as <code>watchtower-sdk.js</code> in your project.</p>
+                                                <button type="button" class="btn btn-xs btn-outline-info text-info border-info mb-2" style="font-size: 0.75rem;" @click="copyToClipboard('https://raw.githubusercontent.com/briankihia/webanalyser/main/extra/watchtower-sdk.js')"><i class="fas fa-copy me-1"></i> Copy Link</button>
                                             </div>
 
                                             <div class="mb-3">
@@ -1451,11 +1451,11 @@
                                                 <div class="position-relative mb-1">
                                                     <pre class="bg-black p-3 rounded text-success m-0 font-monospace overflow-auto" style="font-size: 0.75rem; max-height: 180px; background: #111417; border: 1px solid #2b3035;">const express = require("express");
 const app = express();
-const syncengine = require("./syncengine-sdk");
+const watchtower = require("./watchtower-sdk");
 
 // Initialize SDK with secure token
-syncengine.init({
-    app: app, // auto-registers /api/syncengine-metrics
+watchtower.init({
+    app: app, // auto-registers /api/watchtower-metrics
     token: "my_secret_token"
 });</pre>
                                                     <button type="button" class="btn btn-outline-secondary btn-sm position-absolute top-0 end-0 m-2" style="font-size: 0.8rem; padding: 4px 10px;" @click="copyToClipboard(getExpressInitSnippet())"><i class="fas fa-copy me-1"></i> Copy</button>
@@ -1465,7 +1465,7 @@ syncengine.init({
                                             <div class="mb-2">
                                                 <label class="form-label small text-info fw-bold">3. Fill SaaS Form Fields</label>
                                                 <ul class="text-secondary small ps-3 mb-0">
-                                                    <li><strong>Agent / Exporter URL</strong>: <code>https://your-ticketing-app.com/api/syncengine-metrics</code></li>
+                                                    <li><strong>Agent / Exporter URL</strong>: <code>https://your-ticketing-app.com/api/watchtower-metrics</code></li>
                                                     <li><strong>Agent Secret Token</strong>: <code>my_secret_token</code></li>
                                                 </ul>
                                             </div>
@@ -4072,9 +4072,9 @@ message HealthCheckResponse {
         getExpressInitSnippet() {
             return `const express = require("express");
 const app = express();
-const syncengine = require("./syncengine-sdk");
+const watchtower = require("./watchtower-sdk");
 
-syncengine.init({
+watchtower.init({
     app: app,
     token: "my_secret_token"
 });`;

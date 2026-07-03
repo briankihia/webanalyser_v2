@@ -69,10 +69,10 @@ export default {
     },
     mounted() {
         if (typeof this.$parent.notification.brevoSubject === "undefined") {
-            this.$parent.notification.brevoSubject = "Notification from Your syncEngines";
+            this.$parent.notification.brevoSubject = "Notification from Your Watchtower";
         }
         if (typeof this.$parent.notification.brevoFromName === "undefined") {
-            this.$parent.notification.brevoFromName = "syncEngines";
+            this.$parent.notification.brevoFromName = "Watchtower";
         }
     },
 };

@@ -6,7 +6,7 @@
                 <svg class="pre-ecg" viewBox="0 0 600 120" preserveAspectRatio="xMidYMid meet">
                     <polyline points="0,60 190,60 208,60 222,22 238,98 252,60 270,60 600,60" />
                 </svg>
-                <div class="pre-word">syncEngines</div>
+                <div class="pre-word">Watchtower</div>
                 <div class="pre-count">{{ String(preCount).padStart(3, "0") }}</div>
             </div>
         </transition>
@@ -23,7 +23,7 @@
 
         <nav>
             <div class="wrap">
-                <div class="brand"><span class="dot"></span>syncEngines</div>
+                <div class="brand"><span class="dot"></span>Watchtower</div>
                 <div class="navlinks">
                     <a href="#engine">Engine</a>
                     <a href="#automation">Browser Automation</a>
@@ -84,7 +84,7 @@
                     customer just failed to <em>log in</em>, that checkout <em>silently broke</em>,
                     or that latency is <em>creeping</em> toward an outage you'll hear about on Twitter.
                 </p>
-                <p class="manifesto-tag">syncEngines watches what your users actually do — not just whether the server answers.</p>
+                <p class="manifesto-tag">Watchtower watches what your users actually do — not just whether the server answers.</p>
             </div>
         </section>
 
@@ -270,7 +270,7 @@
                         <router-link to="/dashboard" class="btn btn-primary">Enter the console</router-link>
                         <a href="#" class="btn btn-ghost">Explore the repo →</a>
                     </div>
-                    <div class="cta-code">docker run -d -p 3001:3001 <code>syncengines/syncengines:latest</code></div>
+                    <div class="cta-code">docker run -d -p 3001:3001 <code>watchtower/watchtower:latest</code></div>
                 </div>
             </div>
         </section>
@@ -279,7 +279,7 @@
             <div class="wrap">
                 <div class="footer-statement">Keep everything <em>breathing.</em></div>
                 <div class="footer-grid">
-                    <div class="fbrand"><span class="dot"></span> syncEngines</div>
+                    <div class="fbrand"><span class="dot"></span> Watchtower</div>
                     <div class="flinks">
                         <a href="#">Documentation</a>
                         <a href="#">GitHub</a>
@@ -287,7 +287,7 @@
                         <a href="#">Changelog</a>
                     </div>
                 </div>
-                <div class="fcopy">© 2024 syncEngines · Nairobi, Kenya · Self-hosted &amp; open-source. No telemetry, ever.</div>
+                <div class="fcopy">© 2024 Watchtower · Nairobi, Kenya · Self-hosted &amp; open-source. No telemetry, ever.</div>
             </div>
         </footer>
     </div>

@@ -16,7 +16,7 @@
             v-model="$parent.notification.notiferyTitle"
             type="text"
             class="form-control"
-            placeholder="syncEngines Alert"
+            placeholder="Watchtower Alert"
         />
     </div>
 

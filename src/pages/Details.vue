@@ -363,7 +363,7 @@
                                 </div>
                                 <div class="metric-footer mt-2 text-secondary small">
                                     <template v-if="parsedPredictiveData.isPredictiveAlert && parsedPredictiveData.alertMessage.includes('Memory')">
-                                        <span class="text-danger font-weight-bold">⚠️ Memory Leak Warning</span>
+                                        <span class="text-danger font-weight-bold"><font-awesome-icon icon="exclamation-triangle" class="me-1" />Memory Leak Warning</span>
                                     </template>
                                     <template v-else>
                                         <span>Trend: Stable</span>
@@ -386,7 +386,7 @@
                                 </div>
                                 <div class="metric-footer mt-2 text-secondary small">
                                     <template v-if="parsedPredictiveData.isPredictiveAlert && parsedPredictiveData.alertMessage.includes('Disk')">
-                                        <span class="text-danger font-weight-bold">⚠️ Disk Exhaustion Warning</span>
+                                        <span class="text-danger font-weight-bold"><font-awesome-icon icon="exclamation-triangle" class="me-1" />Disk Exhaustion Warning</span>
                                     </template>
                                     <template v-else>
                                         <span>Growth Rate: Stable</span>
@@ -419,7 +419,7 @@
                         <div class="ai-card-header p-3 d-flex align-items-center justify-content-between" style="background: linear-gradient(135deg, rgba(220, 53, 69, 0.25), rgba(253, 126, 20, 0.15)); border-bottom: 1px solid rgba(220, 53, 69, 0.3);">
                             <div class="d-flex align-items-center gap-2">
                                 <font-awesome-icon icon="robot" class="text-warning animate-pulse" />
-                                <h4 class="m-0 text-white font-weight-bold" style="font-size: 1.1rem;">⚠️ Predictive System Anomaly Detected</h4>
+                                <h4 class="m-0 text-white font-weight-bold" style="font-size: 1.1rem;"><font-awesome-icon icon="exclamation-triangle" class="me-1" />Predictive System Anomaly Detected</h4>
                             </div>
                             <span class="badge bg-danger border border-danger-light text-white px-3 py-2">DOWNTIME THREAT</span>
                         </div>

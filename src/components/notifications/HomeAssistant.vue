@@ -63,10 +63,10 @@
 domain: notify
 service: mobile_app_my_phone # change to your device name
 service_data:
-  title: syncEngines
+  title: Watchtower
   data:
     status: 0 # 0=down 1=up
-    # name: Optional syncEngines Monitor Name to filter by</pre
+    # name: Optional Watchtower Monitor Name to filter by</pre
             >
             <p>
                 {{ $t("Then choose an action, for example switch the scene to where an RGB light is red.") }}

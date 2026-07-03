@@ -1,7 +1,7 @@
 <template>
     <div class="auth-shell">
         <div class="auth-card">
-            <div class="auth-brand"><span class="auth-dot"></span> syncEngines</div>
+            <div class="auth-brand"><span class="auth-dot"></span> Watchtower</div>
             <svg class="auth-ecg" viewBox="0 0 300 40" preserveAspectRatio="none" aria-hidden="true">
                 <polyline points="0,20 96,20 106,20 114,5 124,35 132,20 176,20 184,10 192,30 200,20 300,20" />
             </svg>
@@ -65,7 +65,7 @@
             </form>
 
             <div class="auth-alt">
-                {{ $t("New to syncEngines?") }}
+                {{ $t("New to Watchtower?") }}
                 <router-link to="/signup">{{ $t("Create an account") }} →</router-link>
             </div>
         </div>

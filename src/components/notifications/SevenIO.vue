@@ -20,7 +20,7 @@
             type="text"
             class="form-control"
             autocomplete="false"
-            placeholder="syncEngines"
+            placeholder="Watchtower"
         />
     </div>
 

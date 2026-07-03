@@ -35,6 +35,7 @@
                 :disabled="loading"
                 @click="ask(q.question)"
             >
+                <font-awesome-icon :icon="q.icon" class="me-2" />
                 {{ q.label }}
             </button>
         </div>
@@ -72,9 +73,9 @@ export default {
             input: "",
             loading: false,
             suggestions: [
-                { label: "🔍 Explain cause & suggested resolution", question: "What specifically caused this failure and how do I fix it?" },
-                { label: "📅 Analyze recurring patterns & past fixes", question: "Has this happened before? What fixed it last time?" },
-                { label: "🌐 Calculate blast radius & dependencies", question: "What is the blast radius and downstream dependencies of this service?" },
+                { icon: "search", label: "Explain cause & suggested resolution", question: "What specifically caused this failure and how do I fix it?" },
+                { icon: "clock", label: "Analyze recurring patterns & past fixes", question: "Has this happened before? What fixed it last time?" },
+                { icon: "sitemap", label: "Calculate blast radius & dependencies", question: "What is the blast radius and downstream dependencies of this service?" },
             ],
         };
     },
