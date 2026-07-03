@@ -76,37 +76,61 @@
             </svg>
         </div>
 
+        <section class="manifesto">
+            <div class="wrap" v-motion="reveal(0)">
+                <div class="sec-tag">CH.01 — THE PROBLEM</div>
+                <p class="manifesto-line">
+                    Most monitors tell you a URL <em>returned 200</em>. They can't tell you a
+                    customer just failed to <em>log in</em>, that checkout <em>silently broke</em>,
+                    or that latency is <em>creeping</em> toward an outage you'll hear about on Twitter.
+                </p>
+                <p class="manifesto-tag">syncEngines watches what your users actually do — not just whether the server answers.</p>
+            </div>
+        </section>
+
         <section class="feature-grid" id="engine">
             <div class="wrap">
                 <div class="sec-head" v-motion="reveal(0)">
-                    <div class="sec-tag">CH.01 — THE ENGINE</div>
-                    <h2>One agent, every protocol you actually run.</h2>
-                    <p>From a homepage ping to a gRPC handshake — syncEngines speaks the protocols your stack is built on.</p>
+                    <div class="sec-tag">CH.02 — THE ENGINE</div>
+                    <h2>One agent. Every protocol you actually run.</h2>
+                    <p>From a homepage ping to a gRPC handshake — a single binary speaks your whole stack.</p>
                 </div>
-                <div class="grid4">
-                    <div class="card" v-motion="reveal(60)">
-                        <div class="icon">◎</div>
-                        <h3>Web &amp; APIs</h3>
-                        <p>HTTP(S), keyword matching, JSONPath extraction, and live WebSocket connections.</p>
-                        <div class="tags"><span>HTTP/S</span><span>JSON Query</span><span>WebSocket</span></div>
+                <div class="engine-list">
+                    <div class="engine-row" v-motion="reveal(40)">
+                        <div class="engine-num">01</div>
+                        <div class="engine-main">
+                            <h3>Web &amp; APIs</h3>
+                            <p>HTTP(S) with keyword matching, JSONPath extraction, and live WebSocket connections.</p>
+                        </div>
+                        <div class="engine-tags"><span>HTTP/S</span><span>JSON Query</span><span>WebSocket</span></div>
+                        <div class="engine-arrow">↗</div>
                     </div>
-                    <div class="card" v-motion="reveal(140)">
-                        <div class="icon">⌬</div>
-                        <h3>Databases &amp; gRPC</h3>
-                        <p>Query Postgres, MySQL/MariaDB, MSSQL and MongoDB directly, or call gRPC with TLS and Protobuf.</p>
-                        <div class="tags"><span>PostgreSQL</span><span>MySQL</span><span>MSSQL</span><span>MongoDB</span><span>gRPC</span></div>
+                    <div class="engine-row" v-motion="reveal(90)">
+                        <div class="engine-num">02</div>
+                        <div class="engine-main">
+                            <h3>Databases &amp; gRPC</h3>
+                            <p>Query Postgres, MySQL/MariaDB, MSSQL and MongoDB directly, or call gRPC with TLS and Protobuf.</p>
+                        </div>
+                        <div class="engine-tags"><span>PostgreSQL</span><span>MySQL</span><span>MSSQL</span><span>MongoDB</span><span>gRPC</span></div>
+                        <div class="engine-arrow">↗</div>
                     </div>
-                    <div class="card" v-motion="reveal(220)">
-                        <div class="icon">▤</div>
-                        <h3>Network &amp; infra</h3>
-                        <p>ICMP ping, raw TCP ports, DNS record checks, MQTT brokers, SNMP OIDs, and RabbitMQ nodes.</p>
-                        <div class="tags"><span>ICMP</span><span>TCP</span><span>DNS</span><span>MQTT</span><span>SNMP</span></div>
+                    <div class="engine-row" v-motion="reveal(140)">
+                        <div class="engine-num">03</div>
+                        <div class="engine-main">
+                            <h3>Network &amp; infra</h3>
+                            <p>ICMP ping, raw TCP ports, DNS records, MQTT brokers, SNMP OIDs, and RabbitMQ nodes.</p>
+                        </div>
+                        <div class="engine-tags"><span>ICMP</span><span>TCP</span><span>DNS</span><span>MQTT</span><span>SNMP</span></div>
+                        <div class="engine-arrow">↗</div>
                     </div>
-                    <div class="card" v-motion="reveal(300)">
-                        <div class="icon">⬡</div>
-                        <h3>Docker &amp; push</h3>
-                        <p>Watch container state over a local or remote socket, or receive push pings from cron jobs and backups.</p>
-                        <div class="tags"><span>Docker socket</span><span>Cron push</span><span>Backup ping</span></div>
+                    <div class="engine-row" v-motion="reveal(190)">
+                        <div class="engine-num">04</div>
+                        <div class="engine-main">
+                            <h3>Docker &amp; push</h3>
+                            <p>Watch container state over a local or remote socket, or receive push pings from cron jobs and backups.</p>
+                        </div>
+                        <div class="engine-tags"><span>Docker socket</span><span>Cron push</span><span>Backup ping</span></div>
+                        <div class="engine-arrow">↗</div>
                     </div>
                 </div>
             </div>
@@ -115,9 +139,9 @@
         <section class="auto-section" id="automation">
             <div class="wrap">
                 <div class="sec-head" style="margin-bottom:48px;" v-motion="reveal(0)">
-                    <div class="sec-tag" style="color:var(--violet);">CH.02 — REAL BROWSER</div>
-                    <h2>Don't just ping the homepage. Log in and prove it works.</h2>
-                    <p>syncEngines drives a real headless Chromium browser through Playwright — clicking, typing, and waiting on real elements.</p>
+                    <div class="sec-tag">CH.03 — REAL BROWSER</div>
+                    <h2>Anyone can ping a homepage. We log in and prove it works.</h2>
+                    <p>A real headless Chromium, driven by Playwright — clicking, typing and waiting on real elements, exactly like a customer would.</p>
                 </div>
                 <div class="auto-grid">
                     <div class="steps" v-motion="reveal(80)">
@@ -167,9 +191,9 @@
         <section class="integrations" id="integrations">
             <div class="wrap">
                 <div class="sec-head" style="margin-bottom:36px;" v-motion="reveal(0)">
-                    <div class="sec-tag">CH.03 — THE SIGNAL</div>
-                    <h2>90+ notification providers, one alert rule.</h2>
-                    <p>Wire a check to the channels your team already watches.</p>
+                    <div class="sec-tag">CH.04 — THE SIGNAL</div>
+                    <h2>When something breaks, everyone already knows.</h2>
+                    <p>Ninety-plus providers. One alert rule. Routed to the channels your team already lives in.</p>
                 </div>
             </div>
             <div class="marquee">
@@ -198,9 +222,9 @@
             <div class="wrap">
                 <div class="status-grid">
                     <div class="status-copy" v-motion="reveal(0)">
-                        <div class="sec-tag" style="color:var(--emerald);">CH.04 — IN PUBLIC</div>
+                        <div class="sec-tag">CH.05 — IN PUBLIC</div>
                         <h2>A status page your customers actually trust.</h2>
-                        <p>Map a status page to your own domain, drop in custom CSS, and post incident updates without leaving the dashboard.</p>
+                        <p>Your domain, your CSS, your incident timeline — published without ever leaving the console.</p>
                         <ul class="status-features">
                             <li><span class="check">✓</span> Custom domains &amp; branded footer</li>
                             <li><span class="check">✓</span> Injected custom CSS for full control</li>
@@ -239,11 +263,12 @@
         <section class="cta" id="cta">
             <div class="wrap">
                 <div class="cta-box" v-motion="reveal(0)">
-                    <h2>Run your own monitoring stack tonight.</h2>
-                    <p>One container, one SQLite file, zero vendor lock-in.</p>
+                    <div class="sec-tag cta-tag">CH.06 — DEPLOY</div>
+                    <h2>Deploy it <em>tonight.</em></h2>
+                    <p>One container. One SQLite file. Zero vendor lock-in.</p>
                     <div class="cta-buttons">
-                        <router-link to="/dashboard" class="btn btn-primary">Go to Dashboard</router-link>
-                        <a href="#" class="btn btn-ghost">Explore GitHub repo</a>
+                        <router-link to="/dashboard" class="btn btn-primary">Enter the console</router-link>
+                        <a href="#" class="btn btn-ghost">Explore the repo →</a>
                     </div>
                     <div class="cta-code">docker run -d -p 3001:3001 <code>syncengines/syncengines:latest</code></div>
                 </div>
@@ -252,14 +277,17 @@
 
         <footer>
             <div class="wrap">
-                <div class="fbrand">syncEngines</div>
-                <div class="flinks">
-                    <a href="#">Documentation</a>
-                    <a href="#">GitHub</a>
-                    <a href="#">Discord</a>
-                    <a href="#">Changelog</a>
+                <div class="footer-statement">Keep everything <em>breathing.</em></div>
+                <div class="footer-grid">
+                    <div class="fbrand"><span class="dot"></span> syncEngines</div>
+                    <div class="flinks">
+                        <a href="#">Documentation</a>
+                        <a href="#">GitHub</a>
+                        <a href="#">Discord</a>
+                        <a href="#">Changelog</a>
+                    </div>
                 </div>
-                <div class="fcopy">Self-hosted &amp; open-source. No telemetry, ever.</div>
+                <div class="fcopy">© 2024 syncEngines · Nairobi, Kenya · Self-hosted &amp; open-source. No telemetry, ever.</div>
             </div>
         </footer>
     </div>
@@ -991,25 +1019,149 @@ h1 .accent {
 
 .sec-tag {
     font-family: var(--mono);
-    font-size: 12.5px;
-    color: var(--cyan);
-    letter-spacing: 0.06em;
+    font-size: 12px;
+    color: var(--emerald);
+    letter-spacing: 0.12em;
     text-transform: uppercase;
-    margin-bottom: 14px;
+    margin-bottom: 18px;
 }
 
 .sec-head h2 {
     font-family: var(--display);
     font-weight: 700;
-    font-size: clamp(26px, 3.4vw, 36px);
-    letter-spacing: -0.02em;
-    margin-bottom: 14px;
+    font-size: clamp(30px, 4.2vw, 54px);
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+    margin-bottom: 16px;
     color: var(--text);
+    max-width: 900px;
 }
 
 .sec-head p {
     color: var(--text-dim);
-    font-size: 15.5px;
+    font-size: 16px;
+    max-width: 560px;
+}
+
+/* ── Manifesto / problem statement ── */
+section.manifesto {
+    padding: 130px 0 120px;
+}
+
+.manifesto-line {
+    font-family: var(--display);
+    font-weight: 400;
+    font-size: clamp(28px, 3.8vw, 52px);
+    line-height: 1.18;
+    letter-spacing: -0.02em;
+    color: var(--text-faint);
+    max-width: 1040px;
+    margin: 0;
+}
+
+.manifesto-line em {
+    font-style: normal;
+    color: var(--text);
+}
+
+.manifesto-tag {
+    margin-top: 34px;
+    font-family: var(--mono);
+    font-size: 13px;
+    letter-spacing: 0.02em;
+    color: var(--emerald);
+    max-width: 560px;
+}
+
+/* ── Numbered engine list ── */
+.engine-list {
+    margin-top: 26px;
+}
+
+.engine-row {
+    display: grid;
+    grid-template-columns: 58px 1fr auto 34px;
+    gap: 30px;
+    align-items: center;
+    padding: 30px 14px;
+    border-top: 1px solid var(--panel-border);
+    transition: background 0.3s ease, padding 0.3s ease;
+}
+
+.engine-row:last-child {
+    border-bottom: 1px solid var(--panel-border);
+}
+
+.engine-num {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--text-faint);
+}
+
+.engine-main h3 {
+    font-family: var(--display);
+    font-weight: 600;
+    font-size: clamp(22px, 2.4vw, 34px);
+    letter-spacing: -0.02em;
+    margin: 0 0 6px;
+    color: var(--text);
+    transition: color 0.25s ease;
+}
+
+.engine-main p {
+    color: var(--text-dim);
+    font-size: 15px;
+    margin: 0;
+    max-width: 520px;
+}
+
+.engine-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: flex-end;
+    max-width: 320px;
+}
+
+.engine-tags span {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.02em;
+    color: var(--text-dim);
+    border: 1px solid var(--panel-border);
+    border-radius: 6px;
+    padding: 4px 9px;
+}
+
+.engine-arrow {
+    font-size: 20px;
+    color: var(--text-faint);
+    text-align: right;
+    transition: color 0.3s ease, transform 0.3s ease;
+}
+
+.engine-row:hover {
+    background: rgba(182, 255, 58, 0.03);
+}
+
+.engine-row:hover .engine-main h3 {
+    color: var(--emerald);
+}
+
+.engine-row:hover .engine-arrow {
+    color: var(--emerald);
+    transform: translate(4px, -4px);
+}
+
+@media (max-width: 780px) {
+    .engine-row {
+        grid-template-columns: 40px 1fr;
+        gap: 18px;
+    }
+    .engine-tags,
+    .engine-arrow {
+        display: none;
+    }
 }
 
 section.feature-grid {
@@ -1488,13 +1640,24 @@ section.feature-grid {
     overflow: hidden;
 }
 
+.cta-tag {
+    display: inline-block;
+    margin-bottom: 18px;
+}
+
 .cta-box h2 {
     font-family: var(--display);
-    font-size: clamp(26px, 4vw, 38px);
+    font-size: clamp(36px, 6vw, 74px);
     font-weight: 700;
-    letter-spacing: -0.02em;
-    margin-bottom: 14px;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    margin-bottom: 16px;
     color: var(--text);
+}
+
+.cta-box h2 em {
+    font-style: italic;
+    color: var(--emerald);
 }
 
 .cta-box p {
@@ -1526,23 +1689,55 @@ section.feature-grid {
 
 /* ---------- Footer ---------- */
 footer {
-    padding: 40px 0 50px;
+    padding: 100px 0 50px;
     border-top: 1px solid var(--panel-border);
 }
 
 footer .wrap {
+    display: block;
+}
+
+.footer-statement {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: clamp(44px, 9vw, 120px);
+    line-height: 0.96;
+    letter-spacing: -0.035em;
+    color: var(--text);
+    margin-bottom: 56px;
+}
+
+.footer-statement em {
+    font-style: italic;
+    color: var(--emerald);
+}
+
+.footer-grid {
     display: flex;
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
     gap: 16px;
+    padding-bottom: 26px;
+    border-bottom: 1px solid var(--panel-border);
+    margin-bottom: 20px;
 }
 
 footer .fbrand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
     font-family: var(--display);
     font-weight: 700;
-    font-size: 15px;
+    font-size: 16px;
     color: var(--text);
+}
+
+footer .fbrand .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--emerald);
 }
 
 footer .flinks {
