@@ -1,177 +1,122 @@
 <template>
-    <div v-if="show" class="form-container">
-        <form @submit.prevent="submit">
-            <div>
-                <object width="64" height="64" data="/icon.svg" />
-                <div style="font-size: 28px; font-weight: bold; margin-top: 5px">Watchtower</div>
+    <div v-if="show" class="setup-shell">
+        <div class="setup-card">
+            <div class="setup-brand">
+                <svg class="brand-mark" width="30" height="16" viewBox="0 0 40 20" aria-hidden="true">
+                    <path d="M2 10 H12 L15 4 L19 17 L22 7 L24 10 H31" fill="none" stroke="#b6ff3a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="33.5" cy="10" r="1.9" fill="#b6ff3a"/>
+                </svg>
+                Watchtower
             </div>
 
-            <div v-if="info.runningSetup" class="mt-5">
-                <div class="alert alert-success mx-3 px-4" role="alert">
-                    <div class="d-flex align-items-center">
-                        <strong>{{ $t("settingUpDatabaseMSG") }}</strong>
-                        <div class="ms-3 pt-1">
-                            <div class="spinner-border" role="status" aria-hidden="true"></div>
-                        </div>
+            <!-- Running setup state -->
+            <template v-if="info.runningSetup">
+                <div class="setup-eyebrow">◇ Setup · working</div>
+                <h1 class="setup-title">Setting things up</h1>
+                <div class="setup-running">
+                    <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                    <span>{{ $t("settingUpDatabaseMSG") }}</span>
+                </div>
+            </template>
+
+            <template v-else>
+                <div class="setup-eyebrow">◇ Setup · step 1 of 2</div>
+                <h1 class="setup-title">Choose your database</h1>
+                <p class="setup-sub">{{ $t("setupDatabaseChooseDatabase") }}</p>
+
+                <form @submit.prevent="submit">
+                    <div class="setup-field">
+                        <label for="language">{{ $t("Language") }}</label>
+                        <select id="language" v-model="$root.language" class="form-select">
+                            <option v-for="(lang, i) in $i18n.availableLocales" :key="`Lang${i}`" :value="lang">
+                                {{ $i18n.messages[lang].languageName }}
+                            </option>
+                        </select>
                     </div>
-                </div>
-            </div>
 
-            <template v-if="!info.runningSetup">
-                <div class="form-floating short mt-3">
-                    <select id="language" v-model="$root.language" class="form-select">
-                        <option v-for="(lang, i) in $i18n.availableLocales" :key="`Lang${i}`" :value="lang">
-                            {{ $i18n.messages[lang].languageName }}
-                        </option>
-                    </select>
-                    <label for="language" class="form-label">{{ $t("Language") }}</label>
-                </div>
+                    <div class="db-options">
+                        <input id="btnradio1" v-model="dbConfig.type" type="radio" class="btn-check" autocomplete="off" value="sqlite" />
+                        <label class="db-option" for="btnradio1">
+                            <span class="db-check"></span>
+                            <span class="db-body">
+                                <span class="db-name">SQLite <span class="db-tag">recommended</span></span>
+                                <span class="db-desc">{{ $t("setupDatabaseSQLite") }}</span>
+                            </span>
+                        </label>
 
-                <p class="mt-5 short">
-                    {{ $t("setupDatabaseChooseDatabase") }}
-                </p>
+                        <template v-if="info.isEnabledEmbeddedMariaDB">
+                            <input id="btnradio3" v-model="dbConfig.type" type="radio" class="btn-check" autocomplete="off" value="embedded-mariadb" />
+                            <label class="db-option" for="btnradio3">
+                                <span class="db-check"></span>
+                                <span class="db-body">
+                                    <span class="db-name">Embedded MariaDB</span>
+                                    <span class="db-desc">{{ $t("setupDatabaseEmbeddedMariaDB") }}</span>
+                                </span>
+                            </label>
+                        </template>
 
-                <div class="btn-group" role="group" :aria-label="$t('Basic radio toggle button group')">
-                    <template v-if="info.isEnabledEmbeddedMariaDB">
-                        <input
-                            id="btnradio3"
-                            v-model="dbConfig.type"
-                            type="radio"
-                            class="btn-check"
-                            autocomplete="off"
-                            value="embedded-mariadb"
-                        />
+                        <input id="btnradio2" v-model="dbConfig.type" type="radio" class="btn-check" autocomplete="off" value="mariadb" />
+                        <label class="db-option" for="btnradio2">
+                            <span class="db-check"></span>
+                            <span class="db-body">
+                                <span class="db-name">MariaDB / MySQL</span>
+                                <span class="db-desc">{{ $t("setupDatabaseMariaDB") }}</span>
+                            </span>
+                        </label>
+                    </div>
 
-                        <label class="btn btn-outline-primary" for="btnradio3">Embedded MariaDB</label>
+                    <template v-if="dbConfig.type === 'mariadb'">
+                        <div class="db-fields">
+                            <template v-if="!isProvidedMariaDBSocket">
+                                <div class="setup-field">
+                                    <label for="mdb-host">{{ $t("Hostname") }}</label>
+                                    <input id="mdb-host" v-model="dbConfig.hostname" type="text" class="form-control" required />
+                                </div>
+                                <div class="setup-field">
+                                    <label for="mdb-port">{{ $t("Port") }}</label>
+                                    <input id="mdb-port" v-model="dbConfig.port" type="text" class="form-control" required />
+                                </div>
+                            </template>
+
+                            <div v-if="isProvidedMariaDBSocket" class="setup-help text-start">
+                                <i18n-t keypath="mariadbSocketPathDetectedHelptext" tag="div">
+                                    <code>UPTIME_KUMA_DB_SOCKET</code>
+                                </i18n-t>
+                            </div>
+
+                            <div class="setup-field">
+                                <label for="mdb-user">{{ $t("Username") }}</label>
+                                <input id="mdb-user" v-model="dbConfig.username" type="text" class="form-control" required />
+                            </div>
+                            <div class="setup-field">
+                                <label for="mdb-pass">{{ $t("Password") }}</label>
+                                <input id="mdb-pass" v-model="dbConfig.password" type="password" class="form-control" required />
+                            </div>
+                            <div class="setup-field">
+                                <label for="mdb-name">{{ $t("dbName") }}</label>
+                                <input id="mdb-name" v-model="dbConfig.dbName" type="text" class="form-control" required />
+                            </div>
+
+                            <label class="db-switch">
+                                <input id="sslCheck" v-model="dbConfig.ssl" type="checkbox" role="switch" class="form-check-input" />
+                                <span>{{ $t("enableSSL") }} <span class="db-optional">({{ $t("Optional") }})</span></span>
+                            </label>
+                            <div class="setup-help text-start">{{ $t("mariadbUseSSLHelptext") }}</div>
+
+                            <div v-if="dbConfig.ssl" class="setup-field">
+                                <label for="caInput">{{ $t("mariadbCaCertificateLabel") }}</label>
+                                <textarea id="caInput" v-model="dbConfig.ca" class="form-control" placeholder="-----BEGIN CERTIFICATE-----" style="height: 120px"></textarea>
+                                <div class="setup-help text-start">{{ $t("mariadbCaCertificateHelptext") }}</div>
+                            </div>
+                        </div>
                     </template>
 
-                    <input
-                        id="btnradio2"
-                        v-model="dbConfig.type"
-                        type="radio"
-                        class="btn-check"
-                        autocomplete="off"
-                        value="mariadb"
-                    />
-                    <label class="btn btn-outline-primary" for="btnradio2">MariaDB/MySQL</label>
-
-                    <input
-                        id="btnradio1"
-                        v-model="dbConfig.type"
-                        type="radio"
-                        class="btn-check"
-                        autocomplete="off"
-                        value="sqlite"
-                    />
-                    <label class="btn btn-outline-primary" for="btnradio1">SQLite</label>
-                </div>
-
-                <div v-if="dbConfig.type === 'embedded-mariadb'" class="mt-3 short">
-                    {{ $t("setupDatabaseEmbeddedMariaDB") }}
-                </div>
-
-                <div v-if="dbConfig.type === 'mariadb'" class="mt-3 short">
-                    {{ $t("setupDatabaseMariaDB") }}
-                </div>
-
-                <div v-if="dbConfig.type === 'sqlite'" class="mt-3 short">
-                    {{ $t("setupDatabaseSQLite") }}
-                </div>
-
-                <template v-if="dbConfig.type === 'mariadb'">
-                    <div v-if="!isProvidedMariaDBSocket" class="form-floating mt-3 short">
-                        <input
-                            id="floatingInput"
-                            v-model="dbConfig.hostname"
-                            type="text"
-                            class="form-control"
-                            required
-                        />
-                        <label for="floatingInput">{{ $t("Hostname") }}</label>
-                    </div>
-
-                    <div v-if="!isProvidedMariaDBSocket" class="form-floating mt-3 short">
-                        <input id="floatingInput" v-model="dbConfig.port" type="text" class="form-control" required />
-                        <label for="floatingInput">{{ $t("Port") }}</label>
-                    </div>
-
-                    <div v-if="isProvidedMariaDBSocket" class="mt-1 short text-start">
-                        <i18n-t keypath="mariadbSocketPathDetectedHelptext" tag="div" class="form-text">
-                            <code>UPTIME_KUMA_DB_SOCKET</code>
-                        </i18n-t>
-                    </div>
-
-                    <hr v-if="isProvidedMariaDBSocket" class="mt-3 mb-2 short" />
-
-                    <div class="form-floating mt-3 short">
-                        <input
-                            id="floatingInput"
-                            v-model="dbConfig.username"
-                            type="text"
-                            class="form-control"
-                            required
-                        />
-                        <label for="floatingInput">{{ $t("Username") }}</label>
-                    </div>
-
-                    <div class="form-floating mt-3 short">
-                        <input
-                            id="floatingInput"
-                            v-model="dbConfig.password"
-                            type="password"
-                            class="form-control"
-                            required
-                        />
-                        <label for="floatingInput">{{ $t("Password") }}</label>
-                    </div>
-
-                    <div class="form-floating mt-3 short">
-                        <input id="floatingInput" v-model="dbConfig.dbName" type="text" class="form-control" required />
-                        <label for="floatingInput">{{ $t("dbName") }}</label>
-                    </div>
-
-                    <div class="mt-3 short text-start">
-                        <div class="form-check form-switch ps-0" style="height: auto; display: block; padding: 0">
-                            <div class="d-flex align-items-center">
-                                <input
-                                    id="sslCheck"
-                                    v-model="dbConfig.ssl"
-                                    type="checkbox"
-                                    role="switch"
-                                    class="form-check-input ms-0 me-2"
-                                    style="float: none"
-                                />
-                                <label class="form-check-label fw-bold" for="sslCheck">
-                                    {{ $t("enableSSL") }}
-                                    <span class="fw-normal text-muted" style="font-size: 0.9em">
-                                        ({{ $t("Optional") }})
-                                    </span>
-                                </label>
-                            </div>
-                            <div class="form-text mt-1">
-                                {{ $t("mariadbUseSSLHelptext") }}
-                            </div>
-                        </div>
-                    </div>
-
-                    <div v-if="dbConfig.ssl" class="form-floating mt-3 short">
-                        <textarea
-                            id="caInput"
-                            v-model="dbConfig.ca"
-                            class="form-control"
-                            placeholder="-----BEGIN CERTIFICATE-----"
-                            style="height: 120px"
-                        ></textarea>
-                        <label for="caInput">{{ $t("mariadbCaCertificateLabel") }}</label>
-                        <div class="form-text">{{ $t("mariadbCaCertificateHelptext") }}</div>
-                    </div>
-                </template>
-
-                <button class="btn btn-primary mt-4 short" type="submit" :disabled="disabledButton">
-                    {{ $t("Next") }}
-                </button>
+                    <button class="btn btn-primary w-100 setup-submit" type="submit" :disabled="disabledButton">
+                        {{ $t("Next") }} →
+                    </button>
+                </form>
             </template>
-        </form>
+        </div>
     </div>
 </template>
 
@@ -265,61 +210,218 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-.form-container {
+@import "../assets/vars.scss";
+
+.setup-shell {
+    min-height: 100vh;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding-top: 40px;
-    padding-bottom: 40px;
+    padding: 48px 16px;
+    background: var(--se-bg);
 }
 
-.btn-group {
-    label {
-        width: 200px;
-        line-height: 55px;
-        font-size: 16px;
-        font-weight: bold;
+.setup-card {
+    width: 100%;
+    max-width: 480px;
+    background: var(--se-surface);
+    border: 1px solid var(--se-border);
+    border-radius: var(--se-radius);
+    padding: 40px 38px;
+    box-shadow: var(--se-shadow-lg);
+    text-align: left;
+}
+
+.setup-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    font-family: "Fraunces Variable", georgia, serif;
+    font-weight: 600;
+    font-size: 20px;
+    color: var(--se-ink);
+    margin-bottom: 24px;
+
+    .brand-mark {
+        filter: drop-shadow(0 0 5px rgba($primary, 0.35));
     }
 }
 
-.form-floating {
-    > .form-select {
-        padding-left: 1.3rem;
-        padding-top: 1.525rem;
-        line-height: 1.35;
+.setup-eyebrow {
+    font-family: "JetBrains Mono Variable", ui-monospace, monospace;
+    font-size: 0.66rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--se-muted);
+    margin-bottom: 12px;
+}
 
-        ~ label {
-            padding-left: 1.3rem;
+.setup-title {
+    font-size: clamp(1.9rem, 1.4rem + 1.4vw, 2.5rem);
+    margin: 0 0 6px;
+}
+
+.setup-sub {
+    color: var(--se-muted);
+    font-size: 0.92rem;
+    line-height: 1.55;
+    margin: 0 0 26px;
+}
+
+.setup-field {
+    margin-bottom: 16px;
+
+    label {
+        display: block;
+        font-family: "JetBrains Mono Variable", ui-monospace, monospace;
+        font-size: 0.66rem;
+        letter-spacing: 0.13em;
+        text-transform: uppercase;
+        color: var(--se-muted);
+        margin-bottom: 7px;
+    }
+
+    .form-control,
+    .form-select {
+        border-radius: 12px;
+        padding: 12px 14px;
+        background: var(--se-surface-2);
+        border: 1px solid var(--se-border);
+        color: var(--se-ink);
+
+        &:focus {
+            border-color: var(--se-brand);
+            box-shadow: var(--se-ring);
         }
     }
-
-    > label {
-        padding-left: 1.3rem;
-    }
-
-    > .form-control {
-        padding-left: 1.3rem;
-    }
 }
 
-.form-check {
-    height: calc(3.5rem + 2px);
-    padding: 0;
+/* Database option cards */
+.db-options {
     display: flex;
-    align-items: center;
-    justify-content: space-around;
-}
-
-.short {
-    width: 300px;
-}
-
-form {
-    max-width: 800px;
-    text-align: center;
-    display: flex;
-    justify-content: center;
     flex-direction: column;
+    gap: 12px;
+    margin: 22px 0 4px;
+}
+
+.db-option {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 16px 18px;
+    border: 1px solid var(--se-border);
+    border-radius: 14px;
+    background: var(--se-surface-2);
+    cursor: pointer;
+    transition: border-color 0.2s ease, background 0.2s ease, transform 0.15s ease;
+
+    &:hover {
+        border-color: rgba($primary, 0.5);
+        transform: translateY(-1px);
+    }
+
+    .db-check {
+        margin-top: 3px;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        border: 2px solid var(--se-muted);
+        flex-shrink: 0;
+        transition: all 0.2s ease;
+        position: relative;
+    }
+
+    .db-name {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-family: "Fraunces Variable", georgia, serif;
+        font-size: 1.15rem;
+        font-weight: 600;
+        color: var(--se-ink);
+    }
+
+    .db-tag {
+        font-family: "JetBrains Mono Variable", ui-monospace, monospace;
+        font-size: 0.58rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--se-brand);
+        border: 1px solid rgba($primary, 0.4);
+        border-radius: 5px;
+        padding: 2px 6px;
+    }
+
+    .db-desc {
+        display: block;
+        margin-top: 4px;
+        font-size: 0.82rem;
+        line-height: 1.5;
+        color: var(--se-muted);
+    }
+}
+
+// Selected state (the hidden radio is the previous sibling of the label)
+.btn-check:checked + .db-option {
+    border-color: var(--se-brand);
+    background: rgba($primary, 0.06);
+
+    .db-check {
+        border-color: var(--se-brand);
+        background: var(--se-brand);
+        box-shadow: inset 0 0 0 3px var(--se-surface-2);
+    }
+}
+
+.db-fields {
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid var(--se-border);
+}
+
+.db-switch {
+    display: flex;
     align-items: center;
+    gap: 10px;
+    font-size: 0.9rem;
+    color: var(--se-ink);
+    margin: 6px 0 4px;
+    cursor: pointer;
+
+    .db-optional {
+        color: var(--se-muted);
+        font-size: 0.85em;
+    }
+}
+
+.setup-help {
+    font-size: 0.78rem;
+    color: var(--se-muted);
+    line-height: 1.5;
+    margin-bottom: 8px;
+
+    code {
+        color: var(--se-brand);
+    }
+}
+
+.setup-submit {
+    padding: 13px;
+    border-radius: 12px;
+    font-size: 0.95rem;
+    margin-top: 26px;
+}
+
+.setup-running {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    color: var(--se-ink);
+    font-size: 0.95rem;
+    margin-top: 20px;
+
+    .spinner-border {
+        color: var(--se-brand);
+    }
 }
 </style>
