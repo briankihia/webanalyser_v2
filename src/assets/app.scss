@@ -143,13 +143,42 @@ optgroup {
 }
 
 .modal-content {
-    border-radius: 1rem;
-    box-shadow: 0 15px 70px rgba(0, 0, 0, 0.1);
+    border-radius: var(--se-radius);
+    border: 1px solid var(--se-border);
+    background-color: var(--se-surface);
+    box-shadow: var(--se-shadow-lg);
 
     .dark & {
-        box-shadow: 0 15px 70px rgb(0 0 0);
         background-color: $dark-bg;
     }
+}
+
+// ── Editorial dialogs (applies to every Bootstrap modal/dialog) ──
+.modal-title {
+    font-family: "Fraunces Variable", georgia, "Times New Roman", serif;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+.modal-header {
+    border-bottom: 1px solid var(--se-border);
+}
+
+.modal-footer {
+    border-top: 1px solid var(--se-border);
+}
+
+// ── Consistent lime focus across all form fields ──
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus {
+    border-color: var(--se-brand);
+    box-shadow: var(--se-ring);
+}
+
+.form-check-input:checked {
+    background-color: var(--se-brand);
+    border-color: var(--se-brand);
 }
 
 .VuePagination__count {
