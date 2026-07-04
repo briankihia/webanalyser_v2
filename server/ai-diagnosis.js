@@ -105,7 +105,7 @@ Ensure the response is valid JSON and contains only the JSON object. Do not incl
             const runbookArray = Array.isArray(parsed.runbook) ? parsed.runbook : ["Verify connection and configurations"];
             const runbookStr = runbookArray.join(";;");
 
-            bean.msg = `${bean.msg} | 🔍 Root Cause: ${rootCause} | 💡 AI Insights: ${insights} | 🚀 Suggested Action: ${action} | 📋 Runbook: ${runbookStr}`;
+            bean.msg = `${bean.msg} | Root Cause: ${rootCause} | AI Insights: ${insights} | Suggested Action: ${action} | Runbook: ${runbookStr}`;
         } catch (jsonError) {
             console.error("Failed to parse AI response as JSON. Raw response:", diagnosisText, "Error:", jsonError);
             // Fallback to plain-text formatting if JSON parse fails

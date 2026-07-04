@@ -935,15 +935,17 @@ export default {
             let action = "";
             let runbook = [];
 
-            for (const part of parts) {
-                if (part.startsWith("🔍 Root Cause:")) {
-                    rootCause = part.replace("🔍 Root Cause:", "").trim();
-                } else if (part.startsWith("💡 AI Insights:")) {
-                    insights = part.replace("💡 AI Insights:", "").trim();
-                } else if (part.startsWith("🚀 Suggested Action:")) {
-                    action = part.replace("🚀 Suggested Action:", "").trim();
-                } else if (part.startsWith("📋 Runbook:")) {
-                    const runbookStr = part.replace("📋 Runbook:", "").trim();
+            for (const rawPart of parts) {
+                // Tolerate both the old emoji-prefixed markers and the new plain-text ones.
+                const part = rawPart.replace(/^[^\w]+/, "").trim();
+                if (part.startsWith("Root Cause:")) {
+                    rootCause = part.replace("Root Cause:", "").trim();
+                } else if (part.startsWith("AI Insights:")) {
+                    insights = part.replace("AI Insights:", "").trim();
+                } else if (part.startsWith("Suggested Action:")) {
+                    action = part.replace("Suggested Action:", "").trim();
+                } else if (part.startsWith("Runbook:")) {
+                    const runbookStr = part.replace("Runbook:", "").trim();
                     runbook = runbookStr ? runbookStr.split(";;") : [];
                 } else if (part.startsWith("AI Diagnosis:")) {
                     insights = part.replace("AI Diagnosis:", "").trim();

@@ -1143,7 +1143,7 @@ class Monitor extends BeanModel {
                     const warning = await checkPredictiveWarning(this.id, parseFloat(bean.ping));
                     if (warning) {
                         const mins = Math.max(1, Math.round(warning.intervalsToOutage * (this.interval || 60) / 60));
-                        bean.msg = `⚠️ PREDICTIVE ALERT: Latency rising sharply (slope: ${warning.slope.toFixed(1)}ms/interval). Est. outage in ~${mins} mins.`;
+                        bean.msg = `PREDICTIVE ALERT: Latency rising sharply (slope: ${warning.slope.toFixed(1)}ms/interval). Est. outage in ~${mins} mins.`;
                     }
                 } catch (err) {
                     log.error("monitor", `Predictive warning calculation failed: ${err.message}`);

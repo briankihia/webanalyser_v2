@@ -377,6 +377,7 @@
 
             <!-- Overall Status -->
             <div class="shadow-box list p-4 overall-status mb-4">
+                <div class="status-eyebrow">◇ Live status</div>
                 <div v-if="Object.keys($root.publicMonitorList).length === 0 && loadedData">
                     <font-awesome-icon icon="question-circle" class="ok" />
                     {{ $t("No Services") }}
@@ -1496,8 +1497,20 @@ export default {
 @import "../assets/vars.scss";
 
 .overall-status {
-    font-weight: bold;
-    font-size: 25px;
+    font-family: "Fraunces Variable", georgia, serif;
+    font-weight: 600;
+    font-size: clamp(26px, 2vw + 14px, 36px);
+    letter-spacing: -0.01em;
+
+    .status-eyebrow {
+        font-family: "JetBrains Mono Variable", ui-monospace, monospace;
+        font-size: 0.66rem;
+        font-weight: 500;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--se-muted);
+        margin-bottom: 12px;
+    }
 
     .ok {
         color: $primary;

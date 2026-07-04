@@ -11,9 +11,10 @@
             </router-link>
         </div>
 
-        <h1 v-show="show" class="mb-3">
-            {{ $t("Settings") }}
-        </h1>
+        <div v-show="show" class="settings-pagehead mb-4">
+            <div class="settings-eyebrow">◇ Configuration · your console</div>
+            <h1 class="mb-0">{{ $t("Settings") }}</h1>
+        </div>
 
         <div class="shadow-box shadow-box-settings">
             <div class="row">
@@ -244,6 +245,21 @@ export default {
 <style lang="scss" scoped>
 @import "../assets/vars.scss";
 
+.settings-pagehead {
+    .settings-eyebrow {
+        font-family: "JetBrains Mono Variable", ui-monospace, monospace;
+        font-size: 0.68rem;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--se-muted);
+        margin-bottom: 12px;
+    }
+
+    h1 {
+        font-size: clamp(2rem, 1.5rem + 2vw, 3rem);
+    }
+}
+
 .shadow-box-settings {
     padding: 20px;
     min-height: calc(100vh - 155px);
@@ -294,11 +310,14 @@ footer {
 .settings-content {
     .settings-content-header {
         width: calc(100% + 20px);
-        border-bottom: 1px solid #dee2e6;
+        border-bottom: 1px solid var(--se-border);
         border-radius: 0 10px 0 0;
         margin-top: -20px;
         margin-right: -20px;
-        padding: 12.5px 1em;
+        padding: 16px 1em;
+        font-family: "Fraunces Variable", georgia, serif;
+        font-weight: 600;
+        letter-spacing: -0.01em;
         font-size: 26px;
 
         .dark & {
