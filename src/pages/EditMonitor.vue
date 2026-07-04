@@ -1,7 +1,10 @@
 <template>
     <transition name="slide-fade" appear>
         <div>
-            <h1 class="mb-3">{{ pageName }}</h1>
+            <div class="edit-pagehead mb-4">
+                <div class="edit-eyebrow">◇ Monitor · configuration</div>
+                <h1 class="mb-0">{{ pageName }}</h1>
+            </div>
             <form @submit.prevent="submit">
                 <div class="shadow-box shadow-box-with-fixed-bottom-bar">
                     <div class="row">
@@ -4636,5 +4639,20 @@ watchtower.init({
 
 textarea {
     min-height: 200px;
+}
+
+.edit-pagehead {
+    .edit-eyebrow {
+        font-family: "JetBrains Mono Variable", ui-monospace, monospace;
+        font-size: 0.68rem;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--se-muted);
+        margin-bottom: 12px;
+    }
+
+    h1 {
+        font-size: clamp(2rem, 1.5rem + 2vw, 3rem);
+    }
 }
 </style>

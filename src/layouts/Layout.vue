@@ -18,7 +18,13 @@
                 to="/dashboard"
                 class="d-flex align-items-center mb-3 mb-md-0 me-md-auto text-dark text-decoration-none"
             >
-                <span class="fs-4 title ms-4">Watchtower</span>
+                <span class="brand-lockup ms-4">
+                    <svg class="brand-mark" width="34" height="18" viewBox="0 0 40 20" aria-hidden="true">
+                        <path d="M2 10 H12 L15 4 L19 17 L22 7 L24 10 H31" fill="none" stroke="#b6ff3a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <circle cx="33.5" cy="10" r="1.8" fill="#b6ff3a"/>
+                    </svg>
+                    <span class="fs-4 title">Watchtower</span>
+                </span>
             </router-link>
 
             <a
@@ -119,7 +125,13 @@
         <!-- Mobile header -->
         <header v-else class="d-flex flex-wrap justify-content-center pt-2 pb-2 mb-3">
             <router-link to="/dashboard" class="d-flex align-items-center text-dark text-decoration-none">
-                <span class="fs-4 title ms-2">Watchtower</span>
+                <span class="brand-lockup ms-2">
+                    <svg class="brand-mark" width="30" height="16" viewBox="0 0 40 20" aria-hidden="true">
+                        <path d="M2 10 H12 L15 4 L19 17 L22 7 L24 10 H31" fill="none" stroke="#b6ff3a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <circle cx="33.5" cy="10" r="1.8" fill="#b6ff3a"/>
+                    </svg>
+                    <span class="fs-4 title">Watchtower</span>
+                </span>
             </router-link>
         </header>
 
@@ -302,6 +314,18 @@ main {
 
 .title {
     font-weight: bold;
+}
+
+.brand-lockup {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.brand-mark {
+    display: block;
+    flex-shrink: 0;
+    filter: drop-shadow(0 0 5px rgba(182, 255, 58, 0.35));
 }
 
 .nav {
