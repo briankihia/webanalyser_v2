@@ -29,25 +29,32 @@
             </section>
 
             <!-- ── Signal cards ── -->
-            <section class="signals mb-4" v-motion="reveal(90)">
-                <div
-                    v-for="s in signals"
-                    :key="s.key"
-                    class="signal-card"
-                    :class="[s.tone, { muted: s.value === 0 && s.tone !== 'up' }]"
-                >
-                    <div class="signal-top">
-                        <span class="signal-dot"></span>
-                        <span class="signal-label">{{ s.label }}</span>
+            <section class="signals-section mb-4" v-motion="reveal(90)">
+                <div class="section-eyebrow">◇ Signals · right now</div>
+                <div class="signals">
+                    <div
+                        v-for="(s, i) in signals"
+                        :key="s.key"
+                        class="signal-card"
+                        :class="[s.tone, { muted: s.value === 0 && s.tone !== 'up' }]"
+                    >
+                        <span class="signal-index">{{ String(i + 1).padStart(2, "0") }}</span>
+                        <div class="signal-top">
+                            <span class="signal-dot"></span>
+                            <span class="signal-label">{{ s.label }}</span>
+                        </div>
+                        <span class="signal-value num">{{ s.value }}</span>
                     </div>
-                    <span class="signal-value num">{{ s.value }}</span>
                 </div>
             </section>
 
             <!-- ── Recent activity feed ── -->
             <section class="activity shadow-box big-padding" v-motion="reveal(170)">
                 <div class="activity-head">
-                    <h2 class="activity-title">Recent activity</h2>
+                    <div>
+                        <div class="section-eyebrow">§ Events · live feed</div>
+                        <h2 class="activity-title">Recent activity</h2>
+                    </div>
                     <button
                         class="btn btn-sm btn-outline-normal"
                         :disabled="clearingAllEvents"
@@ -75,6 +82,7 @@
                             <div v-if="beat.msg" class="feed-msg">{{ beat.msg }}</div>
                         </div>
                         <div class="feed-time"><Datetime :value="beat.time" /></div>
+                        <span class="feed-arrow">↗</span>
                     </router-link>
 
                     <div v-if="importantHeartBeatListLength === 0" class="feed-empty">
@@ -518,13 +526,35 @@ export default {
     }
 }
 
+.section-eyebrow {
+    font-family: "JetBrains Mono Variable", ui-monospace, monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--se-muted);
+    margin-bottom: 12px;
+}
+
 .signal-card {
+    position: relative;
     background: var(--se-surface);
     border: 1px solid var(--se-hairline);
     border-radius: var(--se-radius);
     padding: 16px 18px;
     box-shadow: var(--se-shadow-sm);
+    overflow: hidden;
     transition: transform 0.2s $easing-out, box-shadow 0.2s $easing-out, border-color 0.2s $easing-out;
+
+    .signal-index {
+        position: absolute;
+        top: 12px;
+        right: 14px;
+        font-family: "JetBrains Mono Variable", ui-monospace, monospace;
+        font-size: 0.62rem;
+        letter-spacing: 0.08em;
+        color: var(--se-muted);
+        opacity: 0.45;
+    }
 
     &:hover {
         transform: translateY(-3px);
@@ -596,15 +626,15 @@ export default {
 
 .feed-row {
     display: grid;
-    grid-template-columns: 92px 1fr auto;
+    grid-template-columns: 92px 1fr auto 22px;
     align-items: center;
     gap: 16px;
-    padding: 14px 10px;
+    padding: 16px 10px;
     border-radius: 12px;
     border-bottom: 1px solid var(--se-hairline);
     text-decoration: none;
     color: inherit;
-    transition: background-color 0.15s $easing-out;
+    transition: background-color 0.15s $easing-out, padding 0.2s $easing-out;
 
     &:last-child {
         border-bottom: none;
@@ -614,12 +644,33 @@ export default {
         background: var(--se-hairline);
     }
 
+    &:hover .feed-name {
+        color: var(--se-brand);
+    }
+
+    &:hover .feed-arrow {
+        color: var(--se-brand);
+        opacity: 1;
+        transform: translate(3px, -3px);
+    }
+
     .feed-name {
+        font-family: "Fraunces Variable", georgia, serif;
+        font-size: 1.05rem;
         font-weight: 600;
         color: var(--se-ink);
         display: flex;
         align-items: center;
         gap: 8px;
+        transition: color 0.2s $easing-out;
+    }
+
+    .feed-arrow {
+        font-size: 15px;
+        color: var(--se-muted);
+        opacity: 0.5;
+        text-align: right;
+        transition: color 0.25s $easing-out, transform 0.25s $easing-out, opacity 0.25s $easing-out;
     }
 
     .feed-group {
@@ -650,7 +701,8 @@ export default {
 
     @media (max-width: 640px) {
         grid-template-columns: 72px 1fr;
-        .feed-time { display: none; }
+        .feed-time,
+        .feed-arrow { display: none; }
         .feed-msg { white-space: normal; }
     }
 }

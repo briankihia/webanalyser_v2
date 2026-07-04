@@ -1,5 +1,6 @@
 <template>
     <div class="ai-chat shadow-box big-padding">
+        <div class="ai-eyebrow">◇ Sentinel · AI diagnosis</div>
         <h4 class="mb-3">
             <font-awesome-icon icon="robot" class="me-2" />
             {{ $t("Ask Sentinel AI") }}
@@ -131,6 +132,15 @@ export default {
 
 <style lang="scss" scoped>
 @import "../assets/vars.scss";
+
+.ai-eyebrow {
+    font-family: "JetBrains Mono Variable", ui-monospace, monospace;
+    font-size: 0.66rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--se-muted);
+    margin-bottom: 12px;
+}
 
 .transcript {
     max-height: 360px;

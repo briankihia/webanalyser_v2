@@ -1844,10 +1844,12 @@ table {
         border: none;
         border-bottom: 2px solid transparent;
         color: var(--se-muted);
-        font-family: "Hanken Grotesk Variable", system-ui, sans-serif;
+        font-family: "JetBrains Mono Variable", ui-monospace, monospace;
         font-weight: 600;
-        font-size: 0.95rem;
-        padding: 8px 12px 12px 12px;
+        font-size: 0.72rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        padding: 8px 4px 12px;
         transition: all 0.2s ease-in-out;
         display: inline-flex;
         align-items: center;
