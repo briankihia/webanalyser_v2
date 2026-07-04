@@ -1,7 +1,10 @@
 <template>
     <transition name="slide-fade" appear>
         <div>
-            <h1 class="mb-3">{{ pageName }}</h1>
+            <div class="page-head mb-4">
+                <div class="page-eyebrow">◇ Maintenance · configuration</div>
+                <h1 class="mb-0">{{ pageName }}</h1>
+            </div>
             <form @submit.prevent="submit">
                 <div class="shadow-box shadow-box-with-fixed-bottom-bar">
                     <div class="row">
@@ -944,6 +947,21 @@ textarea {
         .form-check-inline {
             margin-right: 0;
         }
+    }
+}
+
+.page-head {
+    .page-eyebrow {
+        font-family: "JetBrains Mono Variable", ui-monospace, monospace;
+        font-size: 0.68rem;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--se-muted);
+        margin-bottom: 12px;
+    }
+
+    h1 {
+        font-size: clamp(2rem, 1.5rem + 2vw, 3rem);
     }
 }
 </style>

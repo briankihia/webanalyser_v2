@@ -1,9 +1,10 @@
 <template>
     <transition name="slide-fade" appear>
         <div>
-            <h1 class="mb-3">
-                {{ $t("Status Pages") }}
-            </h1>
+            <div class="page-head mb-4">
+                <div class="page-eyebrow">◇ Status pages · public</div>
+                <h1 class="mb-0">{{ $t("Status Pages") }}</h1>
+            </div>
 
             <div>
                 <router-link to="/add-status-page" class="btn btn-primary mb-3">
@@ -193,6 +194,21 @@ export default {
                 display: none;
             }
         }
+    }
+}
+
+.page-head {
+    .page-eyebrow {
+        font-family: "JetBrains Mono Variable", ui-monospace, monospace;
+        font-size: 0.68rem;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--se-muted);
+        margin-bottom: 12px;
+    }
+
+    h1 {
+        font-size: clamp(2rem, 1.5rem + 2vw, 3rem);
     }
 }
 </style>
