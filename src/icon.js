@@ -43,6 +43,7 @@ import {
     faPen,
     faExternalLinkSquareAlt,
     faSpinner,
+    faBars,
     faUndo,
     faPlusCircle,
     faAngleDown,
@@ -123,6 +124,7 @@ library.add(
     faUser,
     faCommentDots,
     faSitemap,
+    faBars
 );
 
 export { FontAwesomeIcon };
