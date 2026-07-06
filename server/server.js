@@ -217,6 +217,10 @@ let needSetup = false;
     // Check if is chosen a database type
     let setupDatabase = new SetupDatabase(args, server);
     if (setupDatabase.isNeedSetup()) {
+        if (process.env.NODE_ENV === "production") {
+            log.error("db", "Database is not configured. In production, database must be configured via environment variables (UPTIME_KUMA_DB_*) or db-config.json. Setup wizard is disabled in production.");
+            process.exit(1);
+        }
         // Hold here and start a special setup page until user choose a database type
         await setupDatabase.start(hostname, port);
     }
