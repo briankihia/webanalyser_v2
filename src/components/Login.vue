@@ -63,11 +63,6 @@
                     {{ $t(res.msg) }}
                 </div>
             </form>
-
-            <div class="auth-alt">
-                {{ $t("New to Watchtower?") }}
-                <router-link to="/signup">{{ $t("Create an account") }} →</router-link>
-            </div>
         </div>
     </div>
 </template>

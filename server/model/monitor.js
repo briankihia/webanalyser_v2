@@ -1069,7 +1069,7 @@ class Monitor extends BeanModel {
                 log.debug("monitor", `[${this.name}] apicache clear`);
                 apicache.clear();
 
-                await UptimeKumaServer.getInstance().sendMaintenanceListByUserID(this.user_id);
+                await UptimeKumaServer.getInstance().sendMaintenanceListByTenantID(this.tenant_id);
             } else {
                 bean.important = false;
 
@@ -1157,8 +1157,8 @@ class Monitor extends BeanModel {
 
             // Send to frontend
             log.debug("monitor", `[${this.name}] Send to socket`);
-            io.to(this.user_id).emit("heartbeat", bean.toJSON());
-            Monitor.sendStats(io, this.id, this.user_id);
+            io.to(this.tenant_id).emit("heartbeat", bean.toJSON());
+            Monitor.sendStats(io, this.id, this.tenant_id);
 
             // Store to database
             log.debug("monitor", `[${this.name}] Store`);
@@ -2119,7 +2119,7 @@ class Monitor extends BeanModel {
         }
 
         // Delete from database
-        await R.exec("DELETE FROM monitor WHERE id = ? AND user_id = ? ", [monitorID, userID]);
+        await R.exec("DELETE FROM monitor WHERE id = ? AND tenant_id = ? ", [monitorID, userID]);
     }
 
     /**
@@ -2130,7 +2130,7 @@ class Monitor extends BeanModel {
      */
     static async deleteMonitorRecursively(monitorID, userID) {
         // Check if this monitor is a group
-        const monitor = await R.findOne("monitor", " id = ? AND user_id = ? ", [monitorID, userID]);
+        const monitor = await R.findOne("monitor", " id = ? AND tenant_id = ? ", [monitorID, userID]);
 
         if (monitor && monitor.type === "group") {
             // Get all children and delete them recursively

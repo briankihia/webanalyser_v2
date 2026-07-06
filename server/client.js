@@ -19,7 +19,7 @@ async function sendNotificationList(socket) {
     const timeLogger = new TimeLogger();
 
     let result = [];
-    let list = await R.find("notification", " user_id = ? ", [socket.userID]);
+    let list = await R.find("notification", " tenant_id = ? ", [socket.tenantID]);
 
     for (let bean of list) {
         let notificationObject = bean.export();
@@ -28,7 +28,7 @@ async function sendNotificationList(socket) {
         result.push(notificationObject);
     }
 
-    io.to(socket.userID).emit("notificationList", result);
+    io.to(socket.tenantID).emit("notificationList", result);
 
     timeLogger.print("Send Notification List");
 
@@ -39,7 +39,7 @@ async function sendNotificationList(socket) {
  * Send Heartbeat History list to socket
  * @param {Socket} socket Socket.io instance
  * @param {number} monitorID ID of monitor to send heartbeat history
- * @param {boolean} toUser  True = send to all browsers with the same user id, False = send to the current browser only
+ * @param {boolean} toUser  True = send to all browsers with the same tenant id, False = send to the current browser only
  * @param {boolean} overwrite Overwrite client-side's heartbeat list
  * @returns {Promise<void>}
  */
@@ -57,7 +57,7 @@ async function sendHeartbeatList(socket, monitorID, toUser = false, overwrite = 
     let result = list.reverse();
 
     if (toUser) {
-        io.to(socket.userID).emit("heartbeatList", monitorID, result, overwrite);
+        io.to(socket.tenantID).emit("heartbeatList", monitorID, result, overwrite);
     } else {
         socket.emit("heartbeatList", monitorID, result, overwrite);
     }
@@ -67,7 +67,7 @@ async function sendHeartbeatList(socket, monitorID, toUser = false, overwrite = 
  * Important Heart beat list (aka event list)
  * @param {Socket} socket Socket.io instance
  * @param {number} monitorID ID of monitor to send heartbeat history
- * @param {boolean} toUser  True = send to all browsers with the same user id, False = send to the current browser only
+ * @param {boolean} toUser  True = send to all browsers with the same tenant id, False = send to the current browser only
  * @param {boolean} overwrite Overwrite client-side's heartbeat list
  * @returns {Promise<void>}
  */
@@ -90,7 +90,7 @@ async function sendImportantHeartbeatList(socket, monitorID, toUser = false, ove
     const result = list.map((bean) => bean.toJSON());
 
     if (toUser) {
-        io.to(socket.userID).emit("importantHeartbeatList", monitorID, result, overwrite);
+        io.to(socket.tenantID).emit("importantHeartbeatList", monitorID, result, overwrite);
     } else {
         socket.emit("importantHeartbeatList", monitorID, result, overwrite);
     }
@@ -104,8 +104,8 @@ async function sendImportantHeartbeatList(socket, monitorID, toUser = false, ove
 async function sendProxyList(socket) {
     const timeLogger = new TimeLogger();
 
-    const list = await R.find("proxy", " user_id = ? ", [socket.userID]);
-    io.to(socket.userID).emit(
+    const list = await R.find("proxy", " tenant_id = ? ", [socket.tenantID]);
+    io.to(socket.tenantID).emit(
         "proxyList",
         list.map((bean) => bean.export())
     );
@@ -124,13 +124,13 @@ async function sendAPIKeyList(socket) {
     const timeLogger = new TimeLogger();
 
     let result = [];
-    const list = await R.find("api_key", "user_id=?", [socket.userID]);
+    const list = await R.find("api_key", "tenant_id=?", [socket.tenantID]);
 
     for (let bean of list) {
         result.push(bean.toPublicJSON());
     }
 
-    io.to(socket.userID).emit("apiKeyList", result);
+    io.to(socket.tenantID).emit("apiKeyList", result);
     timeLogger.print("Sent API Key List");
 
     return list;
@@ -154,8 +154,8 @@ async function sendInfo(socket, hideVersion = false) {
         info.isContainer = process.env.UPTIME_KUMA_IS_CONTAINER === "1";
         info.dbType = Database.dbConfig.type;
         info.runtime = {
-            platform: process.platform, // linux or win32
-            arch: process.arch, // x86 or arm
+            platform: process.platform,
+            arch: process.arch,
         };
     }
 
@@ -171,13 +171,13 @@ async function sendDockerHostList(socket) {
     const timeLogger = new TimeLogger();
 
     let result = [];
-    let list = await R.find("docker_host", " user_id = ? ", [socket.userID]);
+    let list = await R.find("docker_host", " tenant_id = ? ", [socket.tenantID]);
 
     for (let bean of list) {
         result.push(bean.toJSON());
     }
 
-    io.to(socket.userID).emit("dockerHostList", result);
+    io.to(socket.tenantID).emit("dockerHostList", result);
 
     timeLogger.print("Send Docker Host List");
 
@@ -185,21 +185,21 @@ async function sendDockerHostList(socket) {
 }
 
 /**
- * Send list of docker hosts to client
+ * Send list of remote browsers to client
  * @param {Socket} socket Socket.io socket instance
- * @returns {Promise<Bean[]>} List of docker hosts
+ * @returns {Promise<Bean[]>} List of remote browsers
  */
 async function sendRemoteBrowserList(socket) {
     const timeLogger = new TimeLogger();
 
     let result = [];
-    let list = await R.find("remote_browser", " user_id = ? ", [socket.userID]);
+    let list = await R.find("remote_browser", " tenant_id = ? ", [socket.tenantID]);
 
     for (let bean of list) {
         result.push(bean.toJSON());
     }
 
-    io.to(socket.userID).emit("remoteBrowserList", result);
+    io.to(socket.tenantID).emit("remoteBrowserList", result);
 
     timeLogger.print("Send Remote Browser List");
 
@@ -232,7 +232,7 @@ async function sendMonitorTypeList(socket) {
         ];
     });
 
-    io.to(socket.userID).emit("monitorTypeList", Object.fromEntries(result));
+    io.to(socket.tenantID).emit("monitorTypeList", Object.fromEntries(result));
 }
 
 module.exports = {

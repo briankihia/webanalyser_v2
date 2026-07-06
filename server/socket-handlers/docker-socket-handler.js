@@ -13,7 +13,7 @@ module.exports.dockerSocketHandler = (socket) => {
         try {
             checkLogin(socket);
 
-            let dockerHostBean = await DockerHost.save(dockerHost, dockerHostID, socket.userID);
+            let dockerHostBean = await DockerHost.save(dockerHost, dockerHostID, socket.tenantID);
             await sendDockerHostList(socket);
 
             callback({
@@ -34,7 +34,7 @@ module.exports.dockerSocketHandler = (socket) => {
         try {
             checkLogin(socket);
 
-            await DockerHost.delete(dockerHostID, socket.userID);
+            await DockerHost.delete(dockerHostID, socket.tenantID);
             await sendDockerHostList(socket);
 
             callback({

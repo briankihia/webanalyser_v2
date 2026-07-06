@@ -9,6 +9,8 @@ import EditMonitor from "./pages/EditMonitor.vue";
 import EditMaintenance from "./pages/EditMaintenance.vue";
 import List from "./pages/List.vue";
 const Settings = () => import("./pages/Settings.vue");
+const SystemDashboard = () => import("./pages/SystemDashboard.vue");
+const SaasPortal = () => import("./pages/SaasPortal.vue");
 import Setup from "./pages/Setup.vue";
 import StatusPage from "./pages/StatusPage.vue";
 import Entry from "./pages/Entry.vue";
@@ -31,6 +33,8 @@ const Security = () => import("./components/settings/Security.vue");
 import Proxies from "./components/settings/Proxies.vue";
 import About from "./components/settings/About.vue";
 import RemoteBrowsers from "./components/settings/RemoteBrowsers.vue";
+import Team from "./components/settings/Team.vue";
+const AdminTenants = () => import("./pages/AdminTenants.vue");
 
 const routes = [
     {
@@ -135,6 +139,14 @@ const routes = [
                                 path: "about",
                                 component: About,
                             },
+                            {
+                                path: "team",
+                                component: Team,
+                            },
+                            {
+                                path: "tenants",
+                                component: AdminTenants,
+                            },
                         ],
                     },
                     {
@@ -144,6 +156,10 @@ const routes = [
                     {
                         path: "/add-status-page",
                         component: AddStatusPage,
+                    },
+                    {
+                        path: "/system-dashboard",
+                        component: SystemDashboard,
                     },
                     {
                         path: "/maintenance",
@@ -170,10 +186,6 @@ const routes = [
         component: Setup,
     },
     {
-        path: "/signup",
-        component: () => import("./pages/Signup.vue"),
-    },
-    {
         path: "/setup-database",
         component: SetupDatabase,
     },
@@ -190,6 +202,14 @@ const routes = [
         component: StatusPage,
     },
     {
+        path: "/status/:tenantSlug/:slug",
+        component: StatusPage,
+    },
+    {
+        path: "/saas-portal",
+        component: SaasPortal,
+    },
+    {
         path: "/:pathMatch(.*)*",
         component: NotFound,
     },
@@ -199,4 +219,35 @@ export const router = createRouter({
     linkActiveClass: "active",
     history: createWebHistory(),
     routes,
+});
+
+router.beforeEach((to, from, next) => {
+    let token = localStorage.getItem("token") || sessionStorage.getItem("token");
+    let userRole = null;
+    if (token && token !== "autoLogin") {
+        try {
+            const base64Url = token.split('.')[1];
+            const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+            const jsonPayload = decodeURIComponent(atob(base64).split('').map(function(c) {
+                return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+            }).join(''));
+            userRole = JSON.parse(jsonPayload).role;
+        } catch (e) {}
+    }
+
+    if (userRole === "system_admin") {
+        // system_admin can only access the SaaS portal
+        const allowedPaths = ["/saas-portal", "/setup", "/setup-database"];
+        if (!allowedPaths.some(p => to.path.startsWith(p)) && !to.path.startsWith("/status")) {
+            next("/saas-portal");
+            return;
+        }
+    } else {
+        // Normal users cannot access the SaaS admin portal
+        if (to.path.startsWith("/saas-portal")) {
+            next("/dashboard");
+            return;
+        }
+    }
+    next();
 });

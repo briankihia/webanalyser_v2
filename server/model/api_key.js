@@ -63,7 +63,7 @@ class APIKey extends BeanModel {
 
         bean.key = key.key;
         bean.name = key.name;
-        bean.user_id = userID;
+        bean.tenant_id = userID;
         bean.active = key.active;
         bean.expires = key.expires;
 

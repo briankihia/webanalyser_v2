@@ -85,7 +85,7 @@ export default {
         },
 
         subMenus() {
-            return {
+            let menus = {
                 general: {
                     title: this.$t("General"),
                 },
@@ -119,10 +119,26 @@ export default {
                 proxies: {
                     title: this.$t("Proxies"),
                 },
-                about: {
-                    title: this.$t("About"),
-                },
             };
+
+            const role = this.$root.userRole;
+            if (role === "admin" || role === "system_admin") {
+                menus["team"] = {
+                    title: this.$t("Team Settings"),
+                };
+            }
+
+            if (role === "system_admin") {
+                menus["tenants"] = {
+                    title: this.$t("Tenants Management"),
+                };
+            }
+
+            menus["about"] = {
+                title: this.$t("About"),
+            };
+
+            return menus;
         },
     },
 

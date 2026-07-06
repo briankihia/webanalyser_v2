@@ -366,13 +366,13 @@ class StatusPage extends BeanModel {
     static async sendStatusPageList(io, socket) {
         let result = {};
 
-        let list = await R.findAll("status_page", " ORDER BY title ");
+        let list = await R.findAll("status_page", " AND tenant_id = ? ORDER BY title ", [socket.tenantID]);
 
         for (let item of list) {
             result[item.id] = await item.toJSON();
         }
 
-        io.to(socket.userID).emit("statusPageList", result);
+        io.to(socket.tenantID).emit("statusPageList", result);
         return list;
     }
 
@@ -491,7 +491,10 @@ class StatusPage extends BeanModel {
      * @param {string} slug Status page slug
      * @returns {Promise<number>} ID of status page
      */
-    static async slugToID(slug) {
+    static async slugToID(slug, tenantID = null) {
+        if (tenantID) {
+            return await R.getCell("SELECT id FROM status_page WHERE slug = ? AND tenant_id = ? ", [slug, tenantID]);
+        }
         return await R.getCell("SELECT id FROM status_page WHERE slug = ? ", [slug]);
     }
 

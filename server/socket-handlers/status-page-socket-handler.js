@@ -461,6 +461,7 @@ module.exports.statusPageSocketHandler = (socket) => {
             statusPage.theme = "auto";
             statusPage.icon = "";
             statusPage.autoRefreshInterval = 300;
+            statusPage.tenant_id = socket.tenantID;
             await R.store(statusPage);
 
             callback({
@@ -485,7 +486,7 @@ module.exports.statusPageSocketHandler = (socket) => {
         try {
             checkLogin(socket);
 
-            let statusPageID = await StatusPage.slugToID(slug);
+            let statusPageID = await StatusPage.slugToID(slug, socket.tenantID);
 
             if (statusPageID) {
                 // Reset entry page if it is the default one.
