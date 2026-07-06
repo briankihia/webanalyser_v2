@@ -867,6 +867,8 @@ let needSetup = false;
                     []
                 ) || 0;
 
+                const fortyEightHoursAgo = dayjs().utc().subtract(48, "hour").format("YYYY-MM-DD HH:mm:ss");
+
                 // --- Recent Incidents (DOWN events in last 48h across all tenants) ---
                 const recentIncidents = await R.getAll(`
                     SELECT h.time, h.msg, h.status, m.name AS monitor_name, m.url, t.name AS org_name
@@ -874,10 +876,10 @@ let needSetup = false;
                     JOIN monitor m ON h.monitor_id = m.id
                     LEFT JOIN tenant t ON m.tenant_id = t.id
                     WHERE h.important = 1 AND h.status = 0
-                    AND h.time > datetime('now', '-48 hours')
+                    AND h.time > ?
                     ORDER BY h.time DESC
                     LIMIT 20
-                `, []);
+                `, [fortyEightHoursAgo]);
 
                 // --- Recently Recovered (UP after DOWN in last 48h) ---
                 const recentRecoveries = await R.getAll(`
@@ -886,10 +888,10 @@ let needSetup = false;
                     JOIN monitor m ON h.monitor_id = m.id
                     LEFT JOIN tenant t ON m.tenant_id = t.id
                     WHERE h.important = 1 AND h.status = 1
-                    AND h.time > datetime('now', '-48 hours')
+                    AND h.time > ?
                     ORDER BY h.time DESC
                     LIMIT 10
-                `, []);
+                `, [fortyEightHoursAgo]);
 
                 // --- Currently DOWN monitors ---
                 const currentlyDown = await R.getAll(`
