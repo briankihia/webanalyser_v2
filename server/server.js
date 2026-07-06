@@ -1648,8 +1648,21 @@ let needSetup = false;
 
                 let count;
                 if (monitorID == null) {
-                    count = await R.count("heartbeat", "important = 1");
+                    if (socket.userRole === "system_admin") {
+                        count = await R.count("heartbeat", "important = 1");
+                    } else {
+                        count = await R.getCell(
+                            "SELECT COUNT(*) FROM heartbeat WHERE important = 1 AND monitor_id IN (SELECT id FROM monitor WHERE tenant_id = ?)",
+                            [socket.tenantID]
+                        ) || 0;
+                    }
                 } else {
+                    if (socket.userRole !== "system_admin") {
+                        const owns = await R.getCell("SELECT COUNT(*) FROM monitor WHERE id = ? AND tenant_id = ?", [monitorID, socket.tenantID]);
+                        if (!owns) {
+                            throw new Error("Access denied. You do not own this monitor.");
+                        }
+                    }
                     count = await R.count("heartbeat", "monitor_id = ? AND important = 1", [monitorID]);
                 }
 
@@ -1671,17 +1684,37 @@ let needSetup = false;
 
                 let list;
                 if (monitorID == null) {
-                    list = await R.find(
-                        "heartbeat",
-                        `
-                        important = 1
-                        ORDER BY time DESC
-                        LIMIT ?
-                        OFFSET ?
-                    `,
-                        [count, offset]
-                    );
+                    if (socket.userRole === "system_admin") {
+                        list = await R.find(
+                            "heartbeat",
+                            `
+                            important = 1
+                            ORDER BY time DESC
+                            LIMIT ?
+                            OFFSET ?
+                        `,
+                            [count, offset]
+                        );
+                    } else {
+                        list = await R.find(
+                            "heartbeat",
+                            `
+                            important = 1
+                            AND monitor_id IN (SELECT id FROM monitor WHERE tenant_id = ?)
+                            ORDER BY time DESC
+                            LIMIT ?
+                            OFFSET ?
+                        `,
+                            [socket.tenantID, count, offset]
+                        );
+                    }
                 } else {
+                    if (socket.userRole !== "system_admin") {
+                        const owns = await R.getCell("SELECT COUNT(*) FROM monitor WHERE id = ? AND tenant_id = ?", [monitorID, socket.tenantID]);
+                        if (!owns) {
+                            throw new Error("Access denied. You do not own this monitor.");
+                        }
+                    }
                     list = await R.find(
                         "heartbeat",
                         `
