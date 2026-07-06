@@ -1,7 +1,25 @@
 <template>
     <div class="saas-shell">
+        <!-- Mobile Header Bar -->
+        <header class="saas-mobile-header">
+            <button class="menu-toggle-btn" @click="mobileMenuOpen = !mobileMenuOpen">
+                <font-awesome-icon icon="bars" />
+            </button>
+            <div class="mobile-brand">
+                <svg width="22" height="12" viewBox="0 0 40 20" aria-hidden="true">
+                    <path d="M2 10 H12 L15 4 L19 17 L22 7 L24 10 H31" fill="none" stroke="#b6ff3a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+                    <circle cx="33.5" cy="10" r="2" fill="#b6ff3a" />
+                </svg>
+                <span>SaaS Admin</span>
+            </div>
+            <div class="mobile-spacer"></div>
+        </header>
+
+        <!-- Sidebar Backdrop Overlay on Mobile -->
+        <div v-if="mobileMenuOpen" class="sidebar-backdrop" @click="mobileMenuOpen = false"></div>
+
         <!-- Sidebar -->
-        <aside class="saas-sidebar">
+        <aside class="saas-sidebar" :class="{ 'menu-open': mobileMenuOpen }">
             <div class="sidebar-brand">
                 <svg width="28" height="15" viewBox="0 0 40 20" aria-hidden="true">
                     <path d="M2 10 H12 L15 4 L19 17 L22 7 L24 10 H31" fill="none" stroke="#b6ff3a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
@@ -11,21 +29,21 @@
             </div>
 
             <nav class="sidebar-nav">
-                <button class="sidebar-link" :class="{ active: currentTab === 'overview' }" @click="currentTab = 'overview'">
+                <button class="sidebar-link" :class="{ active: currentTab === 'overview' }" @click="selectTab('overview')">
                     <font-awesome-icon icon="tachometer-alt" />
                     <span>Overview</span>
                     <span v-if="stats.monitorsDown > 0" class="badge-red">{{ stats.monitorsDown }}</span>
                 </button>
-                <button class="sidebar-link" :class="{ active: currentTab === 'incidents' }" @click="currentTab = 'incidents'">
+                <button class="sidebar-link" :class="{ active: currentTab === 'incidents' }" @click="selectTab('incidents')">
                     <font-awesome-icon icon="exclamation-triangle" />
                     <span>Incidents</span>
                     <span v-if="currentlyDown.length > 0" class="badge-red">{{ currentlyDown.length }}</span>
                 </button>
-                <button class="sidebar-link" :class="{ active: currentTab === 'tenants' }" @click="currentTab = 'tenants'">
+                <button class="sidebar-link" :class="{ active: currentTab === 'tenants' }" @click="selectTab('tenants')">
                     <font-awesome-icon icon="list" />
                     <span>Organizations</span>
                 </button>
-                <button class="sidebar-link" :class="{ active: currentTab === 'onboard' }" @click="currentTab = 'onboard'">
+                <button class="sidebar-link" :class="{ active: currentTab === 'onboard' }" @click="selectTab('onboard')">
                     <font-awesome-icon icon="plus-circle" />
                     <span>Onboard Tenant</span>
                 </button>
@@ -130,7 +148,7 @@
                     <div v-if="currentlyDown.length > 0" class="alert-banner">
                         <font-awesome-icon icon="exclamation-triangle" class="me-2" />
                         <strong>{{ currentlyDown.length }} monitor{{ currentlyDown.length !== 1 ? 's are' : ' is' }} currently DOWN</strong>
-                        <button class="alert-link ms-3" @click="currentTab = 'incidents'">View Incidents →</button>
+                        <button class="alert-link ms-3" @click="selectTab('incidents')">View Incidents →</button>
                     </div>
 
                     <!-- Two columns: recent incidents + recoveries -->
@@ -177,39 +195,41 @@
                             <h2>Organization Health</h2>
                         </div>
                         <div v-if="tenants.length === 0" class="empty-state">No organizations yet.</div>
-                        <table v-else class="saas-table">
-                            <thead>
-                                <tr>
-                                    <th>Organization</th>
-                                    <th>Users</th>
-                                    <th>Monitor Usage</th>
-                                    <th>Down</th>
-                                    <th>Last Activity</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr v-for="t in tenants" :key="t.id">
-                                    <td>
-                                        <span class="org-badge">{{ t.name.charAt(0).toUpperCase() }}</span>
-                                        <strong>{{ t.name }}</strong>
-                                    </td>
-                                    <td>{{ t.userCount }}</td>
-                                    <td>
-                                        <div class="mini-progress-wrap">
-                                            <div class="mini-bar-bg">
-                                                <div class="mini-bar-fill" :class="progressClass(t.monitorCount, t.max_monitors)" :style="{ width: Math.min(100, (t.monitorCount / t.max_monitors) * 100) + '%' }" />
+                        <div v-else class="table-responsive">
+                            <table class="saas-table">
+                                <thead>
+                                    <tr>
+                                        <th>Organization</th>
+                                        <th>Users</th>
+                                        <th>Monitor Usage</th>
+                                        <th>Down</th>
+                                        <th>Last Activity</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr v-for="t in tenants" :key="t.id">
+                                        <td>
+                                            <span class="org-badge">{{ t.name.charAt(0).toUpperCase() }}</span>
+                                            <strong>{{ t.name }}</strong>
+                                        </td>
+                                        <td>{{ t.userCount }}</td>
+                                        <td>
+                                            <div class="mini-progress-wrap">
+                                                <div class="mini-bar-bg">
+                                                    <div class="mini-bar-fill" :class="progressClass(t.monitorCount, t.max_monitors)" :style="{ width: Math.min(100, (t.monitorCount / t.max_monitors) * 100) + '%' }" />
+                                                </div>
+                                                <span>{{ t.monitorCount }}/{{ t.max_monitors }}</span>
                                             </div>
-                                            <span>{{ t.monitorCount }}/{{ t.max_monitors }}</span>
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <span v-if="t.downCount > 0" class="pill pill-red">{{ t.downCount }} DOWN</span>
-                                        <span v-else class="pill pill-green">All OK</span>
-                                    </td>
-                                    <td class="text-muted small">{{ t.lastActivity ? formatTime(t.lastActivity) : 'No activity' }}</td>
-                                </tr>
-                            </tbody>
-                        </table>
+                                        </td>
+                                        <td>
+                                            <span v-if="t.downCount > 0" class="pill pill-red">{{ t.downCount }} DOWN</span>
+                                            <span v-else class="pill pill-green">All OK</span>
+                                        </td>
+                                        <td class="text-muted small">{{ t.lastActivity ? formatTime(t.lastActivity) : 'No activity' }}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 </section>
 
@@ -233,24 +253,26 @@
                         <div v-if="currentlyDown.length === 0" class="empty-state">
                             ✅ All monitors are currently UP or pending.
                         </div>
-                        <table v-else class="saas-table">
-                            <thead>
-                                <tr>
-                                    <th>Monitor</th>
-                                    <th>Organization</th>
-                                    <th>Down Since</th>
-                                    <th>Error</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr v-for="(d, i) in currentlyDown" :key="i" class="row-danger">
-                                    <td><strong>{{ d.monitor_name }}</strong><br/><span class="text-muted small">{{ d.url }}</span></td>
-                                    <td>{{ d.org_name || '—' }}</td>
-                                    <td class="text-danger">{{ formatTime(d.down_since) }}</td>
-                                    <td class="text-muted small">{{ truncate(d.msg, 60) }}</td>
-                                </tr>
-                            </tbody>
-                        </table>
+                        <div v-else class="table-responsive">
+                            <table class="saas-table">
+                                <thead>
+                                    <tr>
+                                        <th>Monitor</th>
+                                        <th>Organization</th>
+                                        <th>Down Since</th>
+                                        <th>Error</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr v-for="(d, i) in currentlyDown" :key="i" class="row-danger">
+                                        <td><strong>{{ d.monitor_name }}</strong><br/><span class="text-muted small">{{ d.url }}</span></td>
+                                        <td>{{ d.org_name || '—' }}</td>
+                                        <td class="text-danger">{{ formatTime(d.down_since) }}</td>
+                                        <td class="text-muted small">{{ truncate(d.msg, 60) }}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
 
                     <!-- Incident history -->
@@ -259,24 +281,26 @@
                             <h2>Incident History (Last 48h)</h2>
                         </div>
                         <div v-if="recentIncidents.length === 0" class="empty-state">No incidents in the last 48 hours. 🎉</div>
-                        <table v-else class="saas-table">
-                            <thead>
-                                <tr>
-                                    <th>Time</th>
-                                    <th>Monitor</th>
-                                    <th>Organization</th>
-                                    <th>Error</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr v-for="(inc, i) in recentIncidents" :key="i">
-                                    <td class="text-danger small">{{ formatTime(inc.time) }}</td>
-                                    <td>{{ inc.monitor_name }}</td>
-                                    <td>{{ inc.org_name || '—' }}</td>
-                                    <td class="text-muted small">{{ truncate(inc.msg, 80) }}</td>
-                                </tr>
-                            </tbody>
-                        </table>
+                        <div v-else class="table-responsive">
+                            <table class="saas-table">
+                                <thead>
+                                    <tr>
+                                        <th>Time</th>
+                                        <th>Monitor</th>
+                                        <th>Organization</th>
+                                        <th>Error</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr v-for="(inc, i) in recentIncidents" :key="i">
+                                        <td class="text-danger small">{{ formatTime(inc.time) }}</td>
+                                        <td>{{ inc.monitor_name }}</td>
+                                        <td>{{ inc.org_name || '—' }}</td>
+                                        <td class="text-muted small">{{ truncate(inc.msg, 80) }}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 </section>
 
@@ -292,47 +316,49 @@
 
                     <div class="saas-card">
                         <div v-if="filteredTenants.length === 0" class="empty-state">No organizations match your search.</div>
-                        <table v-else class="saas-table">
-                            <thead>
-                                <tr>
-                                    <th>Organization</th>
-                                    <th>Slug</th>
-                                    <th>Users</th>
-                                    <th>Monitor Usage</th>
-                                    <th>Status</th>
-                                    <th>Last Activity</th>
-                                    <th>Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr v-for="t in filteredTenants" :key="t.id">
-                                    <td>
-                                        <span class="org-badge">{{ t.name.charAt(0).toUpperCase() }}</span>
-                                        <strong>{{ t.name }}</strong>
-                                    </td>
-                                    <td><code>{{ t.slug }}</code></td>
-                                    <td>{{ t.userCount }}</td>
-                                    <td>
-                                        <div class="mini-progress-wrap">
-                                            <div class="mini-bar-bg">
-                                                <div class="mini-bar-fill" :class="progressClass(t.monitorCount, t.max_monitors)" :style="{ width: Math.min(100, (t.monitorCount / t.max_monitors) * 100) + '%' }" />
+                        <div v-else class="table-responsive">
+                            <table class="saas-table">
+                                <thead>
+                                    <tr>
+                                        <th>Organization</th>
+                                        <th>Slug</th>
+                                        <th>Users</th>
+                                        <th>Monitor Usage</th>
+                                        <th>Status</th>
+                                        <th>Last Activity</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr v-for="t in filteredTenants" :key="t.id">
+                                        <td>
+                                            <span class="org-badge">{{ t.name.charAt(0).toUpperCase() }}</span>
+                                            <strong>{{ t.name }}</strong>
+                                        </td>
+                                        <td><code>{{ t.slug }}</code></td>
+                                        <td>{{ t.userCount }}</td>
+                                        <td>
+                                            <div class="mini-progress-wrap">
+                                                <div class="mini-bar-bg">
+                                                    <div class="mini-bar-fill" :class="progressClass(t.monitorCount, t.max_monitors)" :style="{ width: Math.min(100, (t.monitorCount / t.max_monitors) * 100) + '%' }" />
+                                                </div>
+                                                <span>{{ t.monitorCount }}/{{ t.max_monitors }}</span>
                                             </div>
-                                            <span>{{ t.monitorCount }}/{{ t.max_monitors }}</span>
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <span v-if="t.downCount > 0" class="pill pill-red">{{ t.downCount }} DOWN</span>
-                                        <span v-else class="pill pill-green">Healthy</span>
-                                    </td>
-                                    <td class="text-muted small">{{ t.lastActivity ? formatTime(t.lastActivity) : 'Never' }}</td>
-                                    <td>
-                                        <button class="btn-sm-action" @click="openEditLimit(t)">
-                                            <font-awesome-icon icon="edit" /> Edit Limit
-                                        </button>
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
+                                        </td>
+                                        <td>
+                                            <span v-if="t.downCount > 0" class="pill pill-red">{{ t.downCount }} DOWN</span>
+                                            <span v-else class="pill pill-green">Healthy</span>
+                                        </td>
+                                        <td class="text-muted small">{{ t.lastActivity ? formatTime(t.lastActivity) : 'Never' }}</td>
+                                        <td>
+                                            <button class="btn-sm-action" @click="openEditLimit(t)">
+                                                <font-awesome-icon icon="edit" /> Edit Limit
+                                            </button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 </section>
 
@@ -415,6 +441,7 @@ export default {
             recentRecoveries: [],
             currentlyDown: [],
             searchQuery: "",
+            mobileMenuOpen: false,
 
             // Edit limits
             editingTenant: null,
@@ -455,6 +482,11 @@ export default {
     },
 
     methods: {
+        selectTab(tab) {
+            this.currentTab = tab;
+            this.mobileMenuOpen = false;
+        },
+
         loadOverview() {
             this.loading = true;
             this.errorMsg = null;
@@ -584,6 +616,52 @@ export default {
     font-family: 'Inter', system-ui, sans-serif;
 }
 
+/* ---------- Mobile Header ---------- */
+.saas-mobile-header {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 56px;
+    background: #16171f;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    z-index: 100;
+    align-items: center;
+    padding: 0 16px;
+}
+.menu-toggle-btn {
+    background: transparent;
+    border: none;
+    color: rgba(255,255,255,0.75);
+    font-size: 1.2rem;
+    cursor: pointer;
+    padding: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.mobile-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: 8px;
+    font-weight: 700;
+    color: #fff;
+}
+.mobile-spacer {
+    width: 32px;
+}
+
+/* ---------- Sidebar Backdrop ---------- */
+.sidebar-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    backdrop-filter: blur(2px);
+    z-index: 199;
+}
+
 /* ---------- Sidebar ---------- */
 .saas-sidebar {
     width: 240px;
@@ -596,6 +674,8 @@ export default {
     top: 0;
     height: 100vh;
     overflow-y: auto;
+    transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 200;
 }
 
 .sidebar-brand {
@@ -1002,4 +1082,83 @@ code {
 .text-danger { color: #fc8181; }
 .text-success { color: #68d391; }
 .small { font-size: 0.78rem; }
+
+/* ---------- Responsiveness ---------- */
+.table-responsive {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 768px) {
+    .saas-shell {
+        flex-direction: column;
+    }
+    
+    .saas-mobile-header {
+        display: flex;
+    }
+    
+    .saas-sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        transform: translateX(-100%);
+        box-shadow: 10px 0 30px rgba(0,0,0,0.5);
+    }
+    
+    .saas-sidebar.menu-open {
+        transform: translateX(0);
+    }
+    
+    .saas-main {
+        padding: 80px 20px 30px; /* offset top height of mobile navbar */
+    }
+    
+    .section-header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+    }
+    
+    .btn-refresh, .saas-search {
+        width: 100%;
+        justify-content: center;
+        box-sizing: border-box;
+    }
+    
+    .stat-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+    }
+    
+    .stat-card {
+        padding: 14px;
+        gap: 10px;
+    }
+    
+    .stat-num {
+        font-size: 1.4rem;
+    }
+    
+    .two-col {
+        grid-template-columns: 1fr;
+    }
+    
+    .alert-banner {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+    }
+    .alert-link {
+        margin-left: 0 !important;
+    }
+}
+
+@media (max-width: 480px) {
+    .stat-grid {
+        grid-template-columns: 1fr;
+    }
+}
 </style>
