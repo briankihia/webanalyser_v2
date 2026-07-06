@@ -42,6 +42,8 @@ class User extends BeanModel {
         return jwt.sign(
             {
                 username: user.username,
+                role: user.role,
+                tenant_id: user.tenant_id,
                 h: shake256(user.password, SHAKE256_LENGTH),
             },
             jwtSecret

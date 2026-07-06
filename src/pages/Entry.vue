@@ -21,9 +21,20 @@ export default {
             showLanding: false,
         };
     },
+
+    watch: {
+        // Fires when socket auth completes (page refresh scenario)
+        "$root.loggedIn"(loggedIn) {
+            if (loggedIn) {
+                this.redirectByRole();
+            }
+        },
+    },
+
     async mounted() {
+        // Already logged in (fast path — rare on refresh but handles navigate-back)
         if (this.$root.loggedIn) {
-            this.$router.push("/dashboard");
+            this.redirectByRole();
             return;
         }
 
@@ -51,5 +62,16 @@ export default {
             alert("Cannot connect to the backend server. Did you start the backend server? (npm run start-server-dev)");
         }
     },
+
+    methods: {
+        redirectByRole() {
+            if (this.$root.userRole === "system_admin") {
+                this.$router.push("/saas-portal");
+            } else {
+                this.$router.push("/dashboard");
+            }
+        },
+    },
 };
 </script>
+

@@ -22,7 +22,7 @@ class DockerHost {
         let bean;
 
         if (dockerHostID) {
-            bean = await R.findOne("docker_host", " id = ? AND user_id = ? ", [dockerHostID, userID]);
+            bean = await R.findOne("docker_host", " id = ? AND tenant_id = ? ", [dockerHostID, userID]);
 
             if (!bean) {
                 throw new Error("docker host not found");
@@ -31,7 +31,7 @@ class DockerHost {
             bean = R.dispense("docker_host");
         }
 
-        bean.user_id = userID;
+        bean.tenant_id = userID;
         bean.docker_daemon = dockerHost.dockerDaemon;
         bean.docker_type = dockerHost.dockerType;
         bean.name = dockerHost.name;
@@ -48,7 +48,7 @@ class DockerHost {
      * @returns {Promise<void>}
      */
     static async delete(dockerHostID, userID) {
-        let bean = await R.findOne("docker_host", " id = ? AND user_id = ? ", [dockerHostID, userID]);
+        let bean = await R.findOne("docker_host", " id = ? AND tenant_id = ? ", [dockerHostID, userID]);
 
         if (!bean) {
             throw new Error("docker host not found");

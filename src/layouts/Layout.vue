@@ -13,165 +13,165 @@
         </div>
 
         <!-- Desktop header -->
-        <header v-if="!$root.isMobile" class="d-flex flex-wrap justify-content-center py-3 mb-3 border-bottom">
-            <router-link
-                to="/dashboard"
-                class="d-flex align-items-center mb-3 mb-md-0 me-md-auto text-dark text-decoration-none"
-            >
-                <span class="brand-lockup ms-4">
-                    <svg class="brand-mark" width="34" height="18" viewBox="0 0 40 20" aria-hidden="true">
-                        <path d="M2 10 H12 L15 4 L19 17 L22 7 L24 10 H31" fill="none" stroke="#b6ff3a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-                        <circle cx="33.5" cy="10" r="1.8" fill="#b6ff3a"/>
-                    </svg>
-                    <span class="fs-4 title">Watchtower</span>
-                </span>
-            </router-link>
+            <header v-if="!$root.isMobile" class="d-flex flex-wrap justify-content-center py-3 mb-3 border-bottom">
+                <router-link
+                    to="/dashboard"
+                    class="d-flex align-items-center mb-3 mb-md-0 me-md-auto text-dark text-decoration-none"
+                >
+                    <span class="brand-lockup ms-4">
+                        <svg class="brand-mark" width="34" height="18" viewBox="0 0 40 20" aria-hidden="true">
+                            <path d="M2 10 H12 L15 4 L19 17 L22 7 L24 10 H31" fill="none" stroke="#b6ff3a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <circle cx="33.5" cy="10" r="1.8" fill="#b6ff3a"/>
+                        </svg>
+                        <span class="fs-4 title">Watchtower</span>
+                    </span>
+                </router-link>
 
-            <a
-                v-if="hasNewVersion"
-                target="_blank"
-                href="https://github.com/louislam/uptime-kuma/releases"
-                class="btn btn-primary me-3"
-            >
-                <font-awesome-icon icon="arrow-alt-circle-up" />
-                {{ $t("New Update") }}
-            </a>
+                <a
+                    v-if="hasNewVersion"
+                    target="_blank"
+                    href="https://github.com/louislam/uptime-kuma/releases"
+                    class="btn btn-primary me-3"
+                >
+                    <font-awesome-icon icon="arrow-alt-circle-up" />
+                    {{ $t("New Update") }}
+                </a>
 
-            <ul class="nav nav-pills">
-                <li v-if="$root.loggedIn" class="nav-item me-2">
-                    <router-link to="/manage-status-page" class="nav-link">
-                        <font-awesome-icon icon="stream" />
-                        {{ $t("Status Pages") }}
-                    </router-link>
-                </li>
-                <li v-if="$root.loggedIn" class="nav-item me-2">
-                    <router-link to="/dashboard" class="nav-link">
-                        <font-awesome-icon icon="tachometer-alt" />
-                        {{ $t("Dashboard") }}
-                    </router-link>
-                </li>
-                <li v-if="$root.loggedIn" class="nav-item">
-                    <div class="dropdown dropdown-profile-pic">
-                        <div class="nav-link" data-bs-toggle="dropdown">
-                            <div class="profile-pic">{{ $root.usernameFirstChar }}</div>
-                            <font-awesome-icon icon="angle-down" />
+                <ul class="nav nav-pills">
+                    <li v-if="$root.loggedIn" class="nav-item me-2">
+                        <router-link to="/manage-status-page" class="nav-link">
+                            <font-awesome-icon icon="stream" />
+                            {{ $t("Status Pages") }}
+                        </router-link>
+                    </li>
+                    <li v-if="$root.loggedIn" class="nav-item me-2">
+                        <router-link to="/dashboard" class="nav-link">
+                            <font-awesome-icon icon="tachometer-alt" />
+                            {{ $t("Dashboard") }}
+                        </router-link>
+                    </li>
+                    <li v-if="$root.loggedIn" class="nav-item">
+                        <div class="dropdown dropdown-profile-pic">
+                            <div class="nav-link" data-bs-toggle="dropdown">
+                                <div class="profile-pic">{{ $root.usernameFirstChar }}</div>
+                                <font-awesome-icon icon="angle-down" />
+                            </div>
+
+                            <!-- Header's Dropdown Menu -->
+                            <ul class="dropdown-menu">
+                                <!-- Username -->
+                                <li>
+                                    <i18n-t
+                                        v-if="$root.username != null"
+                                        tag="span"
+                                        keypath="signedInDisp"
+                                        class="dropdown-item-text"
+                                    >
+                                        <strong>{{ $root.username }}</strong>
+                                    </i18n-t>
+                                    <span v-if="$root.username == null" class="dropdown-item-text">
+                                        {{ $t("signedInDispDisabled") }}
+                                    </span>
+                                </li>
+
+                                <li><hr class="dropdown-divider" /></li>
+
+                                <!-- Functions -->
+                                <li>
+                                    <router-link
+                                        to="/maintenance"
+                                        class="dropdown-item"
+                                        :class="{ active: $route.path.includes('manage-maintenance') }"
+                                    >
+                                        <font-awesome-icon icon="wrench" />
+                                        {{ $t("Maintenance") }}
+                                    </router-link>
+                                </li>
+
+                                <li>
+                                    <router-link
+                                        to="/settings/general"
+                                        class="dropdown-item"
+                                        :class="{ active: $route.path.includes('settings') }"
+                                    >
+                                        <font-awesome-icon icon="cog" />
+                                        {{ $t("Settings") }}
+                                    </router-link>
+                                </li>
+
+                                <li>
+                                    <a
+                                        href="https://github.com/louislam/uptime-kuma/wiki"
+                                        class="dropdown-item"
+                                        target="_blank"
+                                    >
+                                        <font-awesome-icon icon="info-circle" />
+                                        {{ $t("Help") }}
+                                    </a>
+                                </li>
+
+                                <li v-if="$root.loggedIn && $root.socket.token !== 'autoLogin'">
+                                    <button class="dropdown-item" @click="$root.logout">
+                                        <font-awesome-icon icon="sign-out-alt" />
+                                        {{ $t("Logout") }}
+                                    </button>
+                                </li>
+                            </ul>
                         </div>
+                    </li>
+                </ul>
+            </header>
 
-                        <!-- Header's Dropdown Menu -->
-                        <ul class="dropdown-menu">
-                            <!-- Username -->
-                            <li>
-                                <i18n-t
-                                    v-if="$root.username != null"
-                                    tag="span"
-                                    keypath="signedInDisp"
-                                    class="dropdown-item-text"
-                                >
-                                    <strong>{{ $root.username }}</strong>
-                                </i18n-t>
-                                <span v-if="$root.username == null" class="dropdown-item-text">
-                                    {{ $t("signedInDispDisabled") }}
-                                </span>
-                            </li>
+            <!-- Mobile header -->
+            <header v-else class="d-flex flex-wrap justify-content-center pt-2 pb-2 mb-3">
+                <router-link to="/dashboard" class="d-flex align-items-center text-dark text-decoration-none">
+                    <span class="brand-lockup ms-2">
+                        <svg class="brand-mark" width="30" height="16" viewBox="0 0 40 20" aria-hidden="true">
+                            <path d="M2 10 H12 L15 4 L19 17 L22 7 L24 10 H31" fill="none" stroke="#b6ff3a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <circle cx="33.5" cy="10" r="1.8" fill="#b6ff3a"/>
+                        </svg>
+                        <span class="fs-4 title">Watchtower</span>
+                    </span>
+                </router-link>
+            </header>
 
-                            <li><hr class="dropdown-divider" /></li>
+            <main>
+                <router-view v-if="$root.loggedIn" />
+                <Login v-else-if="$root.allowLoginDialog" />
+            </main>
 
-                            <!-- Functions -->
-                            <li>
-                                <router-link
-                                    to="/maintenance"
-                                    class="dropdown-item"
-                                    :class="{ active: $route.path.includes('manage-maintenance') }"
-                                >
-                                    <font-awesome-icon icon="wrench" />
-                                    {{ $t("Maintenance") }}
-                                </router-link>
-                            </li>
+            <!-- Mobile Only -->
+            <div v-if="$root.isMobile" style="width: 100%; height: calc(60px + env(safe-area-inset-bottom))" />
+            <nav v-if="$root.isMobile && $root.loggedIn" class="bottom-nav">
+                <router-link to="/dashboard" class="nav-link">
+                    <div><font-awesome-icon icon="tachometer-alt" /></div>
+                    {{ $t("Home") }}
+                </router-link>
 
-                            <li>
-                                <router-link
-                                    to="/settings/general"
-                                    class="dropdown-item"
-                                    :class="{ active: $route.path.includes('settings') }"
-                                >
-                                    <font-awesome-icon icon="cog" />
-                                    {{ $t("Settings") }}
-                                </router-link>
-                            </li>
+                <router-link to="/list" class="nav-link">
+                    <div><font-awesome-icon icon="list" /></div>
+                    {{ $t("List") }}
+                </router-link>
 
-                            <li>
-                                <a
-                                    href="https://github.com/louislam/uptime-kuma/wiki"
-                                    class="dropdown-item"
-                                    target="_blank"
-                                >
-                                    <font-awesome-icon icon="info-circle" />
-                                    {{ $t("Help") }}
-                                </a>
-                            </li>
+                <router-link to="/add" class="nav-link">
+                    <div><font-awesome-icon icon="plus" /></div>
+                    {{ $t("Add") }}
+                </router-link>
 
-                            <li v-if="$root.loggedIn && $root.socket.token !== 'autoLogin'">
-                                <button class="dropdown-item" @click="$root.logout">
-                                    <font-awesome-icon icon="sign-out-alt" />
-                                    {{ $t("Logout") }}
-                                </button>
-                            </li>
-                        </ul>
-                    </div>
-                </li>
-            </ul>
-        </header>
+                <router-link to="/settings" class="nav-link">
+                    <div><font-awesome-icon icon="cog" /></div>
+                    {{ $t("Settings") }}
+                </router-link>
+            </nav>
 
-        <!-- Mobile header -->
-        <header v-else class="d-flex flex-wrap justify-content-center pt-2 pb-2 mb-3">
-            <router-link to="/dashboard" class="d-flex align-items-center text-dark text-decoration-none">
-                <span class="brand-lockup ms-2">
-                    <svg class="brand-mark" width="30" height="16" viewBox="0 0 40 20" aria-hidden="true">
-                        <path d="M2 10 H12 L15 4 L19 17 L22 7 L24 10 H31" fill="none" stroke="#b6ff3a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-                        <circle cx="33.5" cy="10" r="1.8" fill="#b6ff3a"/>
-                    </svg>
-                    <span class="fs-4 title">Watchtower</span>
-                </span>
-            </router-link>
-        </header>
-
-        <main>
-            <router-view v-if="$root.loggedIn" />
-            <Login v-if="!$root.loggedIn && $root.allowLoginDialog" />
-        </main>
-
-        <!-- Mobile Only -->
-        <div v-if="$root.isMobile" style="width: 100%; height: calc(60px + env(safe-area-inset-bottom))" />
-        <nav v-if="$root.isMobile && $root.loggedIn" class="bottom-nav">
-            <router-link to="/dashboard" class="nav-link">
-                <div><font-awesome-icon icon="tachometer-alt" /></div>
-                {{ $t("Home") }}
-            </router-link>
-
-            <router-link to="/list" class="nav-link">
-                <div><font-awesome-icon icon="list" /></div>
-                {{ $t("List") }}
-            </router-link>
-
-            <router-link to="/add" class="nav-link">
-                <div><font-awesome-icon icon="plus" /></div>
-                {{ $t("Add") }}
-            </router-link>
-
-            <router-link to="/settings" class="nav-link">
-                <div><font-awesome-icon icon="cog" /></div>
-                {{ $t("Settings") }}
-            </router-link>
-        </nav>
-
-        <button
-            v-if="numActiveToasts != 0"
-            type="button"
-            class="btn btn-normal clear-all-toast-btn"
-            @click="clearToasts"
-        >
-            <font-awesome-icon icon="times" />
-        </button>
+            <button
+                v-if="numActiveToasts != 0"
+                type="button"
+                class="btn btn-normal clear-all-toast-btn"
+                @click="clearToasts"
+            >
+                <font-awesome-icon icon="times" />
+            </button>
     </div>
 </template>
 
@@ -449,6 +449,59 @@ main {
 @media (max-width: 770px) {
     .clear-all-toast-btn {
         bottom: 72px;
+    }
+}
+
+.system-admin-layout {
+    display: flex;
+    min-height: 100vh;
+    width: 100%;
+    background-color: var(--se-bg);
+
+    .system-admin-sidebar {
+        width: 260px;
+        background-color: #1e1e24;
+        border-right: 1px solid rgba(255, 255, 255, 0.08);
+        display: flex;
+        flex-direction: column;
+        flex-shrink: 0;
+
+        .sidebar-brand {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            font-size: 1.1rem;
+            letter-spacing: 0.05em;
+        }
+
+        .sidebar-menu {
+            margin-top: 1.5rem;
+            flex-grow: 1;
+
+            .menu-link {
+                color: rgba(255, 255, 255, 0.65);
+                text-decoration: none;
+                font-weight: 500;
+                font-size: 0.95rem;
+                transition: all 0.2s ease-in-out;
+
+                &:hover {
+                    background-color: rgba(255, 255, 255, 0.05);
+                    color: #fff;
+                }
+
+                &.active {
+                    background-color: var(--se-primary, #b6ff3a);
+                    color: #000 !important;
+                    font-weight: 600;
+                }
+            }
+        }
+    }
+
+    .system-admin-content {
+        flex-grow: 1;
+        overflow-y: auto;
+        height: 100vh;
+        background-color: var(--se-bg);
     }
 }
 </style>

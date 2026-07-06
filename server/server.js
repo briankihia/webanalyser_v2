@@ -359,6 +359,10 @@ let needSetup = false;
     const statusPageRouter = require("./routers/status-page-router");
     app.use(statusPageRouter);
 
+    // Stripe Billing Router
+    const { initBilling } = require("./billing");
+    initBilling(app);
+
     // Universal Route Handler, must be at the end of all express routes.
     app.get("*", async (_request, response) => {
         if (_request.originalUrl.startsWith("/upload/")) {
@@ -697,9 +701,18 @@ let needSetup = false;
                     );
                 }
 
+                // Create default system admin tenant
+                let tenant = R.dispense("tenant");
+                tenant.name = "System Admin Organization";
+                tenant.slug = "admin-org";
+                tenant.max_monitors = 1000;
+                let tenantId = await R.store(tenant);
+
                 let user = R.dispense("user");
                 user.username = username;
                 user.password = await passwordHash.generate(password);
+                user.role = "system_admin";
+                user.tenant_id = tenantId;
                 await R.store(user);
 
                 needSetup = false;
@@ -718,6 +731,261 @@ let needSetup = false;
             }
         });
 
+        socket.on("onboardTenant", async (tenantName, tenantSlug, adminUsername, adminPassword, callback) => {
+            try {
+                checkLogin(socket);
+                if (socket.userRole !== "system_admin") {
+                    throw new Error("Only system administrators can onboard new tenants.");
+                }
+
+                // Validate parameters
+                if (!tenantName || !tenantSlug || !adminUsername || !adminPassword) {
+                    throw new Error("All fields are required.");
+                }
+
+                const cleanSlug = tenantSlug.trim().toLowerCase();
+                if (!/^[a-z0-9-]+$/.test(cleanSlug)) {
+                    throw new Error("Organization URL can only contain letters, numbers, and dashes");
+                }
+
+                // Check if tenant slug exists
+                let existingTenant = await R.findOne("tenant", " slug = ? ", [cleanSlug]);
+                if (existingTenant) {
+                    throw new Error("Organization URL already exists");
+                }
+
+                // Check if username exists
+                let existingUser = await R.findOne("user", " username = ? ", [adminUsername.trim()]);
+                if (existingUser) {
+                    throw new Error("Username already exists");
+                }
+
+                // Create tenant
+                let tenant = R.dispense("tenant");
+                tenant.name = tenantName.trim();
+                tenant.slug = cleanSlug;
+                tenant.max_monitors = 5;
+                let tenantId = await R.store(tenant);
+
+                // Create tenant admin
+                let user = R.dispense("user");
+                user.username = adminUsername.trim();
+                user.password = await passwordHash.generate(adminPassword);
+                user.role = "admin";
+                user.tenant_id = tenantId;
+                await R.store(user);
+
+                callback({
+                    ok: true,
+                    msg: "Tenant onboarded successfully.",
+                });
+            } catch (e) {
+                callback({
+                    ok: false,
+                    msg: e.message,
+                });
+            }
+        });
+
+        socket.on("inviteTeamMember", async (username, password, callback) => {
+            try {
+                checkLogin(socket);
+                if (socket.userRole !== "admin" && socket.userRole !== "system_admin") {
+                    throw new Error("Only tenant administrators can invite team members.");
+                }
+
+                if (!username || !password) {
+                    throw new Error("Username and password are required.");
+                }
+
+                let existingUser = await R.findOne("user", " username = ? ", [username.trim()]);
+                if (existingUser) {
+                    throw new Error("Username already exists");
+                }
+
+                let user = R.dispense("user");
+                user.username = username.trim();
+                user.password = await passwordHash.generate(password);
+                user.role = "member";
+                user.tenant_id = socket.tenantID;
+                await R.store(user);
+
+                callback({
+                    ok: true,
+                    msg: "Team member invited successfully.",
+                });
+            } catch (e) {
+                callback({
+                    ok: false,
+                    msg: e.message,
+                });
+            }
+        });
+
+        socket.on("getTeamMembers", async (callback) => {
+            try {
+                checkLogin(socket);
+                let members = await R.find("user", " tenant_id = ? ORDER BY username ", [socket.tenantID]);
+                callback({
+                    ok: true,
+                    data: members.map(m => ({
+                        id: m.id,
+                        username: m.username,
+                        role: m.role,
+                        active: m.active
+                    }))
+                });
+            } catch (e) {
+                callback({
+                    ok: false,
+                    msg: e.message
+                });
+            }
+        });
+
+        socket.on("getSystemAdminOverview", async (callback) => {
+            console.log("[SERVER] getSystemAdminOverview received. socket.userID=", socket.userID, "socket.userRole=", socket.userRole);
+            try {
+                checkLogin(socket);
+                if (socket.userRole !== "system_admin") {
+                    throw new Error("Access denied. Only system administrators can access this.");
+                }
+
+                // --- Global Stats ---
+                const totalTenants = await R.count("tenant");
+                const totalUsers = await R.count("user");
+                const totalMonitors = await R.count("monitor");
+
+                // Monitor status breakdown
+                const monitorsUp = await R.count("monitor", " active = 1 ");
+                const monitorsDown = await R.getCell(
+                    "SELECT COUNT(*) FROM heartbeat WHERE id IN (SELECT MAX(id) FROM heartbeat GROUP BY monitor_id) AND status = 0",
+                    []
+                ) || 0;
+                const monitorsPending = await R.getCell(
+                    "SELECT COUNT(*) FROM heartbeat WHERE id IN (SELECT MAX(id) FROM heartbeat GROUP BY monitor_id) AND status = 2",
+                    []
+                ) || 0;
+
+                // --- Recent Incidents (DOWN events in last 48h across all tenants) ---
+                const recentIncidents = await R.getAll(`
+                    SELECT h.time, h.msg, h.status, m.name AS monitor_name, m.url, t.name AS org_name
+                    FROM heartbeat h
+                    JOIN monitor m ON h.monitor_id = m.id
+                    LEFT JOIN tenant t ON m.tenant_id = t.id
+                    WHERE h.important = 1 AND h.status = 0
+                    AND h.time > datetime('now', '-48 hours')
+                    ORDER BY h.time DESC
+                    LIMIT 20
+                `, []);
+
+                // --- Recently Recovered (UP after DOWN in last 48h) ---
+                const recentRecoveries = await R.getAll(`
+                    SELECT h.time, m.name AS monitor_name, t.name AS org_name
+                    FROM heartbeat h
+                    JOIN monitor m ON h.monitor_id = m.id
+                    LEFT JOIN tenant t ON m.tenant_id = t.id
+                    WHERE h.important = 1 AND h.status = 1
+                    AND h.time > datetime('now', '-48 hours')
+                    ORDER BY h.time DESC
+                    LIMIT 10
+                `, []);
+
+                // --- Currently DOWN monitors ---
+                const currentlyDown = await R.getAll(`
+                    SELECT m.name AS monitor_name, m.url, t.name AS org_name, h.time AS down_since, h.msg
+                    FROM heartbeat h
+                    JOIN monitor m ON h.monitor_id = m.id
+                    LEFT JOIN tenant t ON m.tenant_id = t.id
+                    WHERE h.id IN (SELECT MAX(id) FROM heartbeat GROUP BY monitor_id)
+                    AND h.status = 0
+                    ORDER BY h.time ASC
+                `, []);
+
+                // --- Per-Tenant stats ---
+                let tenants = await R.findAll("tenant", " ORDER BY id DESC ");
+                let tenantList = [];
+
+                for (let t of tenants) {
+                    const monitorCount = await R.count("monitor", " tenant_id = ? ", [t.id]);
+                    const userCount = await R.count("user", " tenant_id = ? ", [t.id]);
+                    const lastActivity = await R.getCell(
+                        "SELECT MAX(h.time) FROM heartbeat h JOIN monitor m ON h.monitor_id = m.id WHERE m.tenant_id = ?",
+                        [t.id]
+                    );
+                    const downCount = await R.getCell(`
+                        SELECT COUNT(*) FROM heartbeat h
+                        JOIN monitor m ON h.monitor_id = m.id
+                        WHERE m.tenant_id = ?
+                        AND h.id IN (SELECT MAX(id) FROM heartbeat GROUP BY monitor_id)
+                        AND h.status = 0
+                    `, [t.id]) || 0;
+
+                    tenantList.push({
+                        id: t.id,
+                        name: t.name,
+                        slug: t.slug,
+                        max_monitors: t.max_monitors || 5,
+                        monitorCount,
+                        userCount,
+                        downCount: parseInt(downCount),
+                        lastActivity: lastActivity || null,
+                    });
+                }
+
+                console.log("[SERVER] getSystemAdminOverview success. tenants:", tenantList.length);
+                callback({
+                    ok: true,
+                    stats: {
+                        totalTenants,
+                        totalUsers,
+                        totalMonitors,
+                        monitorsUp: parseInt(monitorsUp),
+                        monitorsDown: parseInt(monitorsDown),
+                        monitorsPending: parseInt(monitorsPending),
+                    },
+                    tenants: tenantList,
+                    recentIncidents,
+                    recentRecoveries,
+                    currentlyDown,
+                });
+            } catch (e) {
+                console.log("[SERVER] getSystemAdminOverview error:", e.message);
+                callback({
+                    ok: false,
+                    msg: e.message
+                });
+            }
+        });
+
+
+        socket.on("updateTenantMaxMonitors", async (tenantId, maxMonitors, callback) => {
+            try {
+                checkLogin(socket);
+                if (socket.userRole !== "system_admin") {
+                    throw new Error("Access denied. Only system administrators can perform this action.");
+                }
+
+                let tenant = await R.findOne("tenant", " id = ? ", [tenantId]);
+                if (!tenant) {
+                    throw new Error("Tenant not found.");
+                }
+
+                tenant.max_monitors = parseInt(maxMonitors) || 5;
+                await R.store(tenant);
+
+                callback({
+                    ok: true,
+                    msg: "Tenant limits updated successfully."
+                });
+            } catch (e) {
+                callback({
+                    ok: false,
+                    msg: e.message
+                });
+            }
+        });
+
         // ***************************
         // Auth Only API
         // ***************************
@@ -726,6 +994,18 @@ let needSetup = false;
         socket.on("add", async (monitor, callback) => {
             try {
                 checkLogin(socket);
+
+                // SaaS limits enforcement
+                let tenant = await R.findOne("tenant", " id = ? ", [socket.tenantID]);
+                if (!tenant) {
+                    throw new Error("Organization not found");
+                }
+                const maxMonitors = tenant.max_monitors || 5;
+                const currentCount = await R.count("monitor", " tenant_id = ? ", [socket.tenantID]);
+                if (currentCount >= maxMonitors) {
+                    throw new Error(`You have reached your limit of ${maxMonitors} monitors. Please upgrade your subscription.`);
+                }
+
                 let bean = R.dispense("monitor");
 
                 let notificationIDList = monitor.notificationIDList;
@@ -768,6 +1048,7 @@ let needSetup = false;
                     bean.retry_only_on_status_code_failure = monitor.retryOnlyOnStatusCodeFailure;
                 }
                 bean.user_id = socket.userID;
+                bean.tenant_id = socket.tenantID;
 
                 bean.validate();
 
@@ -778,10 +1059,10 @@ let needSetup = false;
                 await server.sendUpdateMonitorIntoList(socket, bean.id);
 
                 if (monitor.active !== false) {
-                    await startMonitor(socket.userID, bean.id);
+                    await startMonitor(socket.tenantID, bean.id);
                 }
 
-                log.info("monitor", `Added Monitor: ${bean.id} User ID: ${socket.userID}`);
+                log.info("monitor", `Added Monitor: ${bean.id} Tenant ID: ${socket.tenantID}`);
 
                 callback({
                     ok: true,
@@ -790,7 +1071,7 @@ let needSetup = false;
                     monitorID: bean.id,
                 });
             } catch (e) {
-                log.error("monitor", `Error adding Monitor: ${monitor.id} User ID: ${socket.userID}`);
+                log.error("monitor", `Error adding Monitor: ${monitor.id} Tenant ID: ${socket.tenantID}`);
 
                 callback({
                     ok: false,
@@ -807,7 +1088,7 @@ let needSetup = false;
 
                 let bean = await R.findOne("monitor", " id = ? ", [monitor.id]);
 
-                if (bean.user_id !== socket.userID) {
+                if (bean.tenant_id !== socket.tenantID) {
                     throw new Error("Permission denied.");
                 }
 
@@ -955,7 +1236,7 @@ let needSetup = false;
                 await updateMonitorNotification(bean.id, monitor.notificationIDList);
 
                 if (await Monitor.isActive(bean.id, bean.active)) {
-                    await restartMonitor(socket.userID, bean.id);
+                    await restartMonitor(socket.tenantID, bean.id);
                 }
 
                 await server.sendUpdateMonitorIntoList(socket, bean.id);
@@ -995,9 +1276,9 @@ let needSetup = false;
             try {
                 checkLogin(socket);
 
-                log.info("monitor", `Get Monitor: ${monitorID} User ID: ${socket.userID}`);
+                log.info("monitor", `Get Monitor: ${monitorID} Tenant ID: ${socket.tenantID}`);
 
-                let monitor = await R.findOne("monitor", " id = ? AND user_id = ? ", [monitorID, socket.userID]);
+                let monitor = await R.findOne("monitor", " id = ? AND tenant_id = ? ", [monitorID, socket.tenantID]);
                 const monitorData = [{ id: monitor.id, active: monitor.active }];
                 const preloadData = await Monitor.preparePreloadData(monitorData);
                 callback({
@@ -1072,7 +1353,7 @@ let needSetup = false;
         socket.on("resumeMonitor", async (monitorID, callback) => {
             try {
                 checkLogin(socket);
-                await startMonitor(socket.userID, monitorID);
+                await startMonitor(socket.tenantID, monitorID);
                 await server.sendUpdateMonitorIntoList(socket, monitorID);
 
                 callback({
@@ -1091,7 +1372,7 @@ let needSetup = false;
         socket.on("pauseMonitor", async (monitorID, callback) => {
             try {
                 checkLogin(socket);
-                await pauseMonitor(socket.userID, monitorID);
+                await pauseMonitor(socket.tenantID, monitorID);
                 await server.sendUpdateMonitorIntoList(socket, monitorID);
 
                 callback({
@@ -1120,17 +1401,17 @@ let needSetup = false;
                 const startTime = Date.now();
 
                 // Check if this is a group monitor
-                const monitor = await R.findOne("monitor", " id = ? AND user_id = ? ", [monitorID, socket.userID]);
+                const monitor = await R.findOne("monitor", " id = ? AND tenant_id = ? ", [monitorID, socket.tenantID]);
 
                 // Log with context about deletion type
                 if (monitor && monitor.type === "group") {
                     if (deleteChildren) {
-                        log.info("manage", `Delete Group and Children: ${monitorID} User ID: ${socket.userID}`);
+                        log.info("manage", `Delete Group and Children: ${monitorID} Tenant ID: ${socket.tenantID}`);
                     } else {
-                        log.info("manage", `Delete Group (unlink children): ${monitorID} User ID: ${socket.userID}`);
+                        log.info("manage", `Delete Group (unlink children): ${monitorID} Tenant ID: ${socket.tenantID}`);
                     }
                 } else {
-                    log.info("manage", `Delete Monitor: ${monitorID} User ID: ${socket.userID}`);
+                    log.info("manage", `Delete Monitor: ${monitorID} Tenant ID: ${socket.tenantID}`);
                 }
 
                 if (monitor && monitor.type === "group") {
@@ -1141,7 +1422,7 @@ let needSetup = false;
                         // Delete all child monitors recursively
                         if (children && children.length > 0) {
                             for (const child of children) {
-                                await Monitor.deleteMonitorRecursively(child.id, socket.userID);
+                                await Monitor.deleteMonitorRecursively(child.id, socket.tenantID);
                                 await server.sendDeleteMonitorFromList(socket, child.id);
                             }
                         }
@@ -1159,7 +1440,7 @@ let needSetup = false;
                 }
 
                 // Delete the monitor itself
-                await Monitor.deleteMonitor(monitorID, socket.userID);
+                await Monitor.deleteMonitor(monitorID, socket.tenantID);
 
                 // Fix #2880
                 apicache.clear();
@@ -1367,8 +1648,21 @@ let needSetup = false;
 
                 let count;
                 if (monitorID == null) {
-                    count = await R.count("heartbeat", "important = 1");
+                    if (socket.userRole === "system_admin") {
+                        count = await R.count("heartbeat", "important = 1");
+                    } else {
+                        count = await R.getCell(
+                            "SELECT COUNT(*) FROM heartbeat WHERE important = 1 AND monitor_id IN (SELECT id FROM monitor WHERE tenant_id = ?)",
+                            [socket.tenantID]
+                        ) || 0;
+                    }
                 } else {
+                    if (socket.userRole !== "system_admin") {
+                        const owns = await R.getCell("SELECT COUNT(*) FROM monitor WHERE id = ? AND tenant_id = ?", [monitorID, socket.tenantID]);
+                        if (!owns) {
+                            throw new Error("Access denied. You do not own this monitor.");
+                        }
+                    }
                     count = await R.count("heartbeat", "monitor_id = ? AND important = 1", [monitorID]);
                 }
 
@@ -1390,17 +1684,37 @@ let needSetup = false;
 
                 let list;
                 if (monitorID == null) {
-                    list = await R.find(
-                        "heartbeat",
-                        `
-                        important = 1
-                        ORDER BY time DESC
-                        LIMIT ?
-                        OFFSET ?
-                    `,
-                        [count, offset]
-                    );
+                    if (socket.userRole === "system_admin") {
+                        list = await R.find(
+                            "heartbeat",
+                            `
+                            important = 1
+                            ORDER BY time DESC
+                            LIMIT ?
+                            OFFSET ?
+                        `,
+                            [count, offset]
+                        );
+                    } else {
+                        list = await R.find(
+                            "heartbeat",
+                            `
+                            important = 1
+                            AND monitor_id IN (SELECT id FROM monitor WHERE tenant_id = ?)
+                            ORDER BY time DESC
+                            LIMIT ?
+                            OFFSET ?
+                        `,
+                            [socket.tenantID, count, offset]
+                        );
+                    }
                 } else {
+                    if (socket.userRole !== "system_admin") {
+                        const owns = await R.getCell("SELECT COUNT(*) FROM monitor WHERE id = ? AND tenant_id = ?", [monitorID, socket.tenantID]);
+                        if (!owns) {
+                            throw new Error("Access denied. You do not own this monitor.");
+                        }
+                    }
                     list = await R.find(
                         "heartbeat",
                         `
@@ -1794,8 +2108,8 @@ async function updateMonitorNotification(monitorID, notificationIDList) {
  * @returns {Promise<void>}
  * @throws {Error} The specified user does not own the monitor
  */
-async function checkOwner(userID, monitorID) {
-    let row = await R.getRow("SELECT id FROM monitor WHERE id = ? AND user_id = ? ", [monitorID, userID]);
+async function checkOwner(tenantID, monitorID) {
+    let row = await R.getRow("SELECT id FROM monitor WHERE id = ? AND tenant_id = ? ", [monitorID, tenantID]);
 
     if (!row) {
         throw new Error("You do not own this monitor.");
@@ -1811,7 +2125,9 @@ async function checkOwner(userID, monitorID) {
  */
 async function afterLogin(socket, user) {
     socket.userID = user.id;
-    socket.join(user.id);
+    socket.tenantID = user.tenant_id;
+    socket.userRole = user.role;
+    socket.join(user.tenant_id);
 
     let monitorList = await server.sendMonitorList(socket);
     await Promise.allSettled([
@@ -1830,7 +2146,7 @@ async function afterLogin(socket, user) {
     const monitorPromises = [];
     for (let monitorID in monitorList) {
         monitorPromises.push(sendHeartbeatList(socket, monitorID));
-        monitorPromises.push(Monitor.sendStats(io, monitorID, user.id));
+        monitorPromises.push(Monitor.sendStats(io, monitorID, user.tenant_id));
     }
 
     await Promise.all(monitorPromises);
@@ -1878,53 +2194,100 @@ async function initDatabase(testMode = false) {
 
 /**
  * Start the specified monitor
- * @param {number} userID ID of user who owns monitor
+ * @param {number} tenantID ID of tenant who owns monitor
  * @param {number} monitorID ID of monitor to start
  * @returns {Promise<void>}
  */
-async function startMonitor(userID, monitorID) {
-    await checkOwner(userID, monitorID);
+async function startMonitor(tenantID, monitorID) {
+    await checkOwner(tenantID, monitorID);
 
-    log.info("manage", `Resume Monitor: ${monitorID} User ID: ${userID}`);
+    log.info("manage", `Resume Monitor: ${monitorID} Tenant ID: ${tenantID}`);
 
-    await R.exec("UPDATE monitor SET active = 1 WHERE id = ? AND user_id = ? ", [monitorID, userID]);
+    await R.exec("UPDATE monitor SET active = 1 WHERE id = ? AND tenant_id = ? ", [monitorID, tenantID]);
 
     let monitor = await R.findOne("monitor", " id = ? ", [monitorID]);
+    const activeReplicas = parseInt(process.env.TOTAL_REPLICAS) || 1;
+    const replicaIndex = parseInt(process.env.REPLICA_INDEX) || 0;
 
-    if (monitor.id in server.monitorList) {
-        await server.monitorList[monitor.id].stop();
+    if ((monitor.id % activeReplicas) === replicaIndex) {
+        if (monitor.id in server.monitorList) {
+            await server.monitorList[monitor.id].stop();
+        }
+        server.monitorList[monitor.id] = monitor;
+        await monitor.start(io);
+    } else {
+        log.info("manage", `Monitor ${monitorID} belongs to another replica. It will be picked up by that replica shortly.`);
     }
-
-    server.monitorList[monitor.id] = monitor;
-    await monitor.start(io);
 }
 
 /**
  * Restart a given monitor
- * @param {number} userID ID of user who owns monitor
- * @param {number} monitorID ID of monitor to start
+ * @param {number} tenantID ID of tenant who owns monitor
+ * @param {number} monitorID ID of monitor to restart
  * @returns {Promise<void>}
  */
-async function restartMonitor(userID, monitorID) {
-    return await startMonitor(userID, monitorID);
+async function restartMonitor(tenantID, monitorID) {
+    await pauseMonitor(tenantID, monitorID);
+    await startMonitor(tenantID, monitorID);
 }
 
 /**
  * Pause a given monitor
- * @param {number} userID ID of user who owns monitor
+ * @param {number} tenantID ID of tenant who owns monitor
  * @param {number} monitorID ID of monitor to start
  * @returns {Promise<void>}
  */
-async function pauseMonitor(userID, monitorID) {
-    await checkOwner(userID, monitorID);
+async function pauseMonitor(tenantID, monitorID) {
+    await checkOwner(tenantID, monitorID);
 
-    log.info("manage", `Pause Monitor: ${monitorID} User ID: ${userID}`);
+    log.info("manage", `Pause Monitor: ${monitorID} Tenant ID: ${tenantID}`);
 
-    await R.exec("UPDATE monitor SET active = 0 WHERE id = ? AND user_id = ? ", [monitorID, userID]);
+    await R.exec("UPDATE monitor SET active = 0 WHERE id = ? AND tenant_id = ? ", [monitorID, tenantID]);
 
     if (monitorID in server.monitorList) {
         await server.monitorList[monitorID].stop();
-        server.monitorList[monitorID].active = 0;
+        delete server.monitorList[monitorID];
+    }
+}
+
+/**
+ * Reconcile monitors based on active records in the database and current replica partitioning.
+ */
+async function reconcileMonitors() {
+    try {
+        const activeReplicas = parseInt(process.env.TOTAL_REPLICAS) || 1;
+        const replicaIndex = parseInt(process.env.REPLICA_INDEX) || 0;
+
+        let dbActiveMonitors = await R.find("monitor", " active = 1 ");
+        let myMonitors = dbActiveMonitors.filter(m => (m.id % activeReplicas) === replicaIndex);
+        let myMonitorIds = new Set(myMonitors.map(m => m.id));
+
+        for (let monitor of myMonitors) {
+            if (!(monitor.id in server.monitorList)) {
+                log.info("reconcile", `Starting monitor ${monitor.id} (assigned to replica ${replicaIndex})`);
+                server.monitorList[monitor.id] = monitor;
+                try {
+                    await monitor.start(io);
+                } catch (err) {
+                    log.error("reconcile", `Failed to start monitor ${monitor.id}: ${err.message}`);
+                }
+            }
+        }
+
+        for (let id in server.monitorList) {
+            const monitorId = parseInt(id);
+            if (!myMonitorIds.has(monitorId)) {
+                log.info("reconcile", `Stopping monitor ${monitorId} (no longer assigned to replica ${replicaIndex})`);
+                try {
+                    await server.monitorList[monitorId].stop();
+                } catch (err) {
+                    log.error("reconcile", `Failed to stop monitor ${monitorId}: ${err.message}`);
+                }
+                delete server.monitorList[monitorId];
+            }
+        }
+    } catch (error) {
+        log.error("reconcile", `Error during monitor reconciliation: ${error.message}`);
     }
 }
 
@@ -1933,21 +2296,13 @@ async function pauseMonitor(userID, monitorID) {
  * @returns {Promise<void>}
  */
 async function startMonitors() {
-    let list = await R.find("monitor", " active = 1 ");
+    // Run initial reconciliation immediately
+    await reconcileMonitors();
 
-    for (let monitor of list) {
-        server.monitorList[monitor.id] = monitor;
-    }
-
-    for (let monitor of list) {
-        try {
-            await monitor.start(io);
-        } catch (e) {
-            log.error("monitor", e);
-        }
-        // Give some delays, so all monitors won't make request at the same moment when just start the server.
-        await sleep(getRandomInt(300, 1000));
-    }
+    // Start periodic reconciliation loop
+    setInterval(async () => {
+        await reconcileMonitors();
+    }, 15000);
 }
 
 /**

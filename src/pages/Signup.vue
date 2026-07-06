@@ -7,14 +7,14 @@
             </svg>
 
             <h1 class="auth-title">Create your account</h1>
-            <p class="auth-sub">One admin, full control of your console.</p>
+            <p class="auth-sub">Set up your workspace and start monitoring.</p>
 
-            <div v-if="accountExists" class="auth-note">
-                An account already exists on this instance.
-                <router-link to="/dashboard">Sign in instead →</router-link>
-            </div>
+            <form @submit.prevent="submit">
+                <div class="auth-field">
+                    <label for="su-tenant">Organization URL (slug)</label>
+                    <input id="su-tenant" v-model="tenantSlug" type="text" class="form-control" placeholder="e.g. my-company" required />
+                </div>
 
-            <form v-else @submit.prevent="submit">
                 <div class="auth-field">
                     <label for="su-username">{{ $t("Username") }}</label>
                     <input id="su-username" v-model="username" type="text" class="form-control" autocomplete="username" required />
@@ -51,16 +51,12 @@ export default {
             username: "",
             password: "",
             repeatPassword: "",
-            accountExists: false,
+            tenantSlug: "",
         };
     },
 
     mounted() {
         document.title += " - Sign up";
-        // Single-admin instance: if setup is already done, offer sign-in instead.
-        this.$root.getSocket().emit("needSetup", (needSetup) => {
-            this.accountExists = !needSetup;
-        });
     },
 
     unmounted() {
@@ -74,9 +70,9 @@ export default {
                 return;
             }
             this.processing = true;
-            this.$root.getSocket().emit("setup", this.username, this.password, (res) => {
+            this.$root.getSocket().emit("signup", this.username, this.password, this.tenantSlug, (res) => {
                 if (res && res.ok) {
-                    this.$root.toastSuccess(res.msg || "Account created.");
+                    this.$root.toastSuccess(res.msg || "Account created successfully.");
                     // Auto sign-in and enter the console.
                     this.$root.login(this.username, this.password, "", () => {
                         this.processing = false;

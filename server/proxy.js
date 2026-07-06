@@ -21,7 +21,7 @@ class Proxy {
         let bean;
 
         if (proxyID) {
-            bean = await R.findOne("proxy", " id = ? AND user_id = ? ", [proxyID, userID]);
+            bean = await R.findOne("proxy", " id = ? AND tenant_id = ? ", [proxyID, userID]);
 
             if (!bean) {
                 throw new Error("proxy not found");
@@ -42,7 +42,7 @@ class Proxy {
             await R.exec("UPDATE proxy SET `default` = 0 WHERE `default` = 1");
         }
 
-        bean.user_id = userID;
+        bean.tenant_id = userID;
         bean.protocol = proxy.protocol;
         bean.host = proxy.host;
         bean.port = proxy.port;
@@ -68,7 +68,7 @@ class Proxy {
      * @returns {Promise<void>}
      */
     static async delete(proxyID, userID) {
-        const bean = await R.findOne("proxy", " id = ? AND user_id = ? ", [proxyID, userID]);
+        const bean = await R.findOne("proxy", " id = ? AND tenant_id = ? ", [proxyID, userID]);
 
         if (!bean) {
             throw new Error("proxy not found");
@@ -184,7 +184,7 @@ class Proxy {
  */
 async function applyProxyEveryMonitor(proxyID, userID) {
     // Find all monitors with id and proxy id
-    const monitors = await R.getAll("SELECT id, proxy_id FROM monitor WHERE user_id = ?", [userID]);
+    const monitors = await R.getAll("SELECT id, proxy_id FROM monitor WHERE tenant_id = ?", [userID]);
 
     // Update proxy id not match with given proxy id
     for (const monitor of monitors) {

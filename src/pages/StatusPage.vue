@@ -721,6 +721,11 @@ export default {
             }
         },
 
+        apiPrefix() {
+            const tenantSlug = this.$route.params.tenantSlug;
+            return tenantSlug ? `/api/status-page/${tenantSlug}/` : `/api/status-page/`;
+        },
+
         /**
          * If the monitor is added to public list, which will not be in this list.
          * @returns {object[]} List of monitors
@@ -1055,7 +1060,7 @@ export default {
                     })
                 );
             } else {
-                return axios.get("/api/status-page/" + this.slug);
+                return axios.get(this.apiPrefix + this.slug);
             }
         },
 
@@ -1075,7 +1080,7 @@ export default {
         updateHeartbeatList() {
             // If editMode, it will use the data from websocket.
             if (!this.editMode) {
-                axios.get("/api/status-page/heartbeat/" + this.slug).then((res) => {
+                axios.get(this.apiPrefix + "heartbeat/" + this.slug).then((res) => {
                     const { heartbeatList, uptimeList } = res.data;
 
                     this.$root.heartbeatList = heartbeatList;
@@ -1426,8 +1431,8 @@ export default {
                 });
             } else {
                 const url = cursor
-                    ? `/api/status-page/${this.slug}/incident-history?cursor=${encodeURIComponent(cursor)}`
-                    : `/api/status-page/${this.slug}/incident-history`;
+                    ? `${this.apiPrefix}${this.slug}/incident-history?cursor=${encodeURIComponent(cursor)}`
+                    : `${this.apiPrefix}${this.slug}/incident-history`;
                 axios
                     .get(url)
                     .then((res) => {

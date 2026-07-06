@@ -13,64 +13,126 @@ let router = express.Router();
 let cache = apicache.middleware;
 const server = UptimeKumaServer.getInstance();
 
-router.get("/status/:slug", cache("5 minutes"), async (request, response) => {
+/**
+ * Retrieve status page by slug and optional tenantSlug
+ * @param {string} slug Slug of the status page
+ * @param {?string} tenantSlug Optional tenant slug
+ * @returns {Promise<Bean|null>} Status page bean
+ */
+async function getStatusPageByParams(slug, tenantSlug = null) {
+    if (tenantSlug) {
+        let user = await R.findOne("user", " tenant_slug = ? ", [tenantSlug.toLowerCase()]);
+        if (!user) {
+            return null;
+        }
+        return await R.findOne("status_page", " slug = ? AND user_id = ? ", [slug.toLowerCase(), user.id]);
+    } else {
+        return await R.findOne("status_page", " slug = ? ", [slug.toLowerCase()]);
+    }
+}
+
+// Render status page (HTML)
+async function renderStatusPageHTML(request, response, tenantSlug = null) {
+    let slug = request.params.slug;
+    if (slug === "index.html") {
+        slug = "default";
+    }
+    slug = slug.toLowerCase();
+
+    let statusPage = await getStatusPageByParams(slug, tenantSlug);
+
+    if (statusPage) {
+        response.send(await StatusPage.renderHTML(server.indexHTML, statusPage));
+    } else {
+        response.status(404).send(server.indexHTML);
+    }
+}
+
+// RSS feed rendering
+async function renderStatusPageRSS(request, response, tenantSlug = null) {
     let slug = request.params.slug;
     slug = slug.toLowerCase();
-    await StatusPage.handleStatusPageResponse(response, server.indexHTML, slug);
+
+    let statusPage = await getStatusPageByParams(slug, tenantSlug);
+
+    if (statusPage) {
+        const feedUrl = request.protocol + "://" + request.get("host") + request.originalUrl;
+        const xml = await StatusPage.renderRSS(statusPage, feedUrl);
+        response.type("application/xml");
+        response.send(xml);
+    } else {
+        response.status(404).send("Not Found");
+    }
+}
+
+// Router routes mapping to both tenant-scoped and global paths
+router.get("/status/:slug", cache("5 minutes"), async (request, response) => {
+    await renderStatusPageHTML(request, response);
+});
+
+router.get("/status/:tenantSlug/:slug", cache("5 minutes"), async (request, response) => {
+    await renderStatusPageHTML(request, response, request.params.tenantSlug);
 });
 
 router.get("/status/:slug/rss", cache("5 minutes"), async (request, response) => {
-    let slug = request.params.slug;
-    slug = slug.toLowerCase();
-    await StatusPage.handleStatusPageRSSResponse(response, slug, request);
+    await renderStatusPageRSS(request, response);
+});
+
+router.get("/status/:tenantSlug/:slug/rss", cache("5 minutes"), async (request, response) => {
+    await renderStatusPageRSS(request, response, request.params.tenantSlug);
 });
 
 router.get("/status", cache("5 minutes"), async (request, response) => {
-    let slug = "default";
-    await StatusPage.handleStatusPageResponse(response, server.indexHTML, slug);
+    await renderStatusPageHTML({ params: { slug: "default" } }, response);
 });
 
 router.get("/status-page", cache("5 minutes"), async (request, response) => {
-    let slug = "default";
-    await StatusPage.handleStatusPageResponse(response, server.indexHTML, slug);
+    await renderStatusPageHTML({ params: { slug: "default" } }, response);
 });
 
-// Status page config, incident, monitor list
-router.get("/api/status-page/:slug", cache("5 minutes"), async (request, response) => {
+// Helper for status page config payload
+async function getStatusPageJSON(request, response, tenantSlug = null) {
     allowDevAllOrigin(response);
-    let slug = request.params.slug;
-    slug = slug.toLowerCase();
+    let slug = request.params.slug.toLowerCase();
 
     try {
-        // Get Status Page
-        let statusPage = await R.findOne("status_page", " slug = ? ", [slug]);
+        let statusPage = await getStatusPageByParams(slug, tenantSlug);
 
         if (!statusPage) {
             sendHttpError(response, "Status Page Not Found");
-            return null;
+            return;
         }
 
         let statusPageData = await StatusPage.getStatusPageData(statusPage);
-
-        // Response
         response.json(statusPageData);
     } catch (error) {
         sendHttpError(response, error.message);
     }
+}
+
+router.get("/api/status-page/:slug", cache("5 minutes"), async (request, response) => {
+    await getStatusPageJSON(request, response);
 });
 
-// Status Page Polling Data
-// Can fetch only if published
-router.get("/api/status-page/heartbeat/:slug", cache("1 minutes"), async (request, response) => {
+router.get("/api/status-page/:tenantSlug/:slug", cache("5 minutes"), async (request, response) => {
+    await getStatusPageJSON(request, response, request.params.tenantSlug);
+});
+
+// Polling Data
+async function getStatusPageHeartbeats(request, response, tenantSlug = null) {
     allowDevAllOrigin(response);
 
     try {
         let heartbeatList = {};
         let uptimeList = {};
+        let slug = request.params.slug.toLowerCase();
 
-        let slug = request.params.slug;
-        slug = slug.toLowerCase();
-        let statusPageID = await StatusPage.slugToID(slug);
+        let statusPage = await getStatusPageByParams(slug, tenantSlug);
+        if (!statusPage) {
+            sendHttpError(response, "Status Page Not Found");
+            return;
+        }
+        let statusPageID = statusPage.id;
 
         let monitorIDList = await R.getCol(
             `
@@ -107,31 +169,38 @@ router.get("/api/status-page/heartbeat/:slug", cache("1 minutes"), async (reques
     } catch (error) {
         sendHttpError(response, error.message);
     }
+}
+
+router.get("/api/status-page/heartbeat/:slug", cache("1 minutes"), async (request, response) => {
+    await getStatusPageHeartbeats(request, response);
 });
 
-// Status page's manifest.json
-router.get("/api/status-page/:slug/manifest.json", cache("1440 minutes"), async (request, response) => {
+router.get("/api/status-page/heartbeat/:tenantSlug/:slug", cache("1 minutes"), async (request, response) => {
+    await getStatusPageHeartbeats(request, response, request.params.tenantSlug);
+});
+
+// Manifest.json
+async function getStatusPageManifest(request, response, tenantSlug = null) {
     allowDevAllOrigin(response);
-    let slug = request.params.slug;
-    slug = slug.toLowerCase();
+    let slug = request.params.slug.toLowerCase();
 
     try {
-        // Get Status Page
-        let statusPage = await R.findOne("status_page", " slug = ? ", [slug]);
+        let statusPage = await getStatusPageByParams(slug, tenantSlug);
 
         if (!statusPage) {
             sendHttpError(response, "Not Found");
             return;
         }
 
-        // Response
+        const startUrl = tenantSlug ? `/status/${tenantSlug}/${statusPage.slug}` : `/status/${statusPage.slug}`;
+
         response.json({
             name: statusPage.title,
-            start_url: "/status/" + statusPage.slug,
+            start_url: startUrl,
             display: "standalone",
             icons: [
                 {
-                    src: statusPage.icon,
+                    src: statusPage.icon || "/icon.svg",
                     sizes: "128x128",
                     type: "image/png",
                 },
@@ -140,23 +209,31 @@ router.get("/api/status-page/:slug/manifest.json", cache("1440 minutes"), async 
     } catch (error) {
         sendHttpError(response, error.message);
     }
+}
+
+router.get("/api/status-page/:slug/manifest.json", cache("1440 minutes"), async (request, response) => {
+    await getStatusPageManifest(request, response);
 });
 
-router.get("/api/status-page/:slug/incident-history", cache("5 minutes"), async (request, response) => {
+router.get("/api/status-page/:tenantSlug/:slug/manifest.json", cache("1440 minutes"), async (request, response) => {
+    await getStatusPageManifest(request, response, request.params.tenantSlug);
+});
+
+// Incident History
+async function getStatusPageIncidents(request, response, tenantSlug = null) {
     allowDevAllOrigin(response);
 
     try {
-        let slug = request.params.slug;
-        slug = slug.toLowerCase();
-        let statusPageID = await StatusPage.slugToID(slug);
+        let slug = request.params.slug.toLowerCase();
+        let statusPage = await getStatusPageByParams(slug, tenantSlug);
 
-        if (!statusPageID) {
+        if (!statusPage) {
             sendHttpError(response, "Status Page Not Found");
             return;
         }
 
         const cursor = request.query.cursor || null;
-        const result = await StatusPage.getIncidentHistory(statusPageID, cursor, true);
+        const result = await StatusPage.getIncidentHistory(statusPage.id, cursor, true);
         response.json({
             ok: true,
             ...result,
@@ -164,14 +241,28 @@ router.get("/api/status-page/:slug/incident-history", cache("5 minutes"), async 
     } catch (error) {
         sendHttpError(response, error.message);
     }
+}
+
+router.get("/api/status-page/:slug/incident-history", cache("5 minutes"), async (request, response) => {
+    await getStatusPageIncidents(request, response);
 });
 
-// overall status-page status badge
-router.get("/api/status-page/:slug/badge", cache("5 minutes"), async (request, response) => {
+router.get("/api/status-page/:tenantSlug/:slug/incident-history", cache("5 minutes"), async (request, response) => {
+    await getStatusPageIncidents(request, response, request.params.tenantSlug);
+});
+
+// Badge
+async function getStatusPageBadge(request, response, tenantSlug = null) {
     allowDevAllOrigin(response);
-    let slug = request.params.slug;
-    slug = slug.toLowerCase();
-    const statusPageID = await StatusPage.slugToID(slug);
+    let slug = request.params.slug.toLowerCase();
+    
+    let statusPage = await getStatusPageByParams(slug, tenantSlug);
+    if (!statusPage) {
+        sendHttpError(response, "Status Page Not Found");
+        return;
+    }
+    const statusPageID = statusPage.id;
+
     const {
         label,
         upColor = badgeConstants.defaultUpColor,
@@ -197,7 +288,6 @@ router.get("/api/status-page/:slug/badge", cache("5 minutes"), async (request, r
         let hasMaintenance = false;
 
         for (let monitorID of monitorIDList) {
-            // retrieve the latest heartbeat
             let beat = await R.getAll(
                 `
                     SELECT * FROM heartbeat
@@ -208,11 +298,9 @@ router.get("/api/status-page/:slug/badge", cache("5 minutes"), async (request, r
                 [monitorID]
             );
 
-            // to be sure, when corresponding monitor not found
             if (beat.length === 0) {
                 continue;
             }
-            // handle status of beat
             if (beat[0].status === 3) {
                 hasMaintenance = true;
             } else if (beat[0].status === 2) {
@@ -227,8 +315,6 @@ router.get("/api/status-page/:slug/badge", cache("5 minutes"), async (request, r
         const badgeValues = { style };
 
         if (!hasUp && !hasDown && !hasMaintenance) {
-            // return a "N/A" badge in naColor (grey), if monitor is not public / not available / non exsitant
-
             badgeValues.message = "N/A";
             badgeValues.color = badgeConstants.naColor;
         } else {
@@ -251,14 +337,20 @@ router.get("/api/status-page/:slug/badge", cache("5 minutes"), async (request, r
             }
         }
 
-        // build the svg based on given values
         const svg = makeBadge(badgeValues);
-
         response.type("image/svg+xml");
         response.send(svg);
     } catch (error) {
         sendHttpError(response, error.message);
     }
+}
+
+router.get("/api/status-page/:slug/badge", cache("5 minutes"), async (request, response) => {
+    await getStatusPageBadge(request, response);
+});
+
+router.get("/api/status-page/:tenantSlug/:slug/badge", cache("5 minutes"), async (request, response) => {
+    await getStatusPageBadge(request, response, request.params.tenantSlug);
 });
 
 module.exports = router;

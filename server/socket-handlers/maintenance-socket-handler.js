@@ -20,7 +20,7 @@ module.exports.maintenanceSocketHandler = (socket) => {
             log.debug("maintenance", maintenance);
 
             let bean = await Maintenance.jsonToBean(R.dispense("maintenance"), maintenance);
-            bean.user_id = socket.userID;
+            bean.tenant_id = socket.tenantID;
             let maintenanceID = await R.store(bean);
 
             server.maintenanceList[maintenanceID] = bean;
@@ -49,7 +49,7 @@ module.exports.maintenanceSocketHandler = (socket) => {
 
             let bean = server.getMaintenance(maintenance.id);
 
-            if (bean.user_id !== socket.userID) {
+            if (bean.tenant_id !== socket.tenantID) {
                 throw new Error("Permission denied.");
             }
 
@@ -141,9 +141,9 @@ module.exports.maintenanceSocketHandler = (socket) => {
         try {
             checkLogin(socket);
 
-            log.debug("maintenance", `Get Maintenance: ${maintenanceID} User ID: ${socket.userID}`);
+            log.debug("maintenance", `Get Maintenance: ${maintenanceID} Tenant ID: ${socket.tenantID}`);
 
-            let bean = await R.findOne("maintenance", " id = ? AND user_id = ? ", [maintenanceID, socket.userID]);
+            let bean = await R.findOne("maintenance", " id = ? AND tenant_id = ? ", [maintenanceID, socket.tenantID]);
 
             callback({
                 ok: true,
@@ -225,14 +225,14 @@ module.exports.maintenanceSocketHandler = (socket) => {
         try {
             checkLogin(socket);
 
-            log.debug("maintenance", `Delete Maintenance: ${maintenanceID} User ID: ${socket.userID}`);
+            log.debug("maintenance", `Delete Maintenance: ${maintenanceID} Tenant ID: ${socket.tenantID}`);
 
             if (maintenanceID in server.maintenanceList) {
                 server.maintenanceList[maintenanceID].stop();
                 delete server.maintenanceList[maintenanceID];
             }
 
-            await R.exec("DELETE FROM maintenance WHERE id = ? AND user_id = ? ", [maintenanceID, socket.userID]);
+            await R.exec("DELETE FROM maintenance WHERE id = ? AND tenant_id = ? ", [maintenanceID, socket.tenantID]);
 
             apicache.clear();
 

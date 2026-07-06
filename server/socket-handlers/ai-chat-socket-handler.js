@@ -13,16 +13,16 @@ module.exports.aiChatSocketHandler = (socket) => {
         try {
             checkLogin(socket);
 
-            log.debug("ai-chat", `Ask AI Chat: monitor ${monitorID} User ID: ${socket.userID}`);
+            log.debug("ai-chat", `Ask AI Chat: monitor ${monitorID} Tenant ID: ${socket.tenantID}`);
 
             if (!Array.isArray(messages) || messages.length === 0) {
                 throw new Error("No question provided.");
             }
 
-            // Load the monitor (ownership-checked against the logged-in user).
-            const monitor = await R.findOne("monitor", " id = ? AND user_id = ? ", [
+            // Load the monitor (ownership-checked against the logged-in tenant).
+            const monitor = await R.findOne("monitor", " id = ? AND tenant_id = ? ", [
                 monitorID,
-                socket.userID,
+                socket.tenantID,
             ]);
 
             if (!monitor) {
@@ -44,12 +44,12 @@ module.exports.aiChatSocketHandler = (socket) => {
             );
 
             // Topology / blast radius: upstream parent + downstream dependencies (ownership-checked).
-            const children = await R.find("monitor", " parent = ? AND user_id = ? ", [
+            const children = await R.find("monitor", " parent = ? AND tenant_id = ? ", [
                 monitorID,
-                socket.userID,
+                socket.tenantID,
             ]);
             const parent = monitor.parent
-                ? await R.findOne("monitor", " id = ? AND user_id = ? ", [monitor.parent, socket.userID])
+                ? await R.findOne("monitor", " id = ? AND tenant_id = ? ", [monitor.parent, socket.tenantID])
                 : null;
             const topology = {
                 parent: parent ? parent.name : null,
@@ -74,11 +74,11 @@ module.exports.aiChatSocketHandler = (socket) => {
         try {
             checkLogin(socket);
 
-            log.debug("ai-chat", `Generate Runbook: monitor ${monitorID} User ID: ${socket.userID}`);
+            log.debug("ai-chat", `Generate Runbook: monitor ${monitorID} Tenant ID: ${socket.tenantID}`);
 
-            const monitor = await R.findOne("monitor", " id = ? AND user_id = ? ", [
+            const monitor = await R.findOne("monitor", " id = ? AND tenant_id = ? ", [
                 monitorID,
-                socket.userID,
+                socket.tenantID,
             ]);
 
             if (!monitor) {

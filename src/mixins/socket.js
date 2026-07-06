@@ -38,6 +38,8 @@ export default {
                 initedSocketIO: false,
             },
             username: null,
+            userRole: null,
+            tenantID: null,
             remember: localStorage.remember !== "0",
             allowLoginDialog: false, // Allowed to show login dialog, but "loggedIn" have to be true too. This exists because prevent the login dialog show 0.1s in first before the socket server auth-ed.
             loggedIn: false,
@@ -425,17 +427,28 @@ export default {
                     if (res.ok) {
                         this.storage().token = res.token;
                         this.socket.token = res.token;
+                        const payload = this.getJWTPayload();
+                        this.username = payload?.username;
+                        this.userRole = payload?.role;
+                        this.tenantID = payload?.tenant_id;
                         this.loggedIn = true;
-                        this.username = this.getJWTPayload()?.username;
 
                         // Trigger Chrome Save Password
                         history.pushState({}, "");
+
+                        // Role-based redirect immediately after login
+                        if (this.userRole === "system_admin") {
+                            this.$router.push("/saas-portal");
+                        } else {
+                            this.$router.push("/dashboard");
+                        }
                     }
 
                     callback(res);
                 }
             );
         },
+
 
         /**
          * Log in using a token
@@ -449,8 +462,11 @@ export default {
                 if (!res.ok) {
                     this.logout();
                 } else {
+                    const payload = this.getJWTPayload();
+                    this.username = payload?.username;
+                    this.userRole = payload?.role;
+                    this.tenantID = payload?.tenant_id;
                     this.loggedIn = true;
-                    this.username = this.getJWTPayload()?.username;
                 }
             });
         },
@@ -463,6 +479,9 @@ export default {
             socket.emit("logout", () => {});
             this.storage().removeItem("token");
             this.socket.token = null;
+            this.username = null;
+            this.userRole = null;
+            this.tenantID = null;
             this.loggedIn = false;
             this.username = null;
             this.clearData();
