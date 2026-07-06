@@ -250,6 +250,9 @@ class Database {
             Database.dbConfig = dbConfig;
         } catch (err) {
             log.warn("db", err.message);
+            if (process.env.NODE_ENV === "production") {
+                throw new Error("Database configuration is missing or invalid. In production, please configure the database via environment variables (UPTIME_KUMA_DB_*) or db-config.json.");
+            }
             dbConfig = {
                 type: "sqlite",
             };
