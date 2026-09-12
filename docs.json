@@ -1,0 +1,52 @@
+{
+  "$schema": "https://mintlify.com/schema.json",
+  "name": "syncEngines Docs",
+  "logo": {
+    "dark": "/public/icon.svg",
+    "light": "/public/icon.svg"
+  },
+  "favicon": "/public/icon.svg",
+  "colors": {
+    "primary": "#2563EB",
+    "light": "#3B82F6",
+    "dark": "#1D4ED8"
+  },
+  "topbarLinks": [
+    {
+      "name": "App",
+      "url": "https://app.syncengines.com"
+    },
+    {
+      "name": "Status",
+      "url": "https://status.syncengines.com"
+    }
+  ],
+  "navigation": [
+    {
+      "group": "Getting Started",
+      "pages": [
+        "docs/onboarding/quick-start-guide",
+        "docs/onboarding/user-manual-and-knowledge-base",
+        "docs/onboarding/administrator-guide",
+        "docs/onboarding/changelog-and-release-notes"
+      ]
+    },
+    {
+      "group": "Security & Trust",
+      "pages": [
+        "docs/security/security-whitepaper",
+        "docs/security/business-continuity-and-disaster-recovery",
+        "docs/security/vendor-security-questionnaire"
+      ]
+    },
+    {
+      "group": "Legal & Governance",
+      "pages": [
+        "docs/legal/terms-of-service",
+        "docs/legal/privacy-policy-and-dpa",
+        "docs/legal/service-level-agreement",
+        "docs/legal/master-services-agreement"
+      ]
+    }
+  ]
+}
