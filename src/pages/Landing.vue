@@ -29,6 +29,7 @@
                     <a href="#automation">Browser Automation</a>
                     <a href="#integrations">Integrations</a>
                     <a href="#status">Status Pages</a>
+                    <a href="https://easeyard.mintlify.site/onboarding/quick-start-guide" target="_blank" rel="noopener noreferrer">Docs</a>
                 </div>
                 <div class="navcta">
                     <router-link to="/dashboard" class="btn btn-ghost btn-sm">Dashboard</router-link>
@@ -281,10 +282,10 @@
                 <div class="footer-grid">
                     <div class="fbrand"><span class="dot"></span> Watchtower</div>
                     <div class="flinks">
-                        <a href="#">Documentation</a>
-                        <a href="#">GitHub</a>
-                        <a href="#">Discord</a>
-                        <a href="#">Changelog</a>
+                        <a href="https://easeyard.mintlify.site/onboarding/quick-start-guide" target="_blank" rel="noopener noreferrer">Documentation</a>
+                        <a href="https://easeyard.mintlify.site/onboarding/changelog-and-release-notes" target="_blank" rel="noopener noreferrer">Changelog</a>
+                        <a href="https://easeyard.mintlify.site/legal/terms-of-service" target="_blank" rel="noopener noreferrer">Terms of Service</a>
+                        <a href="https://easeyard.mintlify.site/legal/privacy-policy-and-dpa" target="_blank" rel="noopener noreferrer">Privacy & DPA</a>
                     </div>
                 </div>
                 <div class="fcopy">© 2024 Watchtower · Nairobi, Kenya · Self-hosted &amp; open-source. No telemetry, ever.</div>

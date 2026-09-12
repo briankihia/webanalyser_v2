@@ -10,9 +10,18 @@
                 ⚠️ {{ $t("Frontend Version do not match backend version!") }}
             </div>
 
-            <div class="my-3 update-link">
-                <a href="https://github.com/louislam/uptime-kuma/releases" target="_blank" rel="noopener">
-                    {{ $t("Check Update On GitHub") }}
+            <div class="my-3 d-flex flex-wrap justify-content-center gap-2">
+                <a href="https://easeyard.mintlify.site/onboarding/quick-start-guide" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary btn-sm">
+                    <font-awesome-icon icon="book" />
+                    Documentation &amp; Guides
+                </a>
+                <a href="https://easeyard.mintlify.site/security/security-whitepaper" target="_blank" rel="noopener noreferrer" class="btn btn-outline-secondary btn-sm">
+                    <font-awesome-icon icon="shield-alt" />
+                    Security &amp; Trust
+                </a>
+                <a href="https://easeyard.mintlify.site/legal/terms-of-service" target="_blank" rel="noopener noreferrer" class="btn btn-outline-secondary btn-sm">
+                    <font-awesome-icon icon="balance-scale" />
+                    Legal &amp; Terms
                 </a>
             </div>
 
