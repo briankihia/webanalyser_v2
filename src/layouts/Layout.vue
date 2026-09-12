@@ -101,12 +101,13 @@
 
                                 <li>
                                     <a
-                                        href="https://github.com/louislam/uptime-kuma/wiki"
+                                        href="https://easeyard.mintlify.site/onboarding/quick-start-guide"
                                         class="dropdown-item"
                                         target="_blank"
+                                        rel="noopener noreferrer"
                                     >
                                         <font-awesome-icon icon="info-circle" />
-                                        {{ $t("Help") }}
+                                        {{ $t("Documentation & Guides") }}
                                     </a>
                                 </li>
 
