@@ -1,11 +1,7 @@
 {
   "$schema": "https://mintlify.com/schema.json",
+  "theme": "mint",
   "name": "syncEngines Docs",
-  "logo": {
-    "dark": "/public/icon.svg",
-    "light": "/public/icon.svg"
-  },
-  "favicon": "/public/icon.svg",
   "colors": {
     "primary": "#2563EB",
     "light": "#3B82F6",
