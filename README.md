@@ -1,132 +1,194 @@
 <div align="center" width="100%">
     <img src="./public/icon.svg" width="128" alt="syncEngines Logo" />
+    <h1>syncEngines (WebAnalyser)</h1>
+    <p><strong>Next-Generation Multi-Tenant SaaS Monitoring, Uptime Analytics & AI Root-Cause Diagnostics</strong></p>
 </div>
 
-# syncEngines
+---
 
-syncEngines is an easy-to-use self-hosted monitoring tool.
+## 🚀 Overview
 
-<a target="_blank" href="https://github.com/louislam/syncengines"><img src="https://img.shields.io/github/stars/louislam/syncengines?style=flat" /></a> <a target="_blank" href="https://hub.docker.com/r/louislam/syncengines"><img src="https://img.shields.io/docker/pulls/louislam/syncengines" /></a> <a target="_blank" href="https://hub.docker.com/r/louislam/syncengines"><img src="https://img.shields.io/docker/v/louislam/syncengines/2?label=docker%20image%20ver." /></a> <a target="_blank" href="https://github.com/louislam/syncengines"><img src="https://img.shields.io/github/last-commit/louislam/syncengines" /></a>
+**syncEngines** is a modern, reactive, real-time monitoring and observability platform. Built on top of high-performance Node.js WebSockets and Vue 3, syncEngines delivers sub-second metric updates, multi-tenant SaaS capabilities, customizable public status pages, and AI-driven incident diagnosis powered by Google Gemini.
 
-<img src="https://user-images.githubusercontent.com/1336778/212262296-e6205815-ad62-488c-83ec-a5b0d0689f7c.jpg" width="700" alt="syncEngines Dashboard Screenshot" />
+---
 
-## ⭐ Features
+## ⭐ Key Features
 
-- Monitoring syncEngines status for HTTP(s) / TCP / HTTP(s) Keyword / HTTP(s) Json Query / Websocket / Ping / DNS Record / Push / Steam Game Server / Docker Containers
-- Fancy, Reactive, Fast UI/UX
-- Notifications via Telegram, Discord, Gotify, Slack, Pushover, Email (SMTP), and [90+ notification services, click here for the full list](https://github.com/louislam/syncengines/tree/master/src/components/notifications)
-- 20-second intervals
-- [Multi Languages](https://github.com/louislam/syncengines/tree/master/src/lang)
-- Multiple status pages
-- Map status pages to specific domains
-- Ping chart
-- Certificate info
-- Proxy support
-- 2FA support
+### 📡 Comprehensive Protocol & Service Monitoring
+- **Web & API:** HTTP(s), HTTP(s) Keyword, HTTP(s) JSON Query, WebSocket Upgrade.
+- **Network & Infrastructure:** Ping (ICMP), TCP Port, DNS Records, SNMP, SIP Options.
+- **Databases & Caches:** PostgreSQL, MySQL, MariaDB, Microsoft SQL Server, Oracle DB, Redis, MongoDB.
+- **Message Queues & Streaming:** RabbitMQ, Kafka Producer, MQTT.
+- **Containers & Compute:** Docker Containers, System Services, Tailscale Ping.
+- **Passive & Custom:** Push / Heartbeat Monitors, Steam Game Server.
 
-## 🔧 How to Install
+### 🤖 AI-Powered Root-Cause Diagnostics
+- **Gemini-Powered Incident Analysis:** Ask AI directly from monitor detail pages to diagnose outages.
+- **Historical Downtime Pattern Recognition:** Aggregates downtime frequency across weekdays and UTC hours to identify recurring degradation cycles.
+- **Topology & Blast-Radius Awareness:** AI factors in parent-child monitor dependencies to identify upstream root causes vs downstream symptoms.
+- **Automated AI Runbooks:** Generates actionable remediation runbooks tailored to incident logs and status codes.
 
-### 🐳 Docker Compose
+### 🏢 Multi-Tenant SaaS Platform
+- **Tenant Isolation:** Independent monitoring spaces, credentials, and configurations per tenant.
+- **Admin Management Portal:** Manage tenants, view system metrics, and inspect tenant usage at `/admin/tenants`.
+- **Self-Service Onboarding:** User signup and tenant workspace provisioning.
 
+### 📊 Public & Private Status Pages
+- **Custom Domain Mapping:** Map status pages to custom domains (e.g. `status.yourdomain.com`).
+- **Real-Time Uptime Graphs & Latency Charts:** 24h, 30-day, and 1-year uptime percentages and latency percentiles.
+- **Certificate Expiration Tracking:** Proactive alerts before SSL/TLS certificates expire.
+- **Incident Management:** Post announcements, scheduled maintenance windows, and live updates.
+
+### 🔔 90+ Notification Channels
+- Telegram, Discord, Slack, Microsoft Teams, Pushover, Gotify, Web Push, Webhooks, Email (SMTP), SMS gateways (Twilio, ClickSend, SMS Eagle), and more.
+
+---
+
+## 🛠 Tech Stack
+
+- **Frontend:** Vue 3, Vite, Bootstrap 5, Socket.IO Client, Chart.js.
+- **Backend:** Node.js (>= 20.4), Express, Socket.IO (WebSockets), RedBean Node ORM.
+- **AI Engine:** Google GenAI SDK (`@google/genai` with Gemini models).
+- **Database Support:** SQLite (embedded default), PostgreSQL, MySQL, MariaDB.
+
+---
+
+## 🐳 Quick Start (Docker)
+
+### Docker Compose (Recommended)
+
+Create or use the included `compose.yaml`:
+
+```yaml
+services:
+  syncengines:
+    image: louislam/uptime-kuma:2
+    restart: unless-stopped
+    volumes:
+      - ./data:/app/data
+    ports:
+      - "3001:3001"
+```
+
+Start the container:
 ```bash
-mkdir syncengines
-cd syncengines
-curl -o compose.yaml https://raw.githubusercontent.com/louislam/syncengines/master/compose.yaml
 docker compose up -d
 ```
+Access the application at `http://localhost:3001`.
 
-syncEngines is now running on all network interfaces (e.g. http://localhost:3001 or http://your-ip:3001).
+---
 
-> [!WARNING]
-> File Systems like **NFS** (Network File System) are **NOT** supported. Please map to a local directory or volume.
+## 💻 Native Installation (Non-Docker / Production / PM2)
 
-### 🐳 Docker Command
+### Requirements
+- **OS:** Linux (Ubuntu 20.04+, Debian, Fedora), Windows 10/11 or Windows Server.
+- **Node.js:** `>= 20.4.0` (Node 20 or Node 22 LTS recommended).
+- **Git**
 
-```bash
-docker run -d --restart=always -p 3001:3001 -v syncengines:/app/data --name syncengines louislam/syncengines:2
-```
-
-syncEngines is now running on all network interfaces (e.g. http://localhost:3001 or http://your-ip:3001).
-
-If you want to limit exposure to localhost only:
+### Installation Steps
 
 ```bash
-docker run ... -p 127.0.0.1:3001:3001 ...
-```
-
-### 💪 Non-Docker
-
-Requirements:
-
-- Platform
-  - ✅ Major Linux distros such as Debian, Ubuntu, Fedora and ArchLinux etc.
-  - ✅ Windows 10 (x64), Windows Server 2012 R2 (x64) or higher
-  - ❌ FreeBSD / OpenBSD / NetBSD
-  - ❌ Replit / Heroku
-- [Node.js](https://nodejs.org/en/download/) >= 20.4
-- [Git](https://git-scm.com/downloads)
-- [pm2](https://pm2.keymetrics.io/) - For running syncEngines in the background
-
-```bash
-git clone https://github.com/louislam/syncengines.git
+# 1. Clone the repository
+git clone https://github.com/briankihia/webanalyser_v2.git syncengines
 cd syncengines
-npm run setup
 
-# Option 1. Try it
+# 2. Install dependencies
+npm install
+
+# 3. Build the frontend assets
+npm run build
+
+# 4. Start the server
+# Option A: Directly with Node
 node server/server.js
 
-# (Recommended) Option 2. Run in the background using PM2
-# Install PM2 if you don't have it:
-npm install pm2 -g && pm2 install pm2-logrotate
-
-# Start Server
-pm2 start server/server.js --name syncengines
+# Option B: In the background using PM2 (Recommended for Production)
+npm install -g pm2
+pm2 start ecosystem.config.js
+pm2 save
+pm2 startup
 ```
 
-syncEngines is now running on all network interfaces (e.g. http://localhost:3001 or http://your-ip:3001).
+---
 
-More useful PM2 Commands
+## ☁️ Cloud Deployment Guide (AWS / VPS)
+
+### Deploying on AWS (EC2 / Lightsail)
+
+1. **Launch an Instance:**
+   - Launch an **Ubuntu 24.04 LTS** instance (`t2.micro` / `t3.micro` on EC2 or \$3.50/mo plan on Lightsail).
+2. **Configure Security Groups / Firewall:**
+   - Allow **Port 22** (SSH), **Port 80** (HTTP), **Port 443** (HTTPS), and **Port 3001** (custom TCP).
+3. **Deploy with PM2:**
+   ```bash
+   sudo apt update && sudo apt install -y nodejs npm git build-essential
+   git clone <YOUR_REPO_URL> webanalyser && cd webanalyser
+   npm install && npm run build
+   sudo npm install -g pm2
+   pm2 start ecosystem.config.js && pm2 startup && pm2 save
+   ```
+4. **(Optional) Nginx Reverse Proxy with Free SSL (Let's Encrypt):**
+   ```nginx
+   server {
+       listen 80;
+       server_name status.yourdomain.com;
+
+       location / {
+           proxy_pass http://127.0.0.1:3001;
+           proxy_http_version 1.1;
+           proxy_set_header Upgrade $http_upgrade;
+           proxy_set_header Connection "upgrade";
+           proxy_set_header Host $host;
+           proxy_set_header X-Real-IP $remote_addr;
+           proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+           proxy_set_header X-Forwarded-Proto $scheme;
+       }
+   }
+   ```
+   Secure with Certbot:
+   ```bash
+   sudo apt install -y certbot python3-certbot-nginx
+   sudo certbot --nginx -d status.yourdomain.com
+   ```
+
+---
+
+## ⚙️ Environment Variables
+
+Configure these in a `.env` file or within your hosting provider's environment settings:
+
+| Variable | Default | Description |
+| :--- | :--- | :--- |
+| `NODE_ENV` | `production` | Environment mode (`production` or `development`) |
+| `PORT` / `UPTIME_KUMA_PORT` | `3001` | Port the HTTP and WebSocket server listens on |
+| `UPTIME_KUMA_HOST` | `::` / `0.0.0.0` | Host interface to bind to |
+| `DATA_DIR` | `./data` | Directory where SQLite database and uploads are stored |
+| `GEMINI_API_KEY` | — | Google Gemini API key for AI root-cause diagnostics |
+| `UPTIME_KUMA_DB_TYPE` | `sqlite` | Database engine (`sqlite`, `postgres`, `mariadb`, `mysql`) |
+| `UPTIME_KUMA_DB_HOSTNAME` | — | Database hostname (when using external DB) |
+| `UPTIME_KUMA_DB_PORT` | — | Database port |
+| `UPTIME_KUMA_DB_NAME` | — | Database name |
+| `UPTIME_KUMA_DB_USERNAME` | — | Database user |
+| `UPTIME_KUMA_DB_PASSWORD` | — | Database password |
+| `UPTIME_KUMA_WS_ORIGIN_CHECK` | `cors-like` | Set to `bypass` if hosting frontend and backend under different domains |
+
+---
+
+## 🛠 Local Development
 
 ```bash
-# If you want to see the current console output
-pm2 monit
+# 1. Install all dependencies
+npm install
 
-# If you want to add it to startup
-pm2 startup && pm2 save
+# 2. Run both frontend (Vite) and backend concurrently
+npm run dev
 ```
 
-## 🆙 How to Update
+- **Frontend Dev Server (Vite with HMR):** `http://localhost:3000`
+- **Backend API & WebSocket Server:** `http://localhost:3001`
 
-Please read:
+---
 
-<https://github.com/louislam/syncengines/wiki/%F0%9F%86%99-How-to-Update>
+## 📜 License
 
-## 🖼 More Screenshots
-
-Light Mode:
-
-<img src="https://uptime.kuma.pet/img/light.jpg" width="512" alt="syncEngines Light Mode Screenshot of how the Dashboard looks" />
-
-Status Page:
-
-<img src="https://user-images.githubusercontent.com/1336778/134628766-a3fe0981-0926-4285-ab46-891a21c3e4cb.png" width="512" alt="syncEngines Status Page Screenshot" />
-
-Settings Page:
-
-<img src="https://louislam.net/uptimekuma/2.jpg" width="400" alt="syncEngines Settings Page Screenshot" />
-
-Telegram Notification Sample:
-
-<img src="https://louislam.net/uptimekuma/3.jpg" width="400" alt="syncEngines Telegram Notification Sample Screenshot" />
-
-## Motivation
-
-- I was looking for a self-hosted monitoring tool like "syncEngines", but it is hard to find a suitable one.
-- Wanted to build a fancy UI.
-- Learn Vue 3 and vite.js.
-- Show the power of Bootstrap 5.
-- Try to use WebSocket with SPA instead of a REST API.
-- Deploy my first Docker image to Docker Hub.
-
-If you love this project, please consider giving it a ⭐.
-
+This project is licensed under the [MIT License](LICENSE).
