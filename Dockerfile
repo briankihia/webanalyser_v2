@@ -3,6 +3,7 @@ USER node
 WORKDIR /app
 
 ENV PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=1
+ENV NODE_OPTIONS="--max-old-space-size=2048"
 COPY --chown=node:node .npmrc* package.json package-lock.json ./
 RUN npm ci
 COPY --chown=node:node . .
