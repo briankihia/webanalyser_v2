@@ -1,5 +1,5 @@
 {
-  "$schema": "https://mintlify.com/schema.json",
+  "$schema": "https://mintlify.com/docs.json",
   "theme": "mint",
   "name": "syncEngines Docs",
   "colors": {
@@ -7,42 +7,39 @@
     "light": "#3B82F6",
     "dark": "#1D4ED8"
   },
-  "topbarLinks": [
-    {
-      "name": "App",
-      "url": "https://app.syncengines.com"
-    },
-    {
-      "name": "Status",
-      "url": "https://status.syncengines.com"
-    }
-  ],
-  "navigation": [
-    {
-      "group": "Getting Started",
-      "pages": [
-        "onboarding/quick-start-guide",
-        "onboarding/user-manual-and-knowledge-base",
-        "onboarding/administrator-guide",
-        "onboarding/changelog-and-release-notes"
-      ]
-    },
-    {
-      "group": "Security & Trust",
-      "pages": [
-        "security/security-whitepaper",
-        "security/business-continuity-and-disaster-recovery",
-        "security/vendor-security-questionnaire"
-      ]
-    },
-    {
-      "group": "Legal & Governance",
-      "pages": [
-        "legal/terms-of-service",
-        "legal/privacy-policy-and-dpa",
-        "legal/service-level-agreement",
-        "legal/master-services-agreement"
-      ]
-    }
-  ]
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Getting Started",
+            "pages": [
+              "onboarding/quick-start-guide",
+              "onboarding/user-manual-and-knowledge-base",
+              "onboarding/administrator-guide",
+              "onboarding/changelog-and-release-notes"
+            ]
+          },
+          {
+            "group": "Security & Trust",
+            "pages": [
+              "security/security-whitepaper",
+              "security/business-continuity-and-disaster-recovery",
+              "security/vendor-security-questionnaire"
+            ]
+          },
+          {
+            "group": "Legal & Governance",
+            "pages": [
+              "legal/terms-of-service",
+              "legal/privacy-policy-and-dpa",
+              "legal/service-level-agreement",
+              "legal/master-services-agreement"
+            ]
+          }
+        ]
+      }
+    ]
+  }
 }
