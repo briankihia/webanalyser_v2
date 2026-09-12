@@ -62,7 +62,8 @@ Create or use the included `compose.yaml`:
 ```yaml
 services:
   syncengines:
-    image: louislam/uptime-kuma:2
+    build: .
+    image: webanalyser:custom
     restart: unless-stopped
     volumes:
       - ./data:/app/data
