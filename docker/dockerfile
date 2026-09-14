@@ -29,8 +29,6 @@ RUN mkdir ./data
 FROM $BASE_IMAGE AS release
 WORKDIR /app
 
-LABEL org.opencontainers.image.source="https://github.com/louislam/uptime-kuma"
-
 ENV UPTIME_KUMA_IS_CONTAINER=1
 
 # Copy app files from build layer

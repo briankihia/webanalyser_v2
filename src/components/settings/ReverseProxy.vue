@@ -48,10 +48,10 @@
                     {{ $t("Don't know how to get the token? Please read the guide:") }}
                     <br />
                     <a
-                        href="https://github.com/louislam/uptime-kuma/wiki/Reverse-Proxy-with-Cloudflare-Tunnel"
+                        href="https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/"
                         target="_blank"
                     >
-                        https://github.com/louislam/uptime-kuma/wiki/Reverse-Proxy-with-Cloudflare-Tunnel
+                        Cloudflare Tunnel Documentation
                     </a>
                 </div>
             </div>
@@ -101,8 +101,8 @@
             {{ $t("For example: nginx, Apache and Traefik.") }}
             <br />
             {{ $t("Please read") }}
-            <a href="https://github.com/louislam/uptime-kuma/wiki/Reverse-Proxy" target="_blank">
-                https://github.com/louislam/uptime-kuma/wiki/Reverse-Proxy
+            <a href="https://easeyard.mintlify.site/onboarding/quick-start-guide" target="_blank">
+                Documentation &amp; Guides
             </a>
             .
         </div>

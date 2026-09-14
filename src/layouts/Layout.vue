@@ -5,7 +5,7 @@
                 {{ $root.connectionErrorMsg }}
                 <div v-if="$root.showReverseProxyGuide">
                     {{ $t("Using a Reverse Proxy?") }}
-                    <a href="https://github.com/louislam/uptime-kuma/wiki/Reverse-Proxy" target="_blank">
+                    <a href="https://easeyard.mintlify.site/onboarding/quick-start-guide" target="_blank">
                         {{ $t("Check how to config it for WebSocket") }}
                     </a>
                 </div>
@@ -26,16 +26,6 @@
                         <span class="fs-4 title">Watchtower</span>
                     </span>
                 </router-link>
-
-                <a
-                    v-if="hasNewVersion"
-                    target="_blank"
-                    href="https://github.com/louislam/uptime-kuma/releases"
-                    class="btn btn-primary me-3"
-                >
-                    <font-awesome-icon icon="arrow-alt-circle-up" />
-                    {{ $t("New Update") }}
-                </a>
 
                 <ul class="nav nav-pills">
                     <li v-if="$root.loggedIn" class="nav-item me-2">
@@ -178,7 +168,6 @@
 
 <script>
 import Login from "../components/Login.vue";
-import compareVersions from "compare-versions";
 import { useToast } from "vue-toastification";
 const toast = useToast();
 
@@ -202,14 +191,6 @@ export default {
             classes[this.$root.theme] = true;
             classes["mobile"] = this.$root.isMobile;
             return classes;
-        },
-
-        hasNewVersion() {
-            if (this.$root.info.latestVersion && this.$root.info.version) {
-                return compareVersions(this.$root.info.latestVersion, this.$root.info.version) >= 1;
-            } else {
-                return false;
-            }
         },
     },
 
