@@ -2,6 +2,7 @@ const { checkLogin } = require("../util-server");
 const { R } = require("redbean-node");
 const { log } = require("../../src/util");
 const { runAiChat, runAiRunbook } = require("../ai-diagnosis");
+const Database = require("../database");
 
 /**
  * Handlers for the AI root-cause chat
@@ -36,12 +37,21 @@ module.exports.aiChatSocketHandler = (socket) => {
             );
 
             // Incident memory: aggregate all-time DOWN events by weekday + hour (UTC) for pattern recognition.
-            const patterns = await R.getAll(
-                `SELECT strftime('%w', time) AS dow, strftime('%H', time) AS hour, COUNT(*) AS downs
-                 FROM heartbeat WHERE monitor_id = ? AND status = 0
-                 GROUP BY dow, hour ORDER BY downs DESC LIMIT 10`,
-                [monitorID]
-            );
+            let patterns = [];
+            try {
+                const isSqlite = Database.dbConfig?.type === "sqlite";
+                const patternQuery = isSqlite
+                    ? `SELECT strftime('%w', time) AS dow, strftime('%H', time) AS hour, COUNT(*) AS downs
+                       FROM heartbeat WHERE monitor_id = ? AND status = 0
+                       GROUP BY dow, hour ORDER BY downs DESC LIMIT 10`
+                    : `SELECT DATE_FORMAT(time, '%w') AS dow, DATE_FORMAT(time, '%H') AS hour, COUNT(*) AS downs
+                       FROM heartbeat WHERE monitor_id = ? AND status = 0
+                       GROUP BY dow, hour ORDER BY downs DESC LIMIT 10`;
+
+                patterns = await R.getAll(patternQuery, [monitorID]);
+            } catch (patternError) {
+                log.warn("ai-chat", `Failed to query failure patterns for monitor ${monitorID}: ${patternError.message}`);
+            }
 
             // Topology / blast radius: upstream parent + downstream dependencies (ownership-checked).
             const children = await R.find("monitor", " parent = ? AND tenant_id = ? ", [
