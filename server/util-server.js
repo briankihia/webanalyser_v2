@@ -213,7 +213,7 @@ exports.pingAsync = function (
  */
 exports.kafkaProducerAsync = function (brokers, topic, message, options = {}, saslOptions = {}) {
     return new Promise((resolve, reject) => {
-        const { interval = 20, allowAutoTopicCreation = false, ssl = false, clientId = "Uptime-Kuma" } = options;
+        const { interval = 20, allowAutoTopicCreation = false, ssl = false, clientId = "Watchtower" } = options;
 
         let connectedToKafka = false;
 

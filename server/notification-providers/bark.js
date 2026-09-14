@@ -12,7 +12,7 @@ const { default: axios } = require("axios");
 
 // bark is an APN bridge that sends notifications to Apple devices.
 
-const barkNotificationAvatar = "https://github.com/louislam/uptime-kuma/raw/master/public/icon.png";
+const barkNotificationAvatar = "";
 const successMessage = "Successes!";
 
 class Bark extends NotificationProvider {
@@ -30,17 +30,17 @@ class Bark extends NotificationProvider {
         }
 
         if (msg != null && heartbeatJSON != null && heartbeatJSON["status"] === UP) {
-            let title = "UptimeKuma Monitor Up";
+            let title = "Watchtower Monitor Up";
             return await this.postNotification(notification, title, msg, barkEndpoint);
         }
 
         if (msg != null && heartbeatJSON != null && heartbeatJSON["status"] === DOWN) {
-            let title = "UptimeKuma Monitor Down";
+            let title = "Watchtower Monitor Down";
             return await this.postNotification(notification, title, msg, barkEndpoint);
         }
 
         if (msg != null) {
-            let title = "UptimeKuma Message";
+            let title = "Watchtower Message";
             return await this.postNotification(notification, title, msg, barkEndpoint);
         }
     }
@@ -52,14 +52,14 @@ class Bark extends NotificationProvider {
      * @returns {string} Additional URL parameters
      */
     additionalParameters(notification) {
-        // set icon to syncEngines icon, 11kb should be fine
-        let params = "?icon=" + barkNotificationAvatar;
+        let params = barkNotificationAvatar ? "?icon=" + barkNotificationAvatar : "";
+        const prefix = params ? "&" : "?";
         // grouping all our notifications
         if (notification.barkGroup != null) {
-            params += "&group=" + notification.barkGroup;
+            params += prefix + "group=" + notification.barkGroup;
         } else {
             // default name
-            params += "&group=" + "UptimeKuma";
+            params += prefix + "group=" + "Watchtower";
         }
         // picked a sound, this should follow system's mute status when arrival
         if (notification.barkSound != null) {
